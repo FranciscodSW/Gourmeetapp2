@@ -15,7 +15,7 @@
         android:layout_width="0dp"
         android:layout_height="35dp"
         android:text="Nuestros proveedores para ti"
-        android:textColor="@android:color/white"
+        android:textColor="@color/gm_on_primary"
         android:textSize="17sp"
         android:textStyle="bold"
         android:layout_marginStart="12dp"
@@ -67,14 +67,14 @@
                 android:src="@drawable/ic_lupa"
                 android:clickable="false"
                 android:focusable="false"
-                app:tint="@android:color/white"/>
+                app:tint="@color/gm_on_primary"/>
 
             <TextView
                 android:id="@+id/txtBuscarProveedor"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Buscar"
-                android:textColor="@android:color/white"
+                android:textColor="@color/gm_on_primary"
                 android:textSize="11sp"
                 android:fontFamily="@font/caviardreams"
                 android:gravity="center"
@@ -110,14 +110,14 @@
                 android:src="@drawable/ic_ubicacion"
                 android:clickable="false"
                 android:focusable="false"
-                app:tint="@android:color/white"/>
+                app:tint="@color/gm_on_primary"/>
 
             <TextView
                 android:id="@+id/txtUbicacionProveedor"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Mapa de proveedores"
-                android:textColor="@android:color/white"
+                android:textColor="@color/gm_on_primary"
                 android:textSize="11sp"
                 android:fontFamily="@font/caviardreams"
                 android:gravity="center"
@@ -153,14 +153,14 @@
                 android:src="@drawable/ic_guardar"
                 android:clickable="false"
                 android:focusable="false"
-                app:tint="@android:color/white"/>
+                app:tint="@color/gm_on_primary"/>
 
             <TextView
                 android:id="@+id/txtMisColeccionesProveedor"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text=" Mis Colecciones"
-                android:textColor="@android:color/white"
+                android:textColor="@color/gm_on_primary"
                 android:textSize="11sp"
                 android:fontFamily="@font/caviardreams"
                 android:gravity="center"
@@ -196,14 +196,14 @@
                 android:src="@drawable/ic_filtro"
                 android:clickable="false"
                 android:focusable="false"
-                app:tint="@android:color/white"/>
+                app:tint="@color/gm_on_primary"/>
 
             <TextView
                 android:id="@+id/txtFiltrosProveedor"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Filtros"
-                android:textColor="@android:color/white"
+                android:textColor="@color/gm_on_primary"
                 android:textSize="11sp"
                 android:fontFamily="@font/caviardreams"
                 android:gravity="center"
@@ -226,7 +226,7 @@
             android:translationX="-500dp"
             app:cardCornerRadius="21dp"
             app:cardElevation="3dp"
-            app:cardBackgroundColor="@android:color/white"
+            app:cardBackgroundColor="@color/gm_surface"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
@@ -241,7 +241,9 @@
                 android:singleLine="true"
                 android:paddingHorizontal="15dp"
                 android:textSize="13sp"
-                android:fontFamily="@font/caviardreams"/>
+                android:fontFamily="@font/caviardreams"
+                android:textColor="@color/gm_text_primary"
+                android:textColorHighlight="@color/gm_selected_background"/>
 
         </androidx.cardview.widget.CardView>
 

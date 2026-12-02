@@ -26,4 +26,63 @@
     <color name="rojo">#FF0000</color>
 
     <color  name="azulgourmeet">#177AFF</color>
+
+    <!-- Fondo general de las pantallas. -->
+    <color name="gm_background">#F5F5F5</color>
+
+    <!-- Superficie de tarjetas, diálogos y paneles. -->
+    <color name="gm_surface">#FFFFFF</color>
+
+    <!-- Superficie secundaria para secciones y contenedores. -->
+    <color name="gm_surface_secondary">#EEEEEE</color>
+
+    <!-- Texto principal sobre superficies de la aplicación. -->
+    <color name="gm_text_primary">#212121</color>
+
+    <!-- Texto de apoyo y etiquetas secundarias. -->
+    <color name="gm_text_secondary">#616161</color>
+
+    <!-- Azul corporativo para acciones principales e identidad visual. -->
+    <color name="gm_primary">#177AFF</color>
+
+    <!-- Acento para enlaces y elementos interactivos sobre superficies. -->
+    <color name="gm_accent">#005BC4</color>
+
+    <!-- Contornos de campos y contenedores. -->
+    <color name="gm_border">#DDDDDD</color>
+
+    <!-- Separadores entre elementos o secciones. -->
+    <color name="gm_divider">#DDDDDD</color>
+
+    <!-- Mensajes e indicadores de error. -->
+    <color name="gm_error">#C62828</color>
+
+    <!-- Contenido sobre el azul corporativo. -->
+    <color name="gm_on_primary">#FFFFFF</color>
+
+    <!-- Iconos sobre superficies neutras. -->
+    <color name="gm_icon">#616161</color>
+
+    <!-- Fondo de controles deshabilitados. -->
+    <color name="gm_disabled_background">#E0E0E0</color>
+
+    <!-- Texto y etiquetas de controles deshabilitados. -->
+    <color name="gm_disabled_text">#757575</color>
+
+    <!-- Fondo de selección sobre superficies neutras. -->
+    <color name="gm_selected_background">#E3EFFF</color>
+
+    <!-- Texto sobre el fondo semántico de selección. -->
+    <color name="gm_selected_text">#005BC4</color>
+
+    <!-- Contorno e indicador de foco. -->
+    <color name="gm_focus">#005BC4</color>
+
+    <!-- Texto de ayuda dentro de campos de entrada. -->
+    <color name="gm_hint">#616161</color>
+
+    <color name="gm_success">#4CAF50</color>
+    <color name="gm_success_background">#E8F5E9</color>
+    <color name="gm_surface_overlay">#CCFFFFFF</color>
+    <color name="gm_danger_fill">#C62828</color>
 </resources>

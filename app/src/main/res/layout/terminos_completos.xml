@@ -4,9 +4,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="@android:color/white"
+    android:background="@color/gm_surface"
     android:padding="16dp">
     <TextView
+        android:id="@+id/tituloTerminosCompletos"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="📄 TÉRMINOS Y CONDICIONES"
@@ -14,7 +15,7 @@
         android:textStyle="bold"
         android:layout_gravity="center_horizontal"
         android:layout_marginBottom="16dp"
-        android:textColor="#333333"/>
+        android:textColor="@color/gm_text_primary"/>
     <ScrollView
         android:id="@+id/scrollView"
         android:layout_width="match_parent"
@@ -28,7 +29,7 @@
             android:layout_height="wrap_content"
             android:textSize="14sp"
             android:lineSpacingExtra="6dp"
-            android:textColor="#444444"
+            android:textColor="@color/gm_text_primary"
             android:padding="8dp"/>
 
     </ScrollView>
@@ -39,8 +40,8 @@
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:text="CERRAR"
-        android:backgroundTint="#0E90E4"
-        android:textColor="#FFFFFF"
+        android:backgroundTint="@color/gm_auth_button_background"
+        android:textColor="@color/gm_auth_button_text"
         android:textSize="16sp"/>
 
 </LinearLayout>

@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:paddingBottom="10dp"
-    android:background="@color/white">
+    android:background="@color/gm_surface">
 
     <ImageView
         android:id="@+id/iconodecategoria"
@@ -23,7 +23,7 @@
         android:layout_marginStart="10dp"
         android:fontFamily="@font/caviardreams"
         android:text="Frutas y verduras"
-        android:textColor="@color/black"
+        android:textColor="@color/gm_text_primary"
         android:textSize="16sp"
         android:textStyle="bold"
         app:layout_constraintStart_toEndOf="@id/iconodecategoria"
@@ -39,7 +39,7 @@
         android:paddingHorizontal="10dp"
         android:background="@drawable/bg_ovalo_azul"
         android:text="Ver proveedores"
-        android:textColor="@color/white"
+        android:textColor="@color/gm_on_primary"
         android:textSize="12sp"
         android:fontFamily="@font/caviardreams"
         app:layout_constraintEnd_toEndOf="parent"

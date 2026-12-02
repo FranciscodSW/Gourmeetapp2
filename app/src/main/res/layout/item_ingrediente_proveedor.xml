@@ -12,7 +12,7 @@
 
     app:cardCornerRadius="12dp"
     app:cardElevation="2dp"
-    app:cardBackgroundColor="@color/white">
+    app:cardBackgroundColor="@color/gm_surface">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -64,7 +64,7 @@
 
                 android:text="ABULÓN"
 
-                android:textColor="@color/black"
+                android:textColor="@color/gm_text_primary"
                 android:textSize="14sp"
                 android:textStyle="bold"
 
@@ -86,7 +86,7 @@
 
                 android:text="Abulon Fresco"
 
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
                 android:textSize="11sp"
 
                 android:fontFamily="@font/caviardreams"

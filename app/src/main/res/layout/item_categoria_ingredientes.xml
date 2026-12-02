@@ -30,7 +30,7 @@
             android:layout_weight="1"
             android:text="CARNES"
             android:gravity="center"
-            android:textColor="@color/azulgourmeet"
+            android:textColor="@color/gm_accent"
             android:textSize="16sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"

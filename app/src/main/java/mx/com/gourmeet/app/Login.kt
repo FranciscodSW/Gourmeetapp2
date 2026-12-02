@@ -1,7 +1,8 @@
 package mx.com.gourmeet.app
+
 import android.animation.*
 import android.content.Intent
-import android.graphics.Color
+
 import android.os.Bundle
 import android.text.SpannableString
 import android.text.Spanned
@@ -23,6 +24,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+
 import androidx.lifecycle.lifecycleScope
 import mx.com.gourmeet.app.data.api.ApiClient
 import mx.com.gourmeet.app.data.models.*
@@ -54,6 +56,7 @@ class Login : AppCompatActivity() {
     private lateinit var googleSignInClient: GoogleSignInClient
     private lateinit var binding: ActivityLoginBinding
     private lateinit var behavior: BottomSheetBehavior<LinearLayout>
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -523,7 +526,7 @@ class Login : AppCompatActivity() {
             }
             override fun updateDrawState(ds: TextPaint) {
                 super.updateDrawState(ds)
-                ds.color = Color.parseColor("#0E90E4") // Color azul
+                ds.color = textView.context.getColor(R.color.gm_accent)
                 ds.isUnderlineText = true
             }
         }
@@ -540,7 +543,7 @@ class Login : AppCompatActivity() {
         }
         textView.text = spannable
         textView.movementMethod = LinkMovementMethod.getInstance()
-        textView.highlightColor = Color.TRANSPARENT
+        textView.highlightColor = textView.context.getColor(R.color.gm_selected_background)
     }
     private fun iniciarTransicionDeCarga() {
         // Crear intent para la nueva actividad
@@ -559,6 +562,12 @@ class Login : AppCompatActivity() {
         val scrollView = dialogView.findViewById<ScrollView>(R.id.scrollView)
         val txtTerminosCompletos = dialogView.findViewById<TextView>(R.id.txtTerminosCompletos)
         val btnCerrar = dialogView.findViewById<Button>(R.id.btnCerrar)
+        dialogView.setBackgroundColor(getColor(R.color.gm_surface))
+        dialogView.findViewById<TextView>(R.id.tituloTerminosCompletos)
+            .setTextColor(getColor(R.color.gm_text_primary))
+        txtTerminosCompletos.setTextColor(getColor(R.color.gm_text_secondary))
+        btnCerrar.backgroundTintList = getColorStateList(R.color.gm_auth_button_background)
+        btnCerrar.setTextColor(getColorStateList(R.color.gm_auth_button_text))
         // TEXTO COMPLETO DE TÉRMINOS Y CONDICIONES
         val terminosTexto = """
         TÉRMINOS Y CONDICIONES DE USO 

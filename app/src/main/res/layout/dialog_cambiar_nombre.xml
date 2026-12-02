@@ -20,7 +20,7 @@
 
         android:padding="22dp"
 
-        android:background="@android:color/white">
+        android:background="@color/gm_surface">
 
 
         <!-- ================================= -->
@@ -32,7 +32,7 @@
             android:layout_height="wrap_content"
 
             android:text="Cambiar nombre"
-            android:textColor="@color/azulgourmeet"
+            android:textColor="@color/gm_accent"
             android:textSize="21sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
@@ -50,7 +50,7 @@
             android:layout_marginTop="10dp"
 
             android:text="Escribe el nombre que quieres utilizar en GourMeet."
-            android:textColor="#666666"
+            android:textColor="@color/gm_text_secondary"
             android:textSize="14sp"
             android:fontFamily="@font/caviardreams"
             android:gravity="center"/>
@@ -74,7 +74,7 @@
             app:boxCornerRadiusTopEnd="14dp"
             app:boxCornerRadiusBottomStart="14dp"
             app:boxCornerRadiusBottomEnd="14dp"
-            app:boxStrokeColor="@color/azulgourmeet">
+            app:boxStrokeColor="@color/gm_auth_field_stroke">
 
 
             <com.google.android.material.textfield.TextInputEditText
@@ -89,7 +89,9 @@
 
                 android:singleLine="true"
 
-                android:fontFamily="@font/caviardreams"/>
+                android:fontFamily="@font/caviardreams"
+                android:textColor="@color/gm_text_primary"
+                android:textColorHighlight="@color/gm_selected_background"/>
 
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -128,12 +130,12 @@
                 android:textStyle="bold"
                 android:fontFamily="@font/caviardreams"
 
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
 
-                app:backgroundTint="@android:color/white"
+                app:backgroundTint="@color/gm_surface"
 
                 app:strokeWidth="1dp"
-                app:strokeColor="@color/azulgourmeet"
+                app:strokeColor="@color/gm_primary"
 
                 app:cornerRadius="14dp"/>
 
@@ -158,9 +160,9 @@
                 android:textStyle="bold"
                 android:fontFamily="@font/caviardreams"
 
-                android:textColor="@android:color/white"
+                android:textColor="@color/gm_on_primary"
 
-                app:backgroundTint="@color/azulgourmeet"
+                app:backgroundTint="@color/gm_primary"
 
                 app:cornerRadius="14dp"/>
 

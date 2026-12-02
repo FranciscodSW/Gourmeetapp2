@@ -27,7 +27,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
                 android:text="Lista de compras"
-                android:textColor="@color/white"
+                android:textColor="@color/gm_on_primary"
                 android:fontFamily="@font/caviardreams"
                 android:textSize="25sp"
                 android:gravity="center_vertical"/>
@@ -46,7 +46,7 @@
 
         <!-- BOTONES INFERIORES -->
         <LinearLayout
-            android:backgroundTint="@color/white"
+            android:backgroundTint="@color/gm_surface"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="5dp"
@@ -61,7 +61,7 @@
                 android:layout_weight="1"
                 android:layout_margin="5dp"
                 android:gravity="center"
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
                 android:fontFamily="@font/caviardreams"
                 android:textSize="12sp"
                 android:background="@drawable/bg_ovalo_sin_fondo"
@@ -74,7 +74,7 @@
                 android:layout_weight="1"
                 android:layout_margin="5dp"
                 android:text="Descargar lista\n de compras"
-                android:textColor="@color/white"
+                android:textColor="@color/gm_on_primary"
                 android:fontFamily="@font/caviardreams"
                 android:textSize="12sp"
                 android:gravity="center"

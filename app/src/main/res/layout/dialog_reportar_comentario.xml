@@ -7,7 +7,7 @@
     android:layout_margin="20dp"
     app:cardCornerRadius="24dp"
     app:cardElevation="10dp"
-    app:cardBackgroundColor="@android:color/white">
+    app:cardBackgroundColor="@color/gm_surface">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -34,8 +34,8 @@
             android:textAllCaps="false"
             android:textStyle="bold"
             android:textSize="16sp"
-            android:textColor="@android:color/white"
-            app:backgroundTint="#177AFF"
+            android:textColor="@color/gm_on_primary"
+            app:backgroundTint="@color/gm_primary"
             app:cornerRadius="16dp"/>
 
     </LinearLayout>
