@@ -1,12 +1,14 @@
 package mx.com.gourmeet.app
 
 import android.app.DatePickerDialog
+import android.app.Dialog
 import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.ArrayAdapter
@@ -3909,6 +3911,14 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
                         "Ingredientes recibidos: ${todosLosIngredientes.size}"
                     )
 
+                    // ADVERTENCIA POPUP PARA INGREDIENTE CADUCO
+                    val ingredienteCaducado = todosLosIngredientes.firstOrNull {
+                        NotificacionesAlacenaManager.esIngredienteCaducado(it)
+                    }
+                    if (ingredienteCaducado != null) {
+                        mostrarDialogAdvertenciaIngredienteCaducado(ingredienteCaducado)
+                    }
+
                     // ==========================================
                     // MIS INGREDIENTES POR CATEGORÍA
                     // ==========================================
@@ -4861,6 +4871,73 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
 
             ""
         }
+    }
+
+    private var dialogAdvertenciaCaducado: Dialog? = null
+
+    private fun mostrarDialogAdvertenciaIngredienteCaducado(ingrediente: IngredienteAlacena) {
+        if (isFinishing || isDestroyed) return
+        if (dialogAdvertenciaCaducado?.isShowing == true) return
+
+        val dialog = Dialog(this)
+        dialog.setContentView(R.layout.dialog_advertencia_ingrediente_caducado)
+        dialog.setCancelable(true)
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+
+        val txtTitulo = dialog.findViewById<TextView>(R.id.txtTituloAdvertencia)
+        val txtMensaje = dialog.findViewById<TextView>(R.id.txtMensajeAdvertencia)
+        val btnActualizar = dialog.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnActualizarAdvertencia)
+        val btnUsarReceta = dialog.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnUsarRecetaAdvertencia)
+        val btnDesechar = dialog.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnDesecharAdvertencia)
+        val btnCerrar = dialog.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCerrarAdvertencia)
+
+        txtTitulo.text = "¡INGREDIENTE CADUCO EN TU ALACENA!"
+        txtMensaje.text = "Cuentas con el ingrediente '${ingrediente.ING_DESCRIPCION}' caducado en tu alacena. Debes actualizar su estado o fecha, usarlo en una receta o desecharlo de tu alacena."
+
+        // 1. ACTUALIZAR
+        btnActualizar.setOnClickListener {
+            dialog.dismiss()
+            dialogAdvertenciaCaducado = null
+            mostrarDialogAgregarIngrediente(ingrediente)
+        }
+
+        // 2. USAR EN RECETA
+        btnUsarReceta.setOnClickListener {
+            dialog.dismiss()
+            dialogAdvertenciaCaducado = null
+            buscarRecetasDelIngrediente(
+                ingredienteId = ingrediente.ING_ID,
+                nombreIngrediente = ingrediente.ING_DESCRIPCION
+            )
+        }
+
+        // 3. DESECHAR
+        btnDesechar.setOnClickListener {
+            dialog.dismiss()
+            dialogAdvertenciaCaducado = null
+            AlertDialog.Builder(this)
+                .setTitle("Desechar ingrediente")
+                .setMessage("¿Estás seguro de eliminar '${ingrediente.ING_DESCRIPCION}' de tu alacena?")
+                .setPositiveButton("Sí, desechar") { _, _ ->
+                    val bsTemp = BottomSheetDialog(this)
+                    eliminarIngredienteDeAlacena(ingrediente.ALC_ID, ingrediente.ING_ID, bsTemp)
+                }
+                .setNegativeButton("Cancelar", null)
+                .show()
+        }
+
+        // 4. MÁS TARDE / CERRAR
+        btnCerrar.setOnClickListener {
+            dialog.dismiss()
+            dialogAdvertenciaCaducado = null
+        }
+
+        dialog.show()
+        dialog.window?.setLayout(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        dialogAdvertenciaCaducado = dialog
     }
 
     private fun eliminarIngredienteDeAlacena(

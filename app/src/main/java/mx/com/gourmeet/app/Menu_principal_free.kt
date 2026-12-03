@@ -2,6 +2,7 @@ package mx.com.gourmeet.app
 
 import android.content.pm.PackageManager
 import android.location.Location
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.KeyEvent
@@ -201,6 +202,14 @@ class Menu_principal_free : AppCompatActivity() {
         setContentView(binding.root)
 
         // =========================================================
+        // NOTIFICACIONES Y TRABAJO DE CADUCIDAD
+        // =========================================================
+        NotificacionesAlacenaManager.crearCanalNotificaciones(this)
+        CaducidadWorker.programarTrabajo(this)
+        solicitarPermisoNotificaciones()
+        procesarIntentNotificacionCaducidad(intent)
+
+        // =========================================================
         // BOTÓN ATRÁS
         // =========================================================
 
@@ -344,6 +353,14 @@ class Menu_principal_free : AppCompatActivity() {
             ) {
                 binding.containerDetalleReceta.visibility = View.GONE
                 binding.containerDetalleProveedor.visibility = View.GONE
+                if (seccionActual == Seccion.BUSCADOR &&
+                    binding.panelAlacena.visibility != View.VISIBLE &&
+                    binding.panelPlaneador.visibility != View.VISIBLE &&
+                    binding.panelProveedores.visibility != View.VISIBLE) {
+                    binding.panelBusqueda.visibility = View.VISIBLE
+                    binding.panelBusqueda.bringToFront()
+                    binding.barraInferior.bringToFront()
+                }
             }
         }
 
@@ -744,10 +761,25 @@ class Menu_principal_free : AppCompatActivity() {
 
 
         // =========================================================
-        // FLECHA DEL MENÚ
+        // FLECHA DEL MENÚ Y BOTÓN FILTRO
         // =========================================================
 
         binding.imgFlecha.setOnClickListener {
+
+            if (!menuAbierto) {
+
+                mostrarMenuAnimado()
+
+            } else {
+
+                ocultarMenuAnimado()
+            }
+
+
+            menuAbierto = !menuAbierto
+        }
+
+        binding.imgFiltro.setOnClickListener {
 
             if (!menuAbierto) {
 
@@ -1091,17 +1123,23 @@ class Menu_principal_free : AppCompatActivity() {
                     WindowInsetsCompat.Type.ime()
                 ).bottom.toFloat()
 
+            if (imeHeight > 0f) {
+                val barraInferiorHeight =
+                    if (binding.barraInferior.height > 0) {
+                        binding.barraInferior.height.toFloat()
+                    } else {
+                        80f * resources.displayMetrics.density
+                    }
 
-            val extraOffset = 50f
+                val translation = -(imeHeight - barraInferiorHeight)
+                val targetTranslation = if (translation > 0f) 0f else translation
 
-
-            binding.panelBusqueda.translationY =
-                -(imeHeight - extraOffset)
-
-
-            binding.panelingredietes.translationY =
-                -(imeHeight - extraOffset)
-
+                binding.panelBusqueda.translationY = targetTranslation
+                binding.panelingredietes.translationY = targetTranslation
+            } else {
+                binding.panelBusqueda.translationY = 0f
+                binding.panelingredietes.translationY = 0f
+            }
 
             insets
         }
@@ -1316,6 +1354,8 @@ class Menu_principal_free : AppCompatActivity() {
 
                     binding.rvResultados.visibility = View.VISIBLE
                     binding.panelingredietes.visibility = View.VISIBLE
+                    binding.panelBusqueda.bringToFront()
+                    binding.panelingredietes.bringToFront()
 
                     adapter.updateData(respuesta.ingredientes)
                 }
@@ -1336,6 +1376,8 @@ class Menu_principal_free : AppCompatActivity() {
                 if (response.success) {
                     binding.rvResultados.visibility = View.VISIBLE
                     binding.panelingredietes.visibility = View.VISIBLE
+                    binding.panelBusqueda.bringToFront()
+                    binding.panelingredietes.bringToFront()
                     val lista = response.recetas
                     recetasAdapter = RecetasAdapter(lista) { receta ->
                         moverRecetasSeleccionadas(receta)
@@ -1498,10 +1540,14 @@ class Menu_principal_free : AppCompatActivity() {
 
 
         // ==========================================
-        // OCULTAR DETALLE DEL PROVEEDOR
+        // OCULTAR DETALLE DEL PROVEEDOR Y BÚSQUEDA
         // ==========================================
 
         binding.containerDetalleProveedor.visibility =
+            View.GONE
+        binding.panelingredietes.visibility =
+            View.GONE
+        binding.panelBusqueda.visibility =
             View.GONE
 
 
@@ -1511,6 +1557,7 @@ class Menu_principal_free : AppCompatActivity() {
 
         binding.containerDetalleReceta.visibility =
             View.VISIBLE
+        binding.containerDetalleReceta.bringToFront()
 
 
         // ==========================================
@@ -5826,6 +5873,8 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
 
                     if (response.success) {
 
+                        CaducidadWorker.ejecutarAhora(this@Menu_principal_free)
+
                         Log.d(
                             "ALACENA_API",
                             "ÉXITO: ${response.message}"
@@ -7727,6 +7776,22 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
                         "Ingredientes recibidos: ${todosLosIngredientes.size}"
                     )
 
+                    // EVALUAR Y NOTIFICAR CADUCIDAD DE INGREDIENTES
+                    for (ingrediente in todosLosIngredientes) {
+                        NotificacionesAlacenaManager.evaluarYNotificarIngrediente(
+                            this@Menu_principal_free,
+                            ingrediente
+                        )
+                    }
+
+                    // ADVERTENCIA POPUP PARA INGREDIENTE CADUCO
+                    val ingredienteCaducado = todosLosIngredientes.firstOrNull {
+                        NotificacionesAlacenaManager.esIngredienteCaducado(it)
+                    }
+                    if (ingredienteCaducado != null) {
+                        mostrarDialogAdvertenciaIngredienteCaducado(ingredienteCaducado)
+                    }
+
                     // ==========================================
                     // MIS INGREDIENTES POR CATEGORÍA
                     // ==========================================
@@ -8814,64 +8879,98 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        procesarIntentNotificacionCaducidad(intent)
+    }
+
+    private fun solicitarPermisoNotificaciones() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1003)
+            }
+        }
+    }
+
+    private fun procesarIntentNotificacionCaducidad(intent: Intent?) {
+        if (intent == null) return
+        val abrirRecetas = intent.getBooleanExtra(
+            NotificacionesAlacenaManager.EXTRA_ABRIR_RECETAS_Y_ACTUALIZAR,
+            false
+        )
+        if (!abrirRecetas) return
+
+        val ingredienteId = intent.getIntExtra(NotificacionesAlacenaManager.EXTRA_INGREDIENTE_ID, 0)
+        val nombreIngrediente = intent.getStringExtra(NotificacionesAlacenaManager.EXTRA_INGREDIENTE_NOMBRE) ?: "Ingrediente"
+        val alacenaId = intent.getIntExtra(NotificacionesAlacenaManager.EXTRA_ALACENA_ID, 0)
+
+        if (ingredienteId > 0) {
+            intent.removeExtra(NotificacionesAlacenaManager.EXTRA_ABRIR_RECETAS_Y_ACTUALIZAR)
+            buscarRecetasDelIngrediente(
+                ingredienteId = ingredienteId,
+                nombreIngrediente = nombreIngrediente,
+                alacenaId = alacenaId,
+                solicitarActualizacion = true
+            )
+        }
+    }
+
     private fun buscarRecetasDelIngrediente(
         ingredienteId: Int,
-        nombreIngrediente: String
+        nombreIngrediente: String,
+        alacenaId: Int? = null,
+        solicitarActualizacion: Boolean = false
     ) {
-
         lifecycleScope.launch {
-
             try {
-
-                val request =
-                    BuscarRecetasPorIngredientesRequest(
-                        ingredientes =
-                            listOf(ingredienteId)
-                    )
-
-                val response =
-                    ApiClient.apiService
-                        .buscarRecetasPorIngredientes(
-                            request
-                        )
-
-                if (response.success) {
-
-                    mostrarVentanaRecetas(
-                        nombreIngrediente,
-                        response.recetas
-                    )
-
-                } else {
-
-                    makeText(
-                        this@Menu_principal_free,
-                        "No se encontraron recetas.",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-
-            } catch (e: Exception) {
-
-                Log.e(
-                    "RECETAS_INGREDIENTE",
-                    "Error buscando recetas",
-                    e
+                val request = BuscarRecetasPorIngredientesRequest(
+                    ingredientes = listOf(ingredienteId)
                 )
 
+                val response = ApiClient.apiService.buscarRecetasPorIngredientes(request)
+
+                if (response.success) {
+                    mostrarVentanaRecetas(
+                        nombreIngrediente = nombreIngrediente,
+                        recetas = response.recetas,
+                        ingredienteId = ingredienteId,
+                        alacenaId = alacenaId,
+                        alCerrarSolicitarActualizacion = solicitarActualizacion
+                    )
+                } else {
+                    makeText(
+                        this@Menu_principal_free,
+                        "No se encontraron recetas para $nombreIngrediente.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    if (solicitarActualizacion) {
+                        solicitarActualizacionIngrediente(ingredienteId, nombreIngrediente, alacenaId)
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("RECETAS_INGREDIENTE", "Error buscando recetas", e)
                 makeText(
                     this@Menu_principal_free,
                     "Error de conexión.",
                     Toast.LENGTH_SHORT
                 ).show()
+
+                if (solicitarActualizacion) {
+                    solicitarActualizacionIngrediente(ingredienteId, nombreIngrediente, alacenaId)
+                }
             }
         }
     }
+
     private fun mostrarVentanaRecetas(
         nombreIngrediente: String,
-        recetas: List<RecetaconFiltro>
+        recetas: List<RecetaconFiltro>,
+        ingredienteId: Int? = null,
+        alacenaId: Int? = null,
+        alCerrarSolicitarActualizacion: Boolean = false
     ) {
-
         val dialog = BottomSheetDialog(this)
 
         val view = layoutInflater.inflate(
@@ -8889,16 +8988,8 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
                 R.id.rvRecetasIngrediente
             )
 
-        // -----------------------------------
-        // TÍTULO
-        // -----------------------------------
-
         txtTituloRecetasIngrediente.text =
             "RECETAS CON: ${nombreIngrediente.uppercase()}"
-
-        // -----------------------------------
-        // CONFIGURAR RECYCLERVIEW
-        // -----------------------------------
 
         rvRecetasIngrediente.layoutManager =
             LinearLayoutManager(
@@ -8907,26 +8998,124 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
                 false
             )
 
-        // -----------------------------------
-        // ADAPTER
-        // -----------------------------------
-
         val adapter = RecetasPorIngredienteAdapter(
             recetas
         ) { receta ->
-
             abrirDetalleReceta2(receta.REC_ID)
         }
 
         rvRecetasIngrediente.adapter = adapter
 
-        // -----------------------------------
-        // MOSTRAR
-        // -----------------------------------
+        if (alCerrarSolicitarActualizacion && ingredienteId != null) {
+            dialog.setOnDismissListener {
+                solicitarActualizacionIngrediente(ingredienteId, nombreIngrediente, alacenaId)
+            }
+        }
 
         dialog.setContentView(view)
+        dialog.show()
+    }
+
+    private fun solicitarActualizacionIngrediente(
+        ingredienteId: Int,
+        nombreIngrediente: String,
+        alacenaId: Int?
+    ) {
+        AlertDialog.Builder(this)
+            .setTitle("Actualizar ingrediente")
+            .setMessage("¿Deseas actualizar la fecha de caducidad o estado de '$nombreIngrediente'?")
+            .setPositiveButton("Actualizar") { _, _ ->
+                val ingredienteEditar = IngredienteAlacena(
+                    ALC_ID = alacenaId ?: alacenaSeleccionada?.ALC_ID ?: 0,
+                    ING_ID = ingredienteId,
+                    ING_DESCRIPCION = nombreIngrediente,
+                    Foto_Ingrediente = null,
+                    AI_CANTIDAD = 1.0,
+                    AI_UNIDAD = "pz",
+                    AI_FECHA_COMPRA = null,
+                    AI_FECHA_VENCIMIENTO = null,
+                    AI_ESTADO = "fresco",
+                    AI_PRECIO_COMPRA = 0.0,
+                    AI_ALMACENAMIENTO = null,
+                    AI_FRECUENCIA_CONSUMO = null,
+                    AI_TIPO_ABASTECIMIENTO = null,
+                    ALC_NOMBRE = null,
+                    ALC_ICONO = null,
+                    categoria = null
+                )
+                mostrarDialogAgregarIngrediente(ingredienteEditar)
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private var dialogAdvertenciaCaducado: Dialog? = null
+
+    private fun mostrarDialogAdvertenciaIngredienteCaducado(ingrediente: IngredienteAlacena) {
+        if (isFinishing || isDestroyed) return
+        if (dialogAdvertenciaCaducado?.isShowing == true) return
+
+        val dialog = Dialog(this)
+        dialog.setContentView(R.layout.dialog_advertencia_ingrediente_caducado)
+        dialog.setCancelable(true)
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+
+        val txtTitulo = dialog.findViewById<TextView>(R.id.txtTituloAdvertencia)
+        val txtMensaje = dialog.findViewById<TextView>(R.id.txtMensajeAdvertencia)
+        val btnActualizar = dialog.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnActualizarAdvertencia)
+        val btnUsarReceta = dialog.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnUsarRecetaAdvertencia)
+        val btnDesechar = dialog.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnDesecharAdvertencia)
+        val btnCerrar = dialog.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnCerrarAdvertencia)
+
+        txtTitulo.text = "¡INGREDIENTE CADUCO EN TU ALACENA!"
+        txtMensaje.text = "Cuentas con el ingrediente '${ingrediente.ING_DESCRIPCION}' caducado en tu alacena. Debes actualizar su estado o fecha, usarlo en una receta o desecharlo de tu alacena."
+
+        // 1. ACTUALIZAR
+        btnActualizar.setOnClickListener {
+            dialog.dismiss()
+            dialogAdvertenciaCaducado = null
+            mostrarDialogAgregarIngrediente(ingrediente)
+        }
+
+        // 2. USAR EN RECETA
+        btnUsarReceta.setOnClickListener {
+            dialog.dismiss()
+            dialogAdvertenciaCaducado = null
+            buscarRecetasDelIngrediente(
+                ingredienteId = ingrediente.ING_ID,
+                nombreIngrediente = ingrediente.ING_DESCRIPCION,
+                alacenaId = ingrediente.ALC_ID,
+                solicitarActualizacion = true
+            )
+        }
+
+        // 3. DESECHAR
+        btnDesechar.setOnClickListener {
+            dialog.dismiss()
+            dialogAdvertenciaCaducado = null
+            AlertDialog.Builder(this)
+                .setTitle("Desechar ingrediente")
+                .setMessage("¿Estás seguro de eliminar '${ingrediente.ING_DESCRIPCION}' de tu alacena?")
+                .setPositiveButton("Sí, desechar") { _, _ ->
+                    val bsTemp = BottomSheetDialog(this)
+                    eliminarIngredienteDeAlacena(ingrediente.ALC_ID, ingrediente.ING_ID, bsTemp)
+                }
+                .setNegativeButton("Cancelar", null)
+                .show()
+        }
+
+        // 4. MÁS TARDE / CERRAR
+        btnCerrar.setOnClickListener {
+            dialog.dismiss()
+            dialogAdvertenciaCaducado = null
+        }
 
         dialog.show()
+        dialog.window?.setLayout(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        dialogAdvertenciaCaducado = dialog
     }
     private fun abrirDetalleReceta2(recetaId: Int) {
 
@@ -9084,8 +9273,14 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
     fun cerrarDetalleReceta() {
         binding.containerDetalleReceta.visibility =
             View.GONE
-        binding.containerDetalleProveedor.visibility =
-            View.VISIBLE
+        if (seccionActual == Seccion.BUSCADOR &&
+            binding.panelAlacena.visibility != View.VISIBLE &&
+            binding.panelPlaneador.visibility != View.VISIBLE &&
+            binding.panelProveedores.visibility != View.VISIBLE) {
+            binding.panelBusqueda.visibility = View.VISIBLE
+            binding.panelBusqueda.bringToFront()
+            binding.barraInferior.bringToFront()
+        }
         supportFragmentManager.popBackStack()
     }
     /////////////Apartado de notificaciones del usuario///////////////////////////////////////////

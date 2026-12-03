@@ -89,5 +89,7 @@ dependencies {
     implementation("com.airbnb.android:lottie:6.6.7")
     // pagos de google play
     implementation("com.android.billingclient:billing-ktx:8.2.1")
+    // WorkManager para tareas en segundo plano (notificaciones de caducidad)
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
 
 }

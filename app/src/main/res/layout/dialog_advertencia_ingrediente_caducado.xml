@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="16dp"
+    app:cardCornerRadius="24dp"
+    app:cardElevation="12dp"
+    app:cardBackgroundColor="@android:color/white"
+    app:strokeWidth="0dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:gravity="center_horizontal">
+
+        <!-- ÍCONO DE ADVERTENCIA / DESCOMPUESTO -->
+        <ImageView
+            android:id="@+id/imgIconoAdvertencia"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:src="@drawable/ic_descompuesto"
+            android:scaleType="fitCenter"
+            android:contentDescription="Ingrediente caducado" />
+
+        <!-- TÍTULO -->
+        <TextView
+            android:id="@+id/txtTituloAdvertencia"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="¡INGREDIENTE CADUCO!"
+            android:textColor="#E53935"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:fontFamily="@font/caviardreams"
+            android:gravity="center" />
+
+        <!-- MENSAJE -->
+        <TextView
+            android:id="@+id/txtMensajeAdvertencia"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Tienes un ingrediente caducado en tu alacena. Debes actualizar su fecha o estado, usarlo en una receta o desecharlo de tu alacena."
+            android:textColor="#333333"
+            android:textSize="15sp"
+            android:fontFamily="@font/caviardreams"
+            android:gravity="center"
+            android:lineSpacingExtra="2dp" />
+
+        <!-- SEPARADOR -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="16dp"
+            android:background="#E0E0E0" />
+
+        <!-- BOTÓN 1: ACTUALIZAR -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnActualizarAdvertencia"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:text="✏️ ACTUALIZAR ESTADO / FECHA"
+            android:textColor="@android:color/white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:fontFamily="@font/caviardreams"
+            app:backgroundTint="#177AFF"
+            app:cornerRadius="18dp" />
+
+        <!-- BOTÓN 2: USAR EN RECETA -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnUsarRecetaAdvertencia"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="8dp"
+            android:text="🍳 USAR EN RECETA"
+            android:textColor="@android:color/white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:fontFamily="@font/caviardreams"
+            app:backgroundTint="#FF9800"
+            app:cornerRadius="18dp" />
+
+        <!-- BOTÓN 3: DESECHAR -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDesecharAdvertencia"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="8dp"
+            android:text="🗑️ DESECHAR DE ALACENA"
+            android:textColor="@android:color/white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:fontFamily="@font/caviardreams"
+            app:backgroundTint="#E53935"
+            app:cornerRadius="18dp" />
+
+        <!-- BOTÓN 4: MÁS TARDE / CERRAR -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCerrarAdvertencia"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="6dp"
+            android:text="Ahora no"
+            android:textColor="#757575"
+            android:textSize="14sp"
+            android:fontFamily="@font/caviardreams"
+            style="@style/Widget.MaterialComponents.Button.TextButton" />
+
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
