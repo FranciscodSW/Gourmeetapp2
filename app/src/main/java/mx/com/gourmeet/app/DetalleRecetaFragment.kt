@@ -877,6 +877,19 @@ class DetalleRecetaFragment : Fragment() {
     private fun ocultarTodosLosPasos() {
         mostrandoTodosLosPasos = false
         binding.btnVerTodo.text = "Ver todo"
+        binding.btnVerTodo.setBackgroundColor(
+            ContextCompat.getColor(
+                requireContext(),
+                R.color.gm_surface
+            )
+        )
+        binding.btnVerTodo.setTextColor(
+            ContextCompat.getColor(
+                requireContext(),
+                R.color.gm_accent
+            )
+        )
+
         binding.containerTodosLosPasos.visibility = View.GONE
 
         binding.containerTodosLosPasos.removeAllViews()
@@ -887,6 +900,20 @@ class DetalleRecetaFragment : Fragment() {
         mostrandoTodosLosPasos = true
 
         binding.btnVerTodo.text = "Ver menos"
+
+        binding.btnVerTodo.setBackgroundColor(
+            ContextCompat.getColor(
+                requireContext(),
+                R.color.azulgourmeet
+            )
+        )
+
+        binding.btnVerTodo.setTextColor(
+            ContextCompat.getColor(
+                requireContext(),
+                R.color.gm_on_primary
+            )
+        )
 
         binding.containerTodosLosPasos.removeAllViews()
 
@@ -906,7 +933,12 @@ class DetalleRecetaFragment : Fragment() {
                 20
             )
 
-            txtPaso.setTextColor(ContextCompat.getColor(requireContext(), R.color.recipe_ink))
+            txtPaso.setTextColor(
+                ContextCompat.getColor(
+                    requireContext(),
+                    R.color.gm_text_primary
+                )
+            )
 
             binding.containerTodosLosPasos.addView(txtPaso)
 
@@ -1356,13 +1388,13 @@ class DetalleRecetaFragment : Fragment() {
                 if (i < pasoActual) {
 
                     linea.setBackgroundColor(
-                        0xFF4CAF50.toInt()
+                        linea.context.getColor(R.color.gm_success)
                     )
 
                 } else {
 
                     linea.setBackgroundColor(
-                        0xFFDDDDDD.toInt()
+                        linea.context.getColor(R.color.gm_border)
                     )
 
                 }

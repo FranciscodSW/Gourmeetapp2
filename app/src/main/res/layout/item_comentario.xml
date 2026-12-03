@@ -30,7 +30,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textStyle="bold"
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
                 android:textSize="15sp"
                 android:text="Francisco dijo:"
                 app:layout_constraintStart_toStartOf="parent"
@@ -51,9 +51,9 @@
                 app:layout_constraintBottom_toBottomOf="@id/txtNombre"
                 app:layout_constraintStart_toEndOf="@id/txtNombre"
                 app:layout_constraintTop_toTopOf="@id/txtNombre"
-                android:progressTint="#177AFF"
-                android:secondaryProgressTint="#FFFFFF"
-                android:progressBackgroundTint="#D6D6D6"/>
+                android:progressTint="@color/gm_primary"
+                android:secondaryProgressTint="@color/gm_on_primary"
+                android:progressBackgroundTint="@color/gm_border"/>
             <LinearLayout
                 android:id="@+id/layoutAccionesComentario"
                 android:layout_width="wrap_content"
@@ -101,7 +101,9 @@
                     android:hint="Editar comentario..."
                     android:maxLines="5"
                     android:minLines="2"
-                    android:textSize="15sp"/>
+                    android:textSize="15sp"
+                    android:textColor="@color/gm_text_primary"
+                    android:textColorHighlight="@color/gm_selected_background"/>
 
                 <ImageButton
                     android:id="@+id/btnConfirmarComentario"
@@ -118,7 +120,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:text="Comentario"
-                android:textColor="#333333"
+                android:textColor="@color/gm_text_primary"
                 android:textSize="15sp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -179,7 +181,7 @@
             android:layout_height="wrap_content"
             android:text="Respondiendo a..."
             android:textStyle="bold"
-            android:textColor="@color/azulgourmeet"
+            android:textColor="@color/gm_accent"
             android:textSize="13sp"
             android:layout_marginBottom="6dp"/>
         <LinearLayout
@@ -200,7 +202,9 @@
                 android:hint="Escribe una respuesta..."
                 android:maxLines="4"
                 android:minHeight="48dp"
-                android:padding="10dp"/>
+                android:padding="10dp"
+                android:textColor="@color/gm_text_primary"
+                android:textColorHighlight="@color/gm_selected_background"/>
 
             <ImageButton
                 android:id="@+id/btnEnviarRespuesta"
@@ -228,6 +232,6 @@
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="12dp"
-        android:background="#DDDDDD"/>
+        android:background="@color/gm_divider"/>
 
 </LinearLayout>

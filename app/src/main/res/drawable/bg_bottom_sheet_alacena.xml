@@ -3,7 +3,7 @@
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
 
     <solid
-        android:color="@android:color/white" />
+        android:color="@color/gm_surface" />
 
     <corners
         android:topLeftRadius="28dp"

@@ -161,11 +161,12 @@ class SafeDrawingTest {
                 }
                 if (activity is Login) {
                     val privacy = activity.layoutInflater.inflate(R.layout.aceptar_terminos, null) as ViewGroup
+                    val privacyBackground = (privacy.background as android.graphics.drawable.ColorDrawable).color
                     for (index in 0 until privacy.childCount) {
                         val labelView = privacy.getChildAt(index)
                         if (labelView is TextView && labelView !is android.widget.Button && labelView.text.isNotBlank()) {
                             assertTrue("Privacy text disappears in system dark mode",
-                                androidx.core.graphics.ColorUtils.calculateContrast(labelView.currentTextColor, android.graphics.Color.WHITE) >= 4.5)
+                                androidx.core.graphics.ColorUtils.calculateContrast(labelView.currentTextColor, privacyBackground) >= 4.5)
                         }
                     }
                     for (id in listOf(R.id.btnLogin, R.id.btnRegistrar, R.id.btnsin_cuenta)) {

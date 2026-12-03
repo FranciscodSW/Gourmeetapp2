@@ -21,7 +21,7 @@
         android:layout_height="250dp"
         android:orientation="horizontal"
         android:padding="5dp"
-        android:background="@android:color/white">
+        android:background="@color/gm_surface">
 
         <!-- ========================================== -->
         <!-- IMAGEN 1 -->

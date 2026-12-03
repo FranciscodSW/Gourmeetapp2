@@ -1,15 +1,3 @@
 <resources>
-    <style name="Theme.Gourmeet2" parent="Base.Theme.Gourmeet2">
-        <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:forceDarkAllowed">false</item>
-    </style>
-    <style name="Base.Theme.Gourmeet2" parent="Theme.Material3.Light.NoActionBar">
-        <item name="android:windowBackground">@color/gm_surface</item>
-        <item name="colorPrimary">@color/gm_accent</item>
-        <item name="colorSurface">@android:color/white</item>
-        <item name="android:forceDarkAllowed">false</item>
-    </style>
+    <!-- Las actividades adaptadas heredan DayNight y resuelven la paleta nocturna. -->
 </resources>

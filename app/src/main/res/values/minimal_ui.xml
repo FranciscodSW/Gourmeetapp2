@@ -1,9 +1,6 @@
 <resources>
-    <color name="gm_ink">#172337</color>
-    <color name="gm_muted">#596579</color>
-    <color name="gm_surface">#F7F8FA</color>
-    <color name="gm_border">#E5E9F0</color>
-    <color name="gm_accent">#145CC5</color>
+    <color name="gm_ink">@color/gm_text_primary</color>
+    <color name="gm_muted">@color/gm_text_secondary</color>
     <color name="gm_accent_soft">#EDF3FF</color>
     <string name="nav_cook">Cocinar</string>
     <string name="nav_pantry">Alacena</string>

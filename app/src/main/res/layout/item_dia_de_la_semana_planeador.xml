@@ -8,7 +8,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:backgroundTint="@color/white"
+        android:backgroundTint="@color/gm_surface"
         >
         <!-- Fila superior: encabezado y flecha independientes -->
         <LinearLayout
@@ -102,7 +102,7 @@
                 android:layout_height="64dp"
                 android:layout_marginEnd="4dp"
                 android:layout_weight="1"
-                android:backgroundTint="@color/azulgourmeet"
+                android:backgroundTint="@color/gm_primary"
                 android:fontFamily="@font/caviardreams"
                 android:text="Asignar\ncocinero"
                 android:textSize="15sp" />
@@ -114,7 +114,7 @@
                 android:layout_weight="1"
                 android:layout_marginStart="4dp"
                 android:text="Iniciar mis\nrecetas"
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
                 android:background="@drawable/bg_boton_blanco_borde"
                 android:backgroundTint="@null"
                 android:textSize="15sp"
@@ -137,7 +137,7 @@
                 android:layout_weight="1"
                 android:layout_marginStart="4dp"
                 android:text="cocinero designado:\n nombre"
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
                 android:background="@drawable/bg_boton_blanco_borde"
                 android:backgroundTint="@null"
                 android:textSize="12sp"
@@ -154,7 +154,7 @@
                 android:text="Iniciar mis  \nrecetas  "
                 android:textSize="15sp"
                 android:fontFamily="@font/caviardreams"
-                android:backgroundTint="@color/azulgourmeet"/>
+                android:backgroundTint="@color/gm_primary"/>
 
 
 
@@ -173,7 +173,7 @@
                 android:layout_weight="1"
                 android:layout_marginStart="4dp"
                 android:text="cocinero designado:\n nombre"
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
                 android:background="@drawable/bg_boton_blanco_borde"
                 android:backgroundTint="@null"
                 android:textSize="12sp"
@@ -187,7 +187,7 @@
                 android:layout_weight="1"
                 android:layout_marginStart="4dp"
                 android:text="Algien mas \ncocina hoy "
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
                 android:background="@drawable/bg_boton_blanco_borde"
                 android:backgroundTint="@null"
                 android:textSize="12sp"

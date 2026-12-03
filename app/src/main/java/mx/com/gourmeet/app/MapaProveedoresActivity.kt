@@ -21,7 +21,7 @@ import android.graphics.Bitmap
 import android.graphics.Bitmap.*
 import android.graphics.BitmapShader
 import android.graphics.Canvas
-import android.graphics.Color
+
 import android.graphics.Paint
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
@@ -142,6 +142,7 @@ class MapaProveedoresActivity :
     ) {
 
         googleMap = map
+        map.aplicarApariencia(this)
 
         // =================================================
         // CONFIGURACIÓN DEL MAPA
@@ -375,7 +376,7 @@ class MapaProveedoresActivity :
         )
 
         pinturaBorde.color =
-            Color.rgb(23, 122, 255)
+            getColor(R.color.gm_primary)
 
         pinturaBorde.style =
             Paint.Style.FILL

@@ -12,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Verduras"
-        android:textColor="@color/white"
+        android:textColor="@color/gm_on_primary"
         android:textSize="20sp"
         android:background="@drawable/bg_rectangulo_azul_borde_negro_3"
         android:textStyle="bold"

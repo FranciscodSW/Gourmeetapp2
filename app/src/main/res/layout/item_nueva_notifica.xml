@@ -21,7 +21,7 @@
                 android:layout_height="45dp"
                 android:src="@drawable/ic_casa_azul"
                 android:contentDescription="Hogar"
-                app:tint="@color/azulgourmeet"/>
+                app:tint="@color/gm_accent"/>
             <TextView
                 android:id="@+id/txtMensajeHogar"
                 android:layout_width="match_parent"
@@ -30,7 +30,7 @@
                 android:layout_marginTop="8dp"
                 android:layout_marginEnd="20dp"
                 android:text="Juan te invitó a unirte a su hogar en: "
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
                 android:textSize="16sp"
                 android:fontFamily="@font/caviardreams" />
 
@@ -58,7 +58,7 @@
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:fontFamily="@font/caviardreams"
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
                 android:background="@drawable/bg_rectangulo_blanco"
                 android:backgroundTint="@null"
                 app:backgroundTint="@null"
@@ -76,8 +76,8 @@
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:fontFamily="@font/caviardreams"
-                android:textColor="@android:color/white"
-                android:backgroundTint="@color/azulgourmeet" />
+                android:textColor="@color/gm_on_primary"
+                android:backgroundTint="@color/gm_primary" />
         </LinearLayout>
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

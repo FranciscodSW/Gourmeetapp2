@@ -6,7 +6,7 @@
     android:layout_height="wrap_content"
     android:paddingHorizontal="16dp"
     android:paddingVertical="14dp"
-    android:textColor="#000000"
+    android:textColor="@color/gm_text_primary"
     android:textSize="16sp"
     android:fontFamily="@font/caviardreams"
-    android:background="@android:color/white"/>
+    android:background="@color/gm_surface"/>

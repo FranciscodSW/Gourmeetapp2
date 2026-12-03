@@ -1094,10 +1094,10 @@ class MiHogarActivity : AppCompatActivity() {
 
             datePicker.show()
             datePicker.getButton(DatePickerDialog.BUTTON_POSITIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.azulgourmeet))
+                .setTextColor(ContextCompat.getColor(this, R.color.gm_accent))
 
             datePicker.getButton(DatePickerDialog.BUTTON_NEGATIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.azulgourmeet))
+                .setTextColor(ContextCompat.getColor(this, R.color.gm_accent))
         }
 
         // =========================================================
@@ -1135,10 +1135,10 @@ class MiHogarActivity : AppCompatActivity() {
 
             datePicker.show()
             datePicker.getButton(DatePickerDialog.BUTTON_POSITIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.azulgourmeet))
+                .setTextColor(ContextCompat.getColor(this, R.color.gm_accent))
 
             datePicker.getButton(DatePickerDialog.BUTTON_NEGATIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.azulgourmeet))
+                .setTextColor(ContextCompat.getColor(this, R.color.gm_accent))
         }
 
 
@@ -1679,21 +1679,21 @@ class MiHogarActivity : AppCompatActivity() {
                 btnLimpiar.setTextColor(
                     ContextCompat.getColor(
                         this,
-                        android.R.color.white
+                        R.color.gm_on_primary
                     )
                 )
 
                 cardFechadecon.setCardBackgroundColor(
                     ContextCompat.getColor(
                         this,
-                        R.color.rojo
+                        R.color.gm_danger_fill
                     )
                 )
 
                 btnLimpiar.backgroundTintList =
                     ContextCompat.getColorStateList(
                         this,
-                        R.color.rojo
+                        R.color.gm_danger_fill
                     )
 
                 btnGuardar.text = "LO USÉ EN UNA RECETA"

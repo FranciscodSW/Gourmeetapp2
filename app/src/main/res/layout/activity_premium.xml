@@ -6,7 +6,7 @@
 
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/white">
+    android:background="@color/gm_surface">
 
 
     <!-- ================================= -->
@@ -35,7 +35,7 @@
             android:src="@drawable/ic_cerrar_blanco"
             android:clickable="true"
             android:focusable="true"
-            app:tint="@android:color/white"
+            app:tint="@color/gm_on_primary"
 
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
@@ -49,7 +49,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:text="Planes GourMeet"
-            android:textColor="@android:color/white"
+            android:textColor="@color/gm_on_primary"
             android:textSize="21sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
@@ -85,7 +85,7 @@
             android:layout_marginTop="18dp"
 
             android:text="Elige el plan ideal para ti"
-            android:textColor="@color/azulgourmeet"
+            android:textColor="@color/gm_accent"
             android:textSize="20sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
@@ -104,7 +104,7 @@
             android:layout_marginTop="8dp"
 
             android:text="Descubre las opciones que GourMeet tiene para ti."
-            android:textColor="#666666"
+            android:textColor="@color/gm_text_secondary"
             android:textSize="14sp"
             android:fontFamily="@font/caviardreams"
             android:gravity="center"/>

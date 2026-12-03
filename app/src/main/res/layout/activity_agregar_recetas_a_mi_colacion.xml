@@ -4,14 +4,14 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:fillViewport="false"
-    android:background="@color/white"
+    android:background="@color/gm_surface"
     android:overScrollMode="never">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="@color/white"
+        android:background="@color/gm_surface"
         android:paddingBottom="12dp">
 
         <!-- ENCABEZADO -->
@@ -25,7 +25,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Agregar recetas a mi colación"
-                android:textColor="@color/white"
+                android:textColor="@color/gm_on_primary"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:fontFamily="@font/caviardreams"
@@ -43,7 +43,7 @@
                 android:background="@drawable/bg_circulo_blanco_sin_fondo"
                 android:src="@drawable/ic_cerrar_blanco"
                 android:scaleType="centerInside"
-                app:tint="@color/azulgourmeet"
+                app:tint="@color/gm_accent"
                 android:contentDescription="Cerrar" />
 
         </FrameLayout>
@@ -60,7 +60,7 @@
                 android:layout_width="25dp"
                 android:layout_height="25dp"
                 android:src="@drawable/ic_lupa"
-                app:tint="@color/azulgourmeet"
+                app:tint="@color/gm_accent"
                 android:contentDescription="Buscar" />
             <EditText
                 android:id="@+id/etBuscarReceta2"
@@ -76,8 +76,8 @@
                 android:gravity="center"
                 android:paddingHorizontal="8dp"
                 android:fontFamily="@font/caviardreams"
-                android:textColor="@color/azulgourmeet"
-                android:textColorHint="@color/azulgourmeet" />
+                android:textColor="@color/gm_accent"
+                android:textColorHint="@color/gm_hint" />
         </LinearLayout>
         <TextView
             android:id="@+id/txtAyudaBusqueda"
@@ -87,7 +87,7 @@
             android:gravity="center"
             android:padding="6dp"
             android:fontFamily="@font/caviardreams"
-            android:textColor="@color/azulgourmeet" />
+            android:textColor="@color/gm_accent" />
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/resultados_ingredientes"
             android:layout_width="match_parent"
@@ -96,7 +96,7 @@
             android:visibility="gone"
             android:clipToPadding="false"
             android:padding="4dp"
-            android:backgroundTint="@color/white" />
+            android:backgroundTint="@color/gm_surface" />
 
         <!-- RESULTADOS -->
         <androidx.recyclerview.widget.RecyclerView
@@ -107,7 +107,7 @@
             android:visibility="gone"
             android:clipToPadding="false"
             android:padding="4dp"
-            android:backgroundTint="@color/white" />
+            android:backgroundTint="@color/gm_surface" />
 
         <LinearLayout
             android:id="@+id/contenedorparacomplementos"
@@ -134,7 +134,7 @@
                     android:layout_marginTop="3dp"
                     android:background="@drawable/bg_ovalo_sin_fondo"
                     android:text="Ingrediente"
-                    android:textColor="@color/azulgourmeet"
+                    android:textColor="@color/gm_accent"
                     android:fontFamily="@font/caviardreams"
                     android:gravity="center"
                     android:textSize="10sp"
@@ -159,7 +159,7 @@
                         android:paddingStart="4dp"
                         android:paddingEnd="0dp"
                         android:textSize="10sp"
-                        android:textColor="@color/azulgourmeet"
+                        android:textColor="@color/gm_accent"
                         android:background="@android:color/transparent"
                         android:fontFamily="@font/caviardreams" />
 
@@ -170,7 +170,7 @@
                         android:gravity="center"
                         android:text="g"
                         android:textSize="10sp"
-                        android:textColor="@color/azulgourmeet"
+                        android:textColor="@color/gm_accent"
                         android:fontFamily="@font/caviardreams" />
 
                     <ImageView
@@ -205,7 +205,7 @@
                     android:layout_weight="1"
                     android:gravity="center"
                     android:text="Preparación"
-                    android:textColor="@color/azulgourmeet"
+                    android:textColor="@color/gm_accent"
                     android:fontFamily="@font/caviardreams"
                     android:textSize="10sp"
                     android:maxLines="1"
@@ -235,7 +235,7 @@
                     android:layout_marginTop="3dp"
                     android:background="@drawable/bg_ovalo_sin_fondo"
                     android:text="Ingrediente"
-                    android:textColor="@color/azulgourmeet"
+                    android:textColor="@color/gm_accent"
                     android:fontFamily="@font/caviardreams"
                     android:gravity="center"
                     android:textSize="10sp"
@@ -260,7 +260,7 @@
                         android:paddingStart="4dp"
                         android:paddingEnd="0dp"
                         android:textSize="10sp"
-                        android:textColor="@color/azulgourmeet"
+                        android:textColor="@color/gm_accent"
                         android:background="@android:color/transparent"
                         android:fontFamily="@font/caviardreams" />
 
@@ -271,7 +271,7 @@
                         android:gravity="center"
                         android:text="g"
                         android:textSize="10sp"
-                        android:textColor="@color/azulgourmeet"
+                        android:textColor="@color/gm_accent"
                         android:fontFamily="@font/caviardreams" />
 
                     <ImageView
@@ -311,7 +311,7 @@
                     android:textAlignment="center"
                     android:id="@+id/repetir_comida"
                     android:fontFamily="@font/caviardreams"
-                    android:textColor="@color/azulgourmeet"
+                    android:textColor="@color/gm_accent"
                     android:background="@drawable/bg_ovalo_sin_fondo"/>
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -344,7 +344,7 @@
                 android:text="Limpiar"
                 android:gravity="center"
                 android:fontFamily="@font/caviardreams"
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
                 android:background="@drawable/bg_ovalo_sin_fondo"
                 android:clickable="true"
                 android:focusable="true" />
@@ -359,7 +359,7 @@
                 android:textAlignment="center"
                 android:textSize="11sp"
                 android:fontFamily="@font/caviardreams"
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
                 android:background="@drawable/bg_ovalo_sin_fondo"
                 android:clickable="true"
                 android:focusable="true"

@@ -5,7 +5,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/white">
+    android:background="@color/gm_surface">
 
     <!-- ================================================= -->
     <!-- ENCABEZADO -->
@@ -26,7 +26,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:text="Editar miembros"
-            android:textColor="@android:color/white"
+            android:textColor="@color/gm_on_primary"
             android:textSize="35sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
@@ -78,7 +78,7 @@
                 android:layout_marginStart="5dp"
                 android:src="@drawable/ic_lupa"
                 android:translationZ="10dp"
-                app:tint="@color/azulgourmeet" />
+                app:tint="@color/gm_accent" />
 
             <!-- TEXTO -->
 
@@ -92,7 +92,9 @@
                 android:gravity="center"
                 android:hint="Nombre o correo"
                 android:inputType="text"
-                android:textSize="12sp" />
+                android:textSize="12sp"
+                android:textColor="@color/gm_text_primary"
+                android:textColorHighlight="@color/gm_selected_background" />
 
         </FrameLayout>
 
@@ -124,7 +126,7 @@
 
         app:cardCornerRadius="10dp"
         app:cardElevation="0dp"
-        app:cardBackgroundColor="@color/azulgourmeet"
+        app:cardBackgroundColor="@color/gm_primary"
         app:strokeColor="@android:color/black"
         app:strokeWidth="1dp"
 
@@ -143,7 +145,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="25dp"
                 android:text="Personas"
-                android:textColor="@android:color/white"
+                android:textColor="@color/gm_on_primary"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:fontFamily="@font/caviardreams"
@@ -166,7 +168,7 @@
                     android:layout_height="25dp"
                     android:gravity="center"
                     android:text="Añadir personas sin cuenta GourMeet"
-                    android:textColor="@color/azulgourmeet"
+                    android:textColor="@color/gm_accent"
                     android:textSize="15sp"
                     android:textStyle="bold" />
 
@@ -186,7 +188,7 @@
                         android:layout_weight="1"
                         android:gravity="center_vertical"
                         android:text="Niños"
-                        android:textColor="@color/azulgourmeet"
+                        android:textColor="@color/gm_accent"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -204,7 +206,7 @@
                         android:layout_height="25dp"
                         android:gravity="center"
                         android:text="0"
-                        android:textColor="@color/azulgourmeet"
+                        android:textColor="@color/gm_accent"
                         android:textSize="10sp"
                         android:textStyle="bold" />
 
@@ -234,7 +236,7 @@
                         android:layout_weight="1"
                         android:gravity="center_vertical"
                         android:text="Adultos"
-                        android:textColor="@color/azulgourmeet"
+                        android:textColor="@color/gm_accent"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -252,7 +254,7 @@
                         android:layout_height="25dp"
                         android:gravity="center"
                         android:text="0"
-                        android:textColor="@color/azulgourmeet"
+                        android:textColor="@color/gm_accent"
                         android:textSize="10sp"
                         android:textStyle="bold" />
 
@@ -282,7 +284,7 @@
                         android:layout_weight="1"
                         android:gravity="center_vertical"
                         android:text="Adultos mayores"
-                        android:textColor="@color/azulgourmeet"
+                        android:textColor="@color/gm_accent"
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
@@ -300,7 +302,7 @@
                         android:layout_height="25dp"
                         android:gravity="center"
                         android:text="0"
-                        android:textColor="@color/azulgourmeet"
+                        android:textColor="@color/gm_accent"
                         android:textSize="10sp"
                         android:textStyle="bold" />
 
@@ -333,7 +335,7 @@
         android:textStyle="bold"
         android:gravity="center"
         android:fontFamily="@font/caviardreams"
-        android:textColor="@color/azulgourmeet"
+        android:textColor="@color/gm_accent"
 
         app:layout_constraintTop_toBottomOf="@id/targetagregarusuariosincuenta"
         app:layout_constraintStart_toStartOf="parent"
@@ -384,7 +386,7 @@
             android:textSize="13sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
-            android:textColor="@color/azulgourmeet"
+            android:textColor="@color/gm_accent"
             android:background="@drawable/bg_rectangulo_blanco"
             android:backgroundTint="@null"
             app:backgroundTint="@null" />
@@ -401,8 +403,8 @@
             android:textSize="13sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
-            android:textColor="@android:color/white"
-            android:backgroundTint="@color/azulgourmeet" />
+            android:textColor="@color/gm_on_primary"
+            android:backgroundTint="@color/gm_primary" />
 
     </LinearLayout>
 

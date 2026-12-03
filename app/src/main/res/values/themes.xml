@@ -1,6 +1,7 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
     <!-- Base application theme. -->
-    <style name="Theme.Gourmeet2" parent="Base.Theme.Gourmeet2">
+    <style name="Theme.Gourmeet2" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="android:forceDarkAllowed">false</item>
         <!-- Primary brand color. -->
         <item name="colorPrimary">@color/bottom_nav_color</item>
         <item name="colorPrimaryVariant">@color/bottom_nav_color</item>
@@ -15,28 +16,39 @@
     </style>
     <!-- Base application theme. -->
     <style name="Base.Theme.Gourmeet2" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:forceDarkAllowed">false</item>
+    </style>
+    <!-- Tema de las actividades adaptadas a la apariencia del dispositivo. -->
+    <style name="Theme.Gourmeet2.DayNight" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:forceDarkAllowed">false</item>
         <item name="android:windowBackground">@color/gm_surface</item>
+        <item name="android:colorBackground">@color/gm_surface</item>
+        <item name="colorSurface">@color/gm_surface</item>
+        <item name="colorOnSurface">@color/gm_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/gm_text_secondary</item>
+        <item name="colorError">@color/gm_error</item>
         <item name="colorPrimary">@color/gm_accent</item>
-        <item name="colorSurface">@android:color/white</item>
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorOnPrimary">@color/gm_surface</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+        <item name="android:windowLightNavigationBar">?attr/isLightTheme</item>
     </style>
-    <style name="TemaRelojGourMeet" parent="Theme.MaterialComponents.Light.Dialog.Alert">
-        <!-- Fondo blanco -->
-        <item name="android:colorBackground">@android:color/white</item>
 
-        <!-- Azul GourMeet para los elementos de selección -->
-        <item name="colorAccent">@color/azulgourmeet</item>
+    <style name="Theme.Gourmeet2.Auth" parent="Theme.Gourmeet2.DayNight" />
 
-        <!-- Texto oscuro/azul -->
-        <item name="android:textColorPrimary">@color/azulgourmeet</item>
-        <item name="android:textColorSecondary">@color/azulgourmeet</item>
-
-        <!-- Botones de confirmación y cancelación -->
-        <item name="colorControlActivated">@color/azulgourmeet</item>
-        <item name="colorControlHighlight">@color/azulgourmeet</item>
+    <style name="Theme.Gourmeet2.Auth.Login" parent="Theme.Gourmeet2.Auth">
+        <!-- La cabecera azul conserva el mismo color en ambos modos. -->
+        <item name="android:windowLightStatusBar">true</item>
     </style>
-    <style name="ThemeOverlay.GourMeet.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+
+    <style name="TemaRelojGourMeet" parent="TemaCalendarioGourMeet">
+        <item name="android:textColorPrimary">@color/gm_text_primary</item>
+        <item name="android:textColorSecondary">@color/gm_text_secondary</item>
+        <item name="colorControlActivated">@color/gm_accent</item>
+        <item name="colorControlHighlight">@color/gm_selected_background</item>
+    </style>
+<style name="ThemeOverlay.GourMeet.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="colorSurface">@color/recipe_card</item>
         <item name="colorSurfaceContainerHigh">@color/recipe_card</item>
         <item name="colorOnSurface">@color/recipe_ink</item>
@@ -45,7 +57,8 @@
         <item name="android:textColorSecondary">@color/recipe_muted</item>
         <item name="colorPrimary">@color/recipe_link</item>
     </style>
-    <style name="Theme.Gourmeet2.Cooking" parent="Theme.Gourmeet2">
+
+<style name="Theme.Gourmeet2.Cooking" parent="Theme.Gourmeet2.DayNight">
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.GourMeet.Dialog</item>
         <item name="android:colorBackground">@color/recipe_surface</item>
         <item name="android:textColorPrimary">@color/recipe_ink</item>
@@ -55,4 +68,5 @@
         <item name="colorPrimary">@color/recipe_link</item>
         <item name="colorOnPrimary">@color/recipe_surface</item>
     </style>
+
 </resources>
