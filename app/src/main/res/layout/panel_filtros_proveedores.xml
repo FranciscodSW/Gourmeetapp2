@@ -9,7 +9,7 @@
     android:layout_marginTop="30dp"
 
     android:orientation="vertical"
-    android:background="@color/white"
+    android:background="@color/gm_surface"
     android:elevation="20dp">
 
     <!-- ===================================== -->
@@ -43,7 +43,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Filtrar proveedores"
-            android:textColor="@color/azulgourmeet"
+            android:textColor="@color/gm_accent"
             android:textSize="20sp"
             android:textStyle="bold"
             android:gravity="center"
@@ -56,7 +56,7 @@
             android:padding="7dp"
             android:src="@drawable/ic_cerrar_blanco"
             android:contentDescription="Cerrar filtros"
-            app:tint="@color/azulgourmeet" />
+            app:tint="@color/gm_accent" />
 
     </LinearLayout>
 
@@ -90,7 +90,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Distancia"
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:fontFamily="@font/caviardreams"
@@ -165,7 +165,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Ingredientes"
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:fontFamily="@font/caviardreams"
@@ -346,7 +346,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Recetas"
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:fontFamily="@font/caviardreams"
@@ -510,12 +510,12 @@
             android:layout_weight="1"
             android:layout_marginEnd="6dp"
             android:text="Limpiar"
-            android:textColor="@color/azulgourmeet"
+            android:textColor="@color/gm_accent"
             android:textSize="13sp"
             app:cornerRadius="25dp"
             app:backgroundTint="@android:color/transparent"
             app:strokeWidth="1dp"
-            app:strokeColor="@color/azulgourmeet"/>
+            app:strokeColor="@color/gm_primary"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAplicarFiltros"
@@ -526,7 +526,7 @@
             android:text="Aplicar"
             android:textSize="13sp"
             app:cornerRadius="25dp"
-            app:backgroundTint="@color/azulgourmeet"/>
+            app:backgroundTint="@color/gm_primary"/>
 
     </LinearLayout>
 

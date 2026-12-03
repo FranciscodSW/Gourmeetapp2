@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/white">
+    android:background="@color/gm_surface">
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/headerMihogar"
         android:layout_width="0dp"
@@ -20,7 +20,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:text="Administrar mi hogar"
-            android:textColor="@android:color/white"
+            android:textColor="@color/gm_on_primary"
             android:textSize="20sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
@@ -37,7 +37,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:visibility="gone"
-        android:background="@color/white"
+        android:background="@color/gm_surface"
         app:layout_constraintTop_toBottomOf="@id/headerMihogar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -51,7 +51,7 @@
             android:layout_width="wrap_content"
             android:layout_height="25dp"
             android:orientation="horizontal"
-            android:background="@color/azulgourmeet"
+            android:background="@color/gm_primary"
             android:layout_gravity="center"
             android:clickable="true"
             android:focusable="true">
@@ -66,7 +66,7 @@
                 android:layout_height="wrap_content"
                 android:text="Agregar un hogar"
                 android:fontFamily="@font/caviardreams"
-                android:textColor="@color/white"
+                android:textColor="@color/gm_on_primary"
                 android:textStyle="bold"
                 android:textSize="15sp" />
 
@@ -100,7 +100,7 @@
                     android:text="Miembros del hogar"
                     android:layout_gravity="center"
                     android:fontFamily="@font/caviardreams"
-                    android:textColor="@color/azulgourmeet"
+                    android:textColor="@color/gm_accent"
                     android:textSize="25dp"
                     android:textStyle="bold"/>
 
@@ -143,7 +143,7 @@
                 app:cardElevation="0dp"
                 app:strokeColor="@android:color/black"
                 app:strokeWidth="1dp"
-                app:cardBackgroundColor="@color/azulgourmeet">
+                app:cardBackgroundColor="@color/gm_primary">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -157,7 +157,7 @@
                         android:layout_height="0dp"
                         android:layout_weight="1"
                         android:text="Planea las recetas de la semana"
-                        android:textColor="@android:color/white"
+                        android:textColor="@color/gm_on_primary"
                         android:textSize="14sp"
                         android:textStyle="bold"
 
@@ -184,7 +184,7 @@
                             android:layout_height="45dp"
                             android:layout_gravity="center"
                             android:src="@drawable/ic_calendario"
-                            app:tint="@color/azulgourmeet"
+                            app:tint="@color/gm_on_primary"
                             android:translationZ="10dp" />
 
                     </FrameLayout>
@@ -205,7 +205,7 @@
                 app:cardElevation="0dp"
                 app:strokeColor="@android:color/black"
                 app:strokeWidth="1dp"
-                app:cardBackgroundColor="@color/azulgourmeet">
+                app:cardBackgroundColor="@color/gm_primary">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -218,7 +218,7 @@
                         android:layout_height="0dp"
                         android:layout_weight="1"
                         android:text="Organizar la despensa de mi hogar"
-                        android:textColor="@android:color/white"
+                        android:textColor="@color/gm_on_primary"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         android:padding="4dp"
@@ -245,7 +245,7 @@
                             android:layout_height="45dp"
                             android:layout_gravity="center"
                             android:src="@drawable/ic_refri_azul"
-                            app:tint="@color/azulgourmeet"
+                            app:tint="@color/gm_on_primary"
                             android:translationZ="10dp" />
 
                     </FrameLayout>
@@ -283,7 +283,7 @@
                 app:cardElevation="0dp"
                 app:strokeColor="@android:color/black"
                 app:strokeWidth="1dp"
-                app:cardBackgroundColor="@color/azulgourmeet">
+                app:cardBackgroundColor="@color/gm_primary">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -296,7 +296,7 @@
                         android:layout_height="0dp"
                         android:layout_weight="1"
                         android:text="Añadir coleccion"
-                        android:textColor="@android:color/white"
+                        android:textColor="@color/gm_on_primary"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         android:padding="4dp"
@@ -361,7 +361,7 @@
                 app:cardElevation="0dp"
                 app:strokeColor="@android:color/black"
                 app:strokeWidth="1dp"
-                app:cardBackgroundColor="@color/azulgourmeet">
+                app:cardBackgroundColor="@color/gm_primary">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -374,7 +374,7 @@
                         android:layout_height="0dp"
                         android:layout_weight="1"
                         android:text="Añadir proveedor"
-                        android:textColor="@android:color/white"
+                        android:textColor="@color/gm_on_primary"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         android:padding="4dp"

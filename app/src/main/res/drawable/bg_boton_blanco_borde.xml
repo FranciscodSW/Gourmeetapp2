@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Fondo blanco -->
-    <solid android:color="#FFFFFF"/>
+    <solid android:color="@color/gm_surface"/>
     <!-- Borde delgado -->
     <stroke
         android:width="2dp"
-        android:color="#0E90E4"/>
+        android:color="@color/gm_accent"/>
     <!-- Esquinas más redondeadas -->
     <corners android:radius="20dp"/>
     <!-- Espaciado interno -->

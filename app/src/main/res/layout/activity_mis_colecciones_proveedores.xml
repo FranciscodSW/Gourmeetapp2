@@ -8,7 +8,7 @@
     android:layout_height="match_parent"
 
     android:orientation="vertical"
-    android:background="@color/white">
+    android:background="@color/gm_surface">
 
 
     <!-- ===================================== -->
@@ -51,7 +51,7 @@
 
             android:text="Mis colecciones"
 
-            android:textColor="@color/white"
+            android:textColor="@color/gm_on_primary"
             android:textSize="22sp"
             android:textStyle="bold"
 
@@ -83,7 +83,7 @@
 
         android:text="Mis proveedores guardados"
 
-        android:textColor="@color/black"
+        android:textColor="@color/gm_text_primary"
         android:textSize="16sp"
         android:textStyle="bold"
 

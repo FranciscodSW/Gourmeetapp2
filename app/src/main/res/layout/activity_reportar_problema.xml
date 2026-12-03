@@ -7,7 +7,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
 
-    android:background="@android:color/white">
+    android:background="@color/gm_surface">
 
 
     <!-- ========================================= -->
@@ -38,7 +38,7 @@
             android:clickable="true"
             android:focusable="true"
 
-            app:tint="@android:color/white"
+            app:tint="@color/gm_on_primary"
 
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
@@ -55,7 +55,7 @@
 
             android:text="Reportar un problema"
 
-            android:textColor="@android:color/white"
+            android:textColor="@color/gm_on_primary"
             android:textSize="20sp"
             android:textStyle="bold"
 
@@ -113,7 +113,7 @@
 
                 android:text="¿Encontraste un problema?"
 
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
 
                 android:textSize="19sp"
                 android:textStyle="bold"
@@ -130,7 +130,7 @@
 
                 android:text="Ayúdanos a mejorar GourMeet. Selecciona el tipo de problema y cuéntanos qué ocurrió."
 
-                android:textColor="@android:color/darker_gray"
+                android:textColor="@color/gm_text_secondary"
 
                 android:textSize="13sp"
 
@@ -150,7 +150,7 @@
 
                 android:text="TIPO DE PROBLEMA"
 
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
 
                 android:textSize="13sp"
                 android:textStyle="bold"
@@ -164,14 +164,14 @@
                 android:id="@+id/tilTipoProblema"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@android:color/white"
+                android:background="@color/gm_surface"
                 app:boxBackgroundMode="outline"
-                app:boxBackgroundColor="@color/azulgourmeet"
-                app:boxStrokeColor="@color/azulgourmeet"
+                app:boxBackgroundColor="@color/gm_primary"
+                app:boxStrokeColor="@color/gm_auth_field_stroke"
                 app:boxStrokeWidth="1dp"
                 app:boxStrokeWidthFocused="2dp"
                 android:hint="Selecciona el problema"
-                app:hintTextColor="@color/azulgourmeet">
+                app:hintTextColor="@color/gm_on_primary">
 
                 <com.google.android.material.textfield.MaterialAutoCompleteTextView
                     android:id="@+id/actTipoProblema"
@@ -180,8 +180,8 @@
                     android:inputType="none"
                     android:fontFamily="@font/caviardreams"
                     android:textSize="14sp"
-                    android:textColor="@color/azulgourmeet"
-                    android:textColorHint="@color/azulgourmeet"
+                    android:textColor="@color/gm_on_primary"
+                    android:textColorHint="@color/gm_on_primary"
                     android:background="@android:color/transparent"/>
 
             </com.google.android.material.textfield.TextInputLayout>
@@ -207,7 +207,7 @@
 
                 android:text="DESCRIBE EL PROBLEMA"
 
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
 
                 android:textSize="13sp"
                 android:textStyle="bold"
@@ -226,11 +226,11 @@
 
                 android:hint="Cuéntanos qué sucedió..."
 
-                app:boxBackgroundColor="@android:color/white"
-                app:boxStrokeColor="@color/azulgourmeet"
+                app:boxBackgroundColor="@color/gm_surface"
+                app:boxStrokeColor="@color/gm_auth_field_stroke"
                 app:boxStrokeWidth="1dp"
                 app:boxStrokeWidthFocused="2dp"
-                app:hintTextColor="@color/azulgourmeet"
+                app:hintTextColor="@color/gm_focus"
 
                 app:counterEnabled="true"
                 app:counterMaxLength="500">
@@ -247,8 +247,8 @@
 
                     android:fontFamily="@font/caviardreams"
                     android:textSize="14sp"
-                    android:textColor="@color/azulgourmeet"
-                    android:textColorHint="@color/azulgourmeet"
+                    android:textColor="@color/gm_accent"
+                    android:textColorHint="@color/gm_hint"
 
                     android:background="@android:color/transparent"/>
 
@@ -277,14 +277,14 @@
 
                 android:text="ENVIAR REPORTE"
 
-                android:textColor="@android:color/white"
+                android:textColor="@color/gm_on_primary"
 
                 android:textSize="15sp"
                 android:textStyle="bold"
 
                 android:fontFamily="@font/caviardreams"
 
-                app:backgroundTint="@color/azulgourmeet"
+                app:backgroundTint="@color/gm_primary"
 
                 app:cornerRadius="15dp"/>
 

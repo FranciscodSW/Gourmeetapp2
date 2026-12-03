@@ -16,8 +16,11 @@
 
     </style>
     <style name="TemaCalendarioGourMeet" parent="Theme.MaterialComponents.DayNight.Dialog.Alert">
-        <item name="colorAccent">@color/azulgourmeet</item>
-        <item name="android:colorAccent">@color/azulgourmeet</item>
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:colorBackground">@color/gm_surface</item>
+        <item name="colorSurface">@color/gm_surface</item>
+        <item name="colorAccent">@color/gm_accent</item>
+        <item name="android:colorAccent">@color/gm_accent</item>
     </style>
 
     <style name="BottomNavigationTheme" parent="Widget.MaterialComponents.BottomNavigationView">

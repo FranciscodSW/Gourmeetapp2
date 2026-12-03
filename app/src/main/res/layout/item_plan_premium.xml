@@ -19,7 +19,7 @@
 
         android:orientation="vertical"
         android:padding="12dp"
-        android:background="@android:color/white">
+        android:background="@color/gm_surface">
 
 
         <!-- ================================= -->
@@ -50,7 +50,7 @@
             android:layout_marginTop="10dp"
 
             android:text="Plan Individual"
-            android:textColor="@color/azulgourmeet"
+            android:textColor="@color/gm_accent"
             android:textSize="20sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
@@ -70,7 +70,7 @@
             android:layout_marginTop="8dp"
 
             android:text="$50 / mes"
-            android:textColor="#333333"
+            android:textColor="@color/gm_text_primary"
             android:textSize="17sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
@@ -90,7 +90,7 @@
             android:layout_marginTop="4dp"
 
             android:text="$550 / año"
-            android:textColor="@color/azulgourmeet"
+            android:textColor="@color/gm_accent"
             android:textSize="16sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
@@ -114,9 +114,9 @@
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
 
-            android:textColor="@android:color/white"
+            android:textColor="@color/gm_on_primary"
 
-            app:backgroundTint="@color/azulgourmeet"
+            app:backgroundTint="@color/gm_primary"
 
             app:cornerRadius="14dp"/>
 
@@ -139,10 +139,10 @@
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
 
-            android:textColor="@color/azulgourmeet"
+            android:textColor="@color/gm_accent"
 
-            app:backgroundTint="@android:color/white"
-            app:strokeColor="@color/azulgourmeet"
+            app:backgroundTint="@color/gm_surface"
+            app:strokeColor="@color/gm_primary"
             app:strokeWidth="2dp"
             app:cornerRadius="14dp"/>
 

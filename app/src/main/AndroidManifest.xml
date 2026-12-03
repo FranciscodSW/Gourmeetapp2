@@ -51,7 +51,7 @@
         <activity
             android:name=".Login"
             android:exported="true"
-            android:theme="@style/Theme.Gourmeet2">
+            android:theme="@style/Theme.Gourmeet2.Auth.Login">
 
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
@@ -68,62 +68,79 @@
 
         <activity
             android:name=".MapaSeleccionActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.Gourmeet2.DayNight" />
         <activity
             android:name=".Registro"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.Gourmeet2.Auth" />
         <activity
             android:name=".Menu_principal_free"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.Gourmeet2.DayNight" />
         <activity
             android:name=".Trancicion_de_carga_para_menu_free"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.Gourmeet2.DayNight" />
         <activity
             android:name=".MisColeccionesActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.Gourmeet2.DayNight" />
         <activity
             android:name=".DetalleRecetaActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.Gourmeet2.DayNight" />
         <activity
             android:name=".MapaProveedoresActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.Gourmeet2.DayNight" />
         <activity
             android:name=".PremiumActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.Gourmeet2.DayNight" />
         <activity
             android:name=".ReportarProblemaActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.Gourmeet2.DayNight" />
         <activity
             android:name=".MiAlacenaActivity"
-            android:exported="false"/>
+            android:exported="false"
+            android:theme="@style/Theme.Gourmeet2.DayNight" />
         <activity
             android:name=".MiHogarActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.Gourmeet2.DayNight" />
         <activity
             android:name=".AgregarHogarActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.Gourmeet2.DayNight" />
 
         <activity
             android:name=".MisColeccionesProveedoresActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.Gourmeet2.DayNight" />
         <activity
             android:name=".AlacenaActivity"
-            android:exported="false"/>
+            android:exported="false"
+            android:theme="@style/Theme.Gourmeet2.DayNight" />
 
         <activity
             android:name=".PreferenciasdeCuentaActivity"
-            android:exported="false"/>
+            android:exported="false"
+            android:theme="@style/Theme.Gourmeet2.DayNight" />
         <activity
             android:name=".PlaneadorSemanalActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.Gourmeet2.DayNight" />
         <activity
             android:name=".ListaDeComprasActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/Theme.Gourmeet2.DayNight" />
 
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:theme="@style/Theme.Gourmeet2">
+            android:theme="@style/Theme.Gourmeet2.Auth">
 
             <!-- INTENT-FILTER DENTRO DE ACTIVITY -->
             <intent-filter>

@@ -3,7 +3,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Canvas
-import android.graphics.Color
+
 import android.graphics.Paint
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
@@ -1095,14 +1095,14 @@ class DetalleProveedorFragment : Fragment(), OnMapReadyCallback {
             setTextColor(
                 ContextCompat.getColor(
                     requireContext(),
-                    R.color.azulgourmeet
+                    R.color.gm_accent
                 )
             )
 
             backgroundTintList =
                 ContextCompat.getColorStateList(
                     requireContext(),
-                    R.color.white
+                    R.color.gm_surface
                 )
 
             strokeWidth = 1
@@ -1124,7 +1124,7 @@ class DetalleProveedorFragment : Fragment(), OnMapReadyCallback {
             setTextColor(
                 ContextCompat.getColor(
                     requireContext(),
-                    R.color.white
+                    R.color.gm_on_primary
                 )
             )
 
@@ -1147,14 +1147,14 @@ class DetalleProveedorFragment : Fragment(), OnMapReadyCallback {
             setTextColor(
                 ContextCompat.getColor(
                     requireContext(),
-                    R.color.azulgourmeet
+                    R.color.gm_accent
                 )
             )
 
             backgroundTintList =
                 ContextCompat.getColorStateList(
                     requireContext(),
-                    R.color.white
+                    R.color.gm_surface
                 )
 
             strokeWidth = 1
@@ -1261,7 +1261,7 @@ class DetalleProveedorFragment : Fragment(), OnMapReadyCallback {
             setTextColor(
                 ContextCompat.getColor(
                     requireContext(),
-                    R.color.white
+                    R.color.gm_on_primary
                 )
             )
 
@@ -1277,14 +1277,14 @@ class DetalleProveedorFragment : Fragment(), OnMapReadyCallback {
             setTextColor(
                 ContextCompat.getColor(
                     requireContext(),
-                    R.color.azulgourmeet
+                    R.color.gm_accent
                 )
             )
 
             backgroundTintList =
                 ContextCompat.getColorStateList(
                     requireContext(),
-                    R.color.white
+                    R.color.gm_surface
                 )
 
 
@@ -1300,14 +1300,14 @@ class DetalleProveedorFragment : Fragment(), OnMapReadyCallback {
             setTextColor(
                 ContextCompat.getColor(
                     requireContext(),
-                    R.color.azulgourmeet
+                    R.color.gm_accent
                 )
             )
 
             backgroundTintList =
                 ContextCompat.getColorStateList(
                     requireContext(),
-                    R.color.white
+                    R.color.gm_surface
                 )
 
 
@@ -1413,11 +1413,7 @@ class DetalleProveedorFragment : Fragment(), OnMapReadyCallback {
             )
 
         pinturaBorde.color =
-            Color.rgb(
-                23,
-                122,
-                255
-            )
+            requireContext().getColor(R.color.gm_primary)
 
         pinturaBorde.style =
             Paint.Style.FILL
@@ -1861,14 +1857,14 @@ class DetalleProveedorFragment : Fragment(), OnMapReadyCallback {
             setTextColor(
                 ContextCompat.getColor(
                     requireContext(),
-                    R.color.azulgourmeet
+                    R.color.gm_accent
                 )
             )
 
             backgroundTintList =
                 ContextCompat.getColorStateList(
                     requireContext(),
-                    R.color.white
+                    R.color.gm_surface
                 )
 
             strokeWidth = 1
@@ -1890,14 +1886,14 @@ class DetalleProveedorFragment : Fragment(), OnMapReadyCallback {
             setTextColor(
                 ContextCompat.getColor(
                     requireContext(),
-                    R.color.azulgourmeet
+                    R.color.gm_accent
                 )
             )
 
             backgroundTintList =
                 ContextCompat.getColorStateList(
                     requireContext(),
-                    R.color.white
+                    R.color.gm_surface
                 )
 
             strokeWidth = 1
@@ -1919,7 +1915,7 @@ class DetalleProveedorFragment : Fragment(), OnMapReadyCallback {
             setTextColor(
                 ContextCompat.getColor(
                     requireContext(),
-                    R.color.white
+                    R.color.gm_on_primary
                 )
             )
 
@@ -2175,6 +2171,8 @@ class DetalleProveedorFragment : Fragment(), OnMapReadyCallback {
         // ==========================================
         // CONFIGURACIÓN
         // ==========================================
+
+        map.aplicarApariencia(requireContext())
 
         map.uiSettings.isZoomControlsEnabled =
             true

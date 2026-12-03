@@ -4,12 +4,12 @@
 
     <!-- Fondo blanco -->
     <solid
-        android:color="@android:color/white"/>
+        android:color="@color/gm_surface"/>
 
     <!-- Borde azul -->
     <stroke
         android:width="2dp"
-        android:color="@color/azulgourmeet"/>
+        android:color="@color/gm_accent"/>
 
     <!-- Esquinas redondeadas -->
     <corners

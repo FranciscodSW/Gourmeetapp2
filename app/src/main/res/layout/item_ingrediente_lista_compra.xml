@@ -36,7 +36,7 @@
         android:layout_marginStart="13dp"
         android:fontFamily="@font/caviardreams"
         android:text="Tomate"
-        android:textColor="@color/black"
+        android:textColor="@color/gm_text_primary"
         android:textSize="15sp"
         android:textStyle="bold"
         app:layout_constraintStart_toEndOf="@id/txtCantidadCirculo"

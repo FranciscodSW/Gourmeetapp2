@@ -7,7 +7,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
 
-    android:background="@android:color/white">
+    android:background="@color/gm_surface">
     <!-- ========================================= -->
     <!-- ENCABEZADO -->
     <!-- ========================================= -->
@@ -29,7 +29,7 @@
             android:src="@drawable/ic_flecha_izquierda"
             android:clickable="true"
             android:focusable="true"
-            app:tint="@android:color/white"
+            app:tint="@color/gm_on_primary"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"/>
@@ -41,7 +41,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:text="Preferencias de cuenta"
-            android:textColor="@android:color/white"
+            android:textColor="@color/gm_on_primary"
             android:textSize="20sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
@@ -83,7 +83,7 @@
 
                 android:text="CUENTA"
 
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
 
                 android:textSize="14sp"
                 android:textStyle="bold"
@@ -113,7 +113,7 @@
 
                 android:background="@android:color/transparent"
 
-                android:textColor="@android:color/black"/>
+                android:textColor="@color/gm_text_primary"/>
 
 
             <!-- ================================= -->
@@ -134,7 +134,7 @@
 
                 android:text="INFORMACIÓN"
 
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
 
                 android:textSize="14sp"
                 android:textStyle="bold"
@@ -165,7 +165,7 @@
 
                 android:background="@android:color/transparent"
 
-                android:textColor="@android:color/black"/>
+                android:textColor="@color/gm_text_primary"/>
 
 
             <!-- ================================= -->
@@ -187,8 +187,8 @@
                     android:textSize="17sp"
                     android:textStyle="bold"
                     android:gravity="center"
-                    android:background="@color/azulgourmeet"
-                    android:textColor="@android:color/white"/>
+                    android:background="@color/gm_primary"
+                    android:textColor="@color/gm_on_primary"/>
             </androidx.cardview.widget.CardView>
             <androidx.cardview.widget.CardView
                 android:id="@+id/btnReportarproblemas"
@@ -202,7 +202,7 @@
 
                 app:cardCornerRadius="18dp"
                 app:cardElevation="4dp"
-                app:cardBackgroundColor="@color/rojo">
+                app:cardBackgroundColor="@color/gm_danger_fill">
 
                 <TextView
                     android:layout_width="match_parent"
@@ -210,7 +210,7 @@
 
                     android:text="Reportar un problema"
 
-                    android:textColor="@android:color/white"
+                    android:textColor="@color/gm_on_primary"
                     android:textSize="17sp"
                     android:textStyle="bold"
 

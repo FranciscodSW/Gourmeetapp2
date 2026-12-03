@@ -1032,7 +1032,7 @@ class PlaneadorSemanalFragment : Fragment() {
             ?.setTextColor(
                 ContextCompat.getColor(
                     requireContext(),
-                    R.color.azulgourmeet
+                    R.color.gm_accent
                 )
             )
 
@@ -1040,7 +1040,7 @@ class PlaneadorSemanalFragment : Fragment() {
             ?.setTextColor(
                 ContextCompat.getColor(
                     requireContext(),
-                    R.color.azulgourmeet
+                    R.color.gm_accent
                 )
             )
     }

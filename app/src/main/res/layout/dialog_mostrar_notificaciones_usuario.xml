@@ -7,7 +7,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
 
-    android:background="@android:color/white">
+    android:background="@color/gm_surface">
     <!-- ========================================= -->
     <!-- ENCABEZADO -->
     <!-- ========================================= -->
@@ -29,7 +29,7 @@
             android:src="@drawable/ic_flecha_izquierda"
             android:clickable="true"
             android:focusable="true"
-            app:tint="@android:color/white"
+            app:tint="@color/gm_on_primary"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"/>
@@ -41,7 +41,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:text="Notificaciones de usuario"
-            android:textColor="@android:color/white"
+            android:textColor="@color/gm_on_primary"
             android:textSize="20sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"

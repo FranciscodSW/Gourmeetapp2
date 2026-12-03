@@ -67,7 +67,7 @@
                 android:gravity="center"
                 android:maxLines="2"
                 android:text="Germinado de lentejejas"
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
@@ -81,7 +81,7 @@
                 android:layout_marginEnd="8dp"
                 android:text="500 KG"
                 android:textStyle="bold"
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
                 android:textSize="14sp"
                 android:fontFamily="@font/caviardreams"
                 android:maxLines="1"
@@ -108,7 +108,7 @@
                 android:fontFamily="@font/caviardreams"
                 android:gravity="center"
                 android:text="Caducidad:"
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
@@ -121,7 +121,7 @@
             android:layout_marginEnd="8dp"
             android:text="09/10"
             android:textStyle="bold"
-            android:textColor="@color/azulgourmeet"
+            android:textColor="@color/gm_accent"
             android:textSize="16sp"
 
             android:fontFamily="@font/caviardreams"
@@ -148,10 +148,10 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:layout_marginTop="-7dp"
-                android:background="@color/azulgourmeet"
+                android:background="@color/gm_primary"
                 android:layout_gravity="center_vertical"
                 android:text="Proximo a caducar"
-                android:textColor="@color/white"
+                android:textColor="@color/gm_on_primary"
                 android:textSize="13sp"
                 android:fontFamily="@font/caviardreams"
                 />
@@ -176,10 +176,10 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:layout_marginTop="-5dp"
-                android:background="@color/rojo"
+                android:background="@color/gm_danger_fill"
                 android:layout_gravity="center_vertical"
                 android:text="⚠️ Revisar ingrediente"
-                android:textColor="@color/white"
+                android:textColor="@color/gm_on_primary"
                 android:textSize="13sp"
                 android:fontFamily="@font/caviardreams"
                 />

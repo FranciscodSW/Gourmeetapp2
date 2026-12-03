@@ -3,8 +3,8 @@
 
     <item
         android:state_selected="true"
-        android:color="@android:color/white"/>
+        android:color="@color/gm_on_primary"/>
 
-    <item android:color="@color/azulgourmeet"/>
+    <item android:color="@color/gm_accent"/>
 
 </selector>

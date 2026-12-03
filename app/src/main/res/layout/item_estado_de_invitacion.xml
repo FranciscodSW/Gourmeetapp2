@@ -21,7 +21,7 @@
             android:fontFamily="@font/caviardreams"
             android:gravity="center"
             android:text="Dany"
-            android:textColor="@color/azulgourmeet"
+            android:textColor="@color/gm_accent"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -40,7 +40,7 @@
             android:fontFamily="@font/caviardreams"
             android:gravity="center"
             android:text="Por confirmar"
-            android:textColor="@color/azulgourmeet"
+            android:textColor="@color/gm_accent"
             android:textSize="11sp"
             android:textStyle="bold"
             android:visibility="visible" />

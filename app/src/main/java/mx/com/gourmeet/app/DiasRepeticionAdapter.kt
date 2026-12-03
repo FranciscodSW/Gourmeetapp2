@@ -1,6 +1,6 @@
 package mx.com.gourmeet.app
 
-import android.graphics.Color
+
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -44,8 +44,9 @@ class DiasRepeticionAdapter(
             txtNombreDia.text = dia.nombre
 
             txtInicialDia.setTextColor(
-                if (seleccionado) Color.WHITE
-                else Color.rgb(23, 122, 255)
+                root.context.getColor(
+                    if (seleccionado) R.color.gm_on_primary else R.color.gm_accent
+                )
             )
 
             txtInicialDia.setBackgroundResource(
