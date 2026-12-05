@@ -86,6 +86,14 @@ class Menu_principal_free : AppCompatActivity() {
     private lateinit var detectorGestosBarra: GestureDetector
     private var menuAbierto = false
     private lateinit var binding: ActivityMenuPrincipalFreeBinding
+    private lateinit var adapterNotificaciones: NotificacionesAdapter
+    private var notificacionesTemporales = emptyList<NotificacionVisual>()
+    private val notificacionesVisibles = mutableListOf<NotificacionVisual>()
+    private var filtroNotificaciones = ""
+    private var fechaBaseNotificaciones = System.currentTimeMillis()
+    private var estadoNotificacionesRestaurado: Bundle? = null
+    private var cargandoNotificaciones = false
+    private var errorNotificaciones = false
     private var modoActual = Modo.INGREDIENTES
     private var nombreUsuarioActual = ""
     enum class Modo {INGREDIENTES,RECETAS }
@@ -209,6 +217,10 @@ class Menu_principal_free : AppCompatActivity() {
             object : OnBackPressedCallback(true) {
 
                 override fun handleOnBackPressed() {
+                    if (binding.panelnotificaciones.visibility == View.VISIBLE) {
+                        cerrarNotificaciones_usuario()
+                        return
+                    }
 
                     // ======================================
                     // DETALLE DE RECETA ABIERTO
@@ -9090,37 +9102,227 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
     }
     /////////////Apartado de notificaciones del usuario///////////////////////////////////////////
     private fun abrir_notificaciones_usuarios() {
-
-        Log.d("PREFERENCIAS", "ENTRANDO A abrirnotificaciones()")
-
-        binding.navigationView.visibility = View.GONE
-
         binding.panelnotificaciones.visibility = View.VISIBLE
-
         binding.panelnotificaciones.bringToFront()
-
-        Log.d(
-            "PREFERENCIAS",
-            "panelnotificaciones VISIBLE"
-        )
     }
+
     private fun cerrarNotificaciones_usuario() {
-
-        Log.d("PREFERENCIAS", "CERRANDO PREFERENCIAS")
-
         binding.panelnotificaciones.visibility = View.GONE
-
-        binding.navigationView.visibility = View.VISIBLE
     }
-    private fun configurarNotificaciones(){
-        // REGRESAR
-        val btnRegresar = binding.panelnotificaciones
-            .findViewById<View>(R.id.btnRegresar)
 
-        btnRegresar?.setOnClickListener {
-            cerrarNotificaciones_usuario()
+    private fun configurarNotificaciones() {
+        val panel = binding.includenotificaiones
+
+        panel.btnRegresar.setOnClickListener { cerrarNotificaciones_usuario() }
+        panel.notifReintentar.setOnClickListener { cargarNotificacionesTemporales() }
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.panelnotificaciones) { view, insets ->
+            val areasSeguras = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            view.setPadding(areasSeguras.left, areasSeguras.top, areasSeguras.right, areasSeguras.bottom)
+            insets
         }
 
+        val filtros = mapOf(
+            "" to panel.filtroTodas,
+            "invitacion" to panel.filtroInvitaciones,
+            "actividad" to panel.filtroActividad,
+            "sistema" to panel.filtroSistema
+        )
+        filtros.forEach { (filtro, boton) ->
+            boton.setOnClickListener {
+                filtroNotificaciones = filtro
+                actualizarPanelNotificaciones()
+            }
+        }
+
+        adapterNotificaciones = NotificacionesAdapter(
+            notificacionesVisibles,
+            onAceptar = { mostrarConfirmacionInvitacion(it, true) },
+            onEliminar = { mostrarConfirmacionInvitacion(it, false) },
+            onAbrir = { notificacion ->
+                if (!notificacion.leida) {
+                    notificacionesTemporales = notificacionesTemporales.map {
+                        if (it.id == notificacion.id) it.copy(leida = true) else it
+                    }
+                    actualizarPanelNotificaciones()
+                }
+            }
+        ).apply {
+            stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
+        }
+        panel.notificacionesDeUsuario.layoutManager = LinearLayoutManager(this)
+        panel.notificacionesDeUsuario.adapter = adapterNotificaciones
+
+        estadoNotificacionesRestaurado = savedStateRegistry.consumeRestoredStateForKey("notificaciones_demo")
+        filtroNotificaciones = estadoNotificacionesRestaurado?.getString("filtro").orEmpty()
+        fechaBaseNotificaciones = estadoNotificacionesRestaurado
+            ?.getLong("fecha", fechaBaseNotificaciones) ?: fechaBaseNotificaciones
+        if (estadoNotificacionesRestaurado?.getBoolean("abierto") == true) {
+            abrir_notificaciones_usuarios()
+        }
+        savedStateRegistry.registerSavedStateProvider("notificaciones_demo") {
+            Bundle().apply {
+                putString("filtro", filtroNotificaciones)
+                putBoolean("abierto", binding.panelnotificaciones.visibility == View.VISIBLE)
+                putLong("fecha", fechaBaseNotificaciones)
+                if (notificacionesTemporales.isEmpty()) {
+                    putBundle("filas", estadoNotificacionesRestaurado?.getBundle("filas"))
+                } else {
+                    putBundle("filas", Bundle().apply {
+                        notificacionesTemporales.forEach { fila ->
+                            putBundle(fila.id.toString(), Bundle().apply {
+                                putBoolean("leida", fila.leida)
+                                putString("respuesta", fila.estadoInvitacion)
+                            })
+                        }
+                    })
+                }
+            }
+        }
+        cargarNotificacionesTemporales()
+    }
+
+    private fun cargarNotificacionesTemporales() {
+        if (!resources.getBoolean(R.bool.notificaciones_demo_habilitadas) || cargandoNotificaciones) {
+            actualizarPanelNotificaciones()
+            return
+        }
+        cargandoNotificaciones = true
+        errorNotificaciones = false
+        actualizarPanelNotificaciones()
+        lifecycleScope.launch {
+            try {
+                notificacionesTemporales = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    val recurso = resources.getIdentifier("notificaciones_demo", "raw", packageName)
+                    val contenido = resources.openRawResource(recurso).bufferedReader().use { it.readText() }
+                    val filas = org.json.JSONArray(contenido)
+                    val guardadas = estadoNotificacionesRestaurado?.getBundle("filas")
+                    List(filas.length()) { indice ->
+                        val fila = filas.getJSONObject(indice)
+                        val id = fila.getInt("id")
+                        val guardada = guardadas?.getBundle(id.toString())
+                        val foto = fila.optString("foto")
+                        NotificacionVisual(
+                            id = id,
+                            tipo = fila.getString("tipo"),
+                            fechaMillis = fechaBaseNotificaciones - fila.getLong("minutos") * 60_000L,
+                            leida = guardada?.getBoolean("leida") ?: fila.getBoolean("leida"),
+                            estadoInvitacion = guardada?.getString("respuesta")
+                                ?: fila.optString("estado").takeIf { it.isNotBlank() },
+                            remitente = fila.getString("remitente"),
+                            hogar = fila.optString("hogar").takeIf { it.isNotBlank() },
+                            mensaje = fila.getString("mensaje"),
+                            fotoResId = resources.getIdentifier(foto, "drawable", packageName)
+                                .takeIf { it != 0 }
+                        )
+                    }
+                }
+                estadoNotificacionesRestaurado = null
+            } catch (cancelacion: kotlinx.coroutines.CancellationException) {
+                throw cancelacion
+            } catch (error: Exception) {
+                Log.w("NOTIFICACIONES", "No se pudo cargar la demostración local", error)
+                errorNotificaciones = true
+            } finally {
+                cargandoNotificaciones = false
+            }
+            actualizarPanelNotificaciones()
+        }
+    }
+
+    private fun actualizarPanelNotificaciones() {
+        val panel = binding.includenotificaiones
+        notificacionesVisibles.clear()
+        notificacionesVisibles.addAll(
+            notificacionesTemporales
+                .filter { filtroNotificaciones.isEmpty() || it.tipo == filtroNotificaciones }
+                .sortedByDescending { it.fechaMillis }
+        )
+        adapterNotificaciones.notifyDataSetChanged()
+
+        val filtros = mapOf(
+            "" to panel.filtroTodas,
+            "invitacion" to panel.filtroInvitaciones,
+            "actividad" to panel.filtroActividad,
+            "sistema" to panel.filtroSistema
+        )
+        filtros.forEach { (filtro, boton) ->
+            val seleccionado = filtro == filtroNotificaciones
+            boton.isSelected = seleccionado
+            boton.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                getColor(if (seleccionado) R.color.azulgourmeet else R.color.gm_surface)
+            )
+            boton.setTextColor(getColor(if (seleccionado) R.color.black else R.color.gm_text_primary))
+        }
+
+        val mostrarLista = !cargandoNotificaciones && !errorNotificaciones && notificacionesVisibles.isNotEmpty()
+        panel.notificacionesDeUsuario.visibility = if (mostrarLista) View.VISIBLE else View.GONE
+        panel.notifEstadoPanel.visibility = if (mostrarLista) View.GONE else View.VISIBLE
+        panel.notifProgreso.visibility = if (cargandoNotificaciones) View.VISIBLE else View.GONE
+        panel.notifReintentar.visibility = if (errorNotificaciones) View.VISIBLE else View.GONE
+        panel.notifEstadoTexto.setText(
+            when {
+                cargandoNotificaciones -> R.string.notif_cargando
+                errorNotificaciones -> R.string.notif_error
+                else -> R.string.notif_vacio
+            }
+        )
+
+    }
+
+    private fun mostrarConfirmacionInvitacion(notificacion: NotificacionVisual, aceptar: Boolean) {
+        if (!resources.getBoolean(R.bool.notificaciones_demo_habilitadas)) return
+        val hogar = notificacion.hogar ?: return
+        val dialogo = mx.com.gourmeet.app.databinding.DialogConfirmarInvitacionHogarBinding
+            .inflate(layoutInflater)
+        Glide.with(dialogo.notifFotoDialogo)
+            .load(notificacion.fotoResId ?: R.drawable.ic_icono_usuario)
+            .placeholder(R.drawable.ic_icono_usuario)
+            .error(R.drawable.ic_icono_usuario)
+            .circleCrop()
+            .into(dialogo.notifFotoDialogo)
+        dialogo.notifRemitenteDialogo.text = notificacion.remitente
+        dialogo.notifHogarDialogo.text = hogar
+        dialogo.notifMensajeDialogo.text = if (aceptar) {
+            getString(R.string.notif_aceptar_pregunta, notificacion.remitente, hogar)
+        } else {
+            getString(R.string.notif_rechazar_pregunta, hogar)
+        }
+        val confirmacion = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(if (aceptar) R.string.notif_unirse else R.string.notif_eliminar_invitacion)
+            .setView(dialogo.root)
+            .setNegativeButton(R.string.notif_cancelar, null)
+            .setPositiveButton(if (aceptar) R.string.notif_aceptar else R.string.notif_eliminar_invitacion) { _, _ ->
+                if (notificacionesTemporales.none {
+                        it.id == notificacion.id && it.estadoInvitacion == "pendiente"
+                    }) return@setPositiveButton
+                notificacionesTemporales = notificacionesTemporales.map {
+                    if (it.id == notificacion.id) {
+                        it.copy(leida = true, estadoInvitacion = if (aceptar) "aceptada" else "rechazada")
+                    } else it
+                }
+                actualizarPanelNotificaciones()
+                if (aceptar) mostrarExitoInvitacion(notificacion)
+            }.show()
+        if (!aceptar) {
+            confirmacion.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(getColor(R.color.gm_error))
+        }
+    }
+
+    private fun mostrarExitoInvitacion(notificacion: NotificacionVisual) {
+        val hogar = notificacion.hogar ?: return
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.notif_exito)
+            .setMessage(getString(R.string.notif_exito_mensaje, hogar))
+            .setPositiveButton(R.string.notif_ver_hogar) { _, _ ->
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle(hogar)
+                    .setMessage(R.string.notif_hogar_demo)
+                    .setPositiveButton(R.string.notif_cerrar, null)
+                    .show()
+            }.show()
     }
     private fun confirmarCerrarSesion() {
 

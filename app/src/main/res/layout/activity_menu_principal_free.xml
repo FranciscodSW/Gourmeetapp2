@@ -566,6 +566,21 @@
         </LinearLayout>
 
     </FrameLayout>
+    <FrameLayout
+        android:id="@+id/panelnotificaciones"
+        android:layout_width="0dp" android:layout_height="0dp"
+        android:background="@color/gm_background"
+        android:elevation="64dp"
+        android:clickable="true"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+        <include android:id="@+id/includenotificaiones"
+            layout="@layout/dialog_mostrar_notificaciones_usuario"
+            android:layout_width="match_parent" android:layout_height="match_parent" />
+    </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
     <FrameLayout
         android:id="@+id/drawerDerecho"
@@ -610,18 +625,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"/>
         </FrameLayout>
-        <FrameLayout
-            android:id="@+id/panelnotificaciones"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@color/gm_surface"
-            android:visibility="gone">
-            <include
-                android:id="@+id/includenotificaiones"
-                layout="@layout/dialog_mostrar_notificaciones_usuario"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"/>
-        </FrameLayout>
+
 
     </FrameLayout>
     <FrameLayout
