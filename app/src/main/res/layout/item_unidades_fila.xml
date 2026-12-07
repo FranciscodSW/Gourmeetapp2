@@ -17,7 +17,7 @@
         android:layout_margin="3dp"
         android:background="@drawable/bg_ovalo_sin_fondo"
         android:gravity="center"
-        android:textColor="@color/gm_accent"
+        android:textColor="@color/azulgourmeet"
         android:textSize="13sp"
         android:fontFamily="@font/caviardreams"
         android:padding="8dp"/>
@@ -30,7 +30,7 @@
         android:layout_margin="3dp"
         android:background="@drawable/bg_ovalo_sin_fondo"
         android:gravity="center"
-        android:textColor="@color/gm_accent"
+        android:textColor="@color/azulgourmeet"
         android:textSize="13sp"
         android:fontFamily="@font/caviardreams"
         android:padding="8dp"/>

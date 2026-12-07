@@ -59,7 +59,7 @@ class AdapterDiasSeleccionados(
             holder.txtInicialDia.setTextColor(
                 ContextCompat.getColor(
                     holder.itemView.context,
-                    R.color.gm_on_primary
+                    android.R.color.white
                 )
             )
             holder.txtInicialDia.setBackgroundResource(
@@ -69,7 +69,7 @@ class AdapterDiasSeleccionados(
             holder.txtInicialDia.setTextColor(
                 ContextCompat.getColor(
                     holder.itemView.context,
-                    R.color.gm_accent
+                    R.color.azulgourmeet
                 )
             )
             holder.txtInicialDia.setBackgroundResource(

@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:fillViewport="true"
     android:padding="1dp"
-    android:background="@color/gm_surface"
+    android:background="@android:color/white"
     android:paddingBottom="200dp"
     android:scrollbars="vertical"
     android:layout_marginTop="30dp">
@@ -27,7 +27,7 @@
             android:gravity="center"
             android:maxLines="2"
             android:text="Enchiladas Verdes"
-            android:textColor="@color/gm_on_primary"
+            android:textColor="@android:color/white"
             android:textSize="24sp" />
 
         <androidx.cardview.widget.CardView
@@ -104,7 +104,7 @@
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/caviardreams"
                                 android:text="50 min"
-                                android:textColor="@color/gm_text_primary"
+                                android:textColor="@android:color/black"
                                 android:textSize="10sp"
                                 android:textStyle="bold" />
 
@@ -130,7 +130,7 @@
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/caviardreams"
                                 android:text="Fácil"
-                                android:textColor="@color/gm_text_primary"
+                                android:textColor="@android:color/black"
                                 android:textSize="10sp"
                                 android:textStyle="bold" />
 
@@ -156,7 +156,7 @@
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/caviardreams"
                                 android:text="$49"
-                                android:textColor="@color/gm_text_primary"
+                                android:textColor="@android:color/black"
                                 android:textSize="10sp"
                                 android:textStyle="bold" />
 
@@ -181,7 +181,7 @@
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/caviardreams"
                                 android:text="Plato fuerte"
-                                android:textColor="@color/gm_text_primary"
+                                android:textColor="@android:color/black"
                                 android:textSize="10sp"
                                 android:textStyle="bold" />
 
@@ -210,7 +210,7 @@
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/caviardreams"
                             android:text="4.0"
-                            android:textColor="@color/gm_on_primary"
+                            android:textColor="@android:color/white"
                             android:textSize="22sp"
                             android:textStyle="bold" />
 
@@ -221,10 +221,10 @@
                             android:layout_height="wrap_content"
                             android:isIndicator="true"
                             android:numStars="5"
-                            android:progressBackgroundTint="@color/gm_border"
-                            android:progressTint="@color/gm_primary"
+                            android:progressBackgroundTint="#D6D6D6"
+                            android:progressTint="#177AFF"
                             android:rating="0"
-                            android:secondaryProgressTint="@color/gm_primary"
+                            android:secondaryProgressTint="#177AFF"
                             android:stepSize="1" />
 
                     </LinearLayout>
@@ -254,7 +254,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Dato GourMeet"
-                    android:textColor="@color/gm_on_primary"
+                    android:textColor="@android:color/white"
                     android:textStyle="bold"
                     android:textSize="11sp"
                     android:fontFamily="@font/caviardreams"/>
@@ -266,7 +266,7 @@
                     android:layout_marginTop="8dp"
                     android:gravity="center"
                     android:text="30 g de proteína"
-                    android:textColor="@color/gm_on_primary"
+                    android:textColor="@android:color/white"
                     android:textSize="10sp"
                     android:fontFamily="@font/caviardreams"/>
 
@@ -287,7 +287,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Descripción"
-                    android:textColor="@color/gm_on_primary"
+                    android:textColor="@android:color/white"
                     android:textStyle="bold"
                     android:textSize="11sp"
                     android:fontFamily="@font/caviardreams"/>
@@ -300,7 +300,7 @@
                     android:maxLines="7"
                     android:ellipsize="end"
                     android:text="Descripción de la receta..."
-                    android:textColor="@color/gm_on_primary"
+                    android:textColor="@android:color/white"
                     android:textSize="10sp"
                     android:fontFamily="@font/caviardreams"/>
             </LinearLayout>
@@ -318,7 +318,7 @@
                 android:textStyle="bold"
                 android:textSize="22sp"
                 android:fontFamily="@font/caviardreams"
-                android:textColor="@color/gm_text_primary"/>
+                android:textColor="#222"/>
             <mx.com.gourmeet.app.views.BlueStrokeTextView
                 android:id="@+id/txtCoincidencia"
                 android:layout_width="wrap_content"
@@ -347,7 +347,7 @@
             android:id="@+id/cardPreparacion"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardBackgroundColor="@color/gm_primary"
+            app:cardBackgroundColor="#177AFF"
             android:clickable="true"
             android:focusable="true"
             android:foreground="?android:attr/selectableItemBackground"
@@ -374,7 +374,7 @@
                         android:fontFamily="@font/caviardreams"
                         android:gravity="center"
                         android:text="Preparación"
-                        android:textColor="@color/gm_on_primary"
+                        android:textColor="#FFFFFF"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -382,7 +382,7 @@
                         android:id="@+id/btnParlante"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:backgroundTint="@color/gm_primary"
+                        android:backgroundTint="#177AFF"
                         app:icon="@drawable/ic_audio_off"
                         app:iconGravity="textStart"
                         android:layout_marginEnd="10dp"
@@ -406,7 +406,7 @@
                         android:gravity="center"
                         android:lineSpacingExtra="5dp"
                         android:text="paso"
-                        android:textColor="@color/gm_text_primary"
+                        android:textColor="#333333"
                         android:textSize="18sp"
                         android:layout_marginTop="5dp"/>
                     <!-- Barra de progreso -->
@@ -439,7 +439,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="42dp"
                             android:layout_marginStart="4dp"
-                            android:backgroundTint="@color/gm_primary"
+                            android:backgroundTint="#177AFF"
                             android:text="Ver todo"
                             android:textAllCaps="false"
                             app:cornerRadius="22dp"
@@ -490,7 +490,7 @@
                                 app:icon="@drawable/ic_microfono"
                                 app:iconGravity="textStart"
                                 app:iconPadding="0dp"
-                                app:iconTint="@color/gm_on_primary" />
+                                app:iconTint="@android:color/white" />
                         </FrameLayout>
                         <!-- ESPACIO FLEXIBLE -->
                         <Space
@@ -509,7 +509,7 @@
                                 android:layout_width="48dp"
                                 android:layout_height="48dp"
                                 android:layout_marginStart="8dp"
-                                android:backgroundTint="@color/gm_primary"
+                                android:backgroundTint="#177AFF"
                                 android:insetLeft="0dp"
                                 android:insetRight="0dp"
                                 android:padding="0dp"
@@ -517,14 +517,14 @@
                                 app:icon="@drawable/ic_flecha_izquierda"
                                 app:iconGravity="textStart"
                                 app:iconPadding="0dp"
-                                app:iconTint="@color/gm_on_primary"/>
+                                app:iconTint="@android:color/white"/>
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnSiguiente"
                                 android:layout_width="48dp"
                                 android:layout_height="48dp"
                                 android:layout_marginStart="8dp"
-                                android:backgroundTint="@color/gm_primary"
+                                android:backgroundTint="#177AFF"
                                 android:insetLeft="0dp"
                                 android:insetRight="0dp"
                                 android:padding="0dp"
@@ -532,7 +532,7 @@
                                 app:icon="@drawable/ic_flecha_derecha"
                                 app:iconGravity="textStart"
                                 app:iconPadding="0dp"
-                                app:iconTint="@color/gm_on_primary"/>
+                                app:iconTint="@android:color/white"/>
 
                         </LinearLayout>
 
@@ -596,8 +596,7 @@
                     android:layout_height="42dp"
                     android:layout_weight="1"
                     android:text="Reportar"
-                    android:backgroundTint="@color/gm_danger_fill"
-                    android:textColor="@color/gm_on_primary"
+                    android:backgroundTint="#D9593F"
                     app:cornerRadius="22dp"/>
                 <Space
                     android:layout_width="8dp"
@@ -610,7 +609,7 @@
                     android:text="Terminada"
                     android:enabled="false"
                     android:alpha="0.5"
-                    android:backgroundTint="@color/gm_primary"
+                    android:backgroundTint="#177AFF"
                     app:cornerRadius="22dp"/>
             </LinearLayout>
         </androidx.cardview.widget.CardView>
@@ -637,7 +636,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
-                    android:background="@color/gm_primary">
+                    android:background="@color/azulgourmeet">
 
                     <ImageView
                         android:id="@+id/imgUsuarioComentario"
@@ -656,8 +655,8 @@
                         android:layout_marginEnd="25dp"
                         android:background="@drawable/bg_rectangulo_blanco"
                         android:hint="¿Qué te pareció esta receta?"
-                        android:textColor="@color/gm_text_primary"
-                        android:textColorHint="@color/gm_hint"
+                        android:textColor="#333333"
+                        android:textColorHint="#A0A0A0"
                         android:textSize="16sp"
                         android:maxLength="150"
                         android:minLines="2"
@@ -685,9 +684,9 @@
                         android:stepSize="1"
                         android:rating="0"
                         android:isIndicator="false"
-                        android:progressTint="@color/gm_on_primary"
-                        android:secondaryProgressTint="@color/gm_primary"
-                        android:progressBackgroundTint="@color/gm_border"/>
+                        android:progressTint="#FFFFFF"
+                        android:secondaryProgressTint="#177AFF"
+                        android:progressBackgroundTint="#D6D6D6"/>
                     <Space
                         android:layout_width="0dp"
                         android:layout_height="1dp"
@@ -701,15 +700,15 @@
                         android:alpha="0.5"
                         android:textAllCaps="false"
                         android:textSize="14sp"
-                        android:textColor="@color/gm_accent"
-                        android:backgroundTint="@color/gm_surface"
+                        android:textColor="@color/azulgourmeet"
+                        android:backgroundTint="@android:color/white"
                         app:cornerRadius="20dp"/>
                 </LinearLayout>
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvComentarios"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@color/gm_surface"
+                    android:background="@android:color/white"
                     android:visibility="gone"
                     android:padding="12dp"
                     android:nestedScrollingEnabled="false"/>
@@ -736,9 +735,9 @@
                         android:text="Comentarios anteriores"
                         android:textAllCaps="false"
                         android:textSize="15sp"
-                        android:textColor="@color/gm_accent"
-                        android:backgroundTint="@color/gm_surface"
-                        app:strokeColor="@color/gm_primary"
+                        android:textColor="#177AFF"
+                        android:backgroundTint="@android:color/white"
+                        app:strokeColor="#177AFF"
                         app:strokeWidth="2dp"
                         app:cornerRadius="20dp"
                         app:iconGravity="textStart"
@@ -770,7 +769,7 @@
                     android:fontFamily="@font/caviardreams"
                     android:textSize="20sp"
                     android:textStyle="bold"
-                    android:textColor="@color/gm_text_primary"/>
+                    android:textColor="@android:color/black"/>
             </LinearLayout>
 
         </androidx.cardview.widget.CardView>
@@ -792,7 +791,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:text="Más funciones de GourMeet para ti"
-                    android:textColor="@color/gm_text_primary"
+                    android:textColor="#212121"
                     android:textSize="20sp"
                     android:textStyle="bold"
                     android:fontFamily="@font/caviardreams"/>
@@ -825,7 +824,7 @@
                             android:layout_width="54dp"
                             android:layout_height="54dp"
                             android:src="@drawable/ic_guardar"
-                            app:tint="@color/gm_accent"/>
+                            app:tint="@color/azulgourmeet"/>
 
                         <TextView
                             android:id="@+id/texguardar"
@@ -834,7 +833,7 @@
                             android:layout_marginTop="8dp"
                             android:gravity="center"
                             android:text="Guardar en\ncolección"
-                            android:textColor="@color/gm_accent"
+                            android:textColor="#177AFF"
                             android:textSize="14sp"
                             android:textStyle="bold"/>
                     </LinearLayout>
@@ -847,7 +846,7 @@
                         android:scaleX="0"
                         android:transformPivotX="0dp"
                         android:visibility="gone"
-                        android:background="@color/gm_surface">
+                        android:background="@color/white">
 
                         <HorizontalScrollView
                             android:id="@+id/scrollColecciones"
@@ -897,7 +896,7 @@
                             android:layout_marginTop="8dp"
                             android:gravity="center"
                             android:text="Compartir\nreceta"
-                            android:textColor="@color/gm_accent"
+                            android:textColor="#177AFF"
                             android:textSize="14sp"
                             android:textStyle="bold"/>
                     </LinearLayout>
@@ -918,14 +917,14 @@
                             android:layout_width="54dp"
                             android:layout_height="54dp"
                             android:src="@drawable/ic_calendario"
-                            app:tint="@color/gm_accent"/>
+                            app:tint="@color/azulgourmeet"/>
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
                             android:gravity="center"
                             android:text="Agregar al\nplaneador"
-                            android:textColor="@color/gm_accent"
+                            android:textColor="#177AFF"
                             android:textSize="14sp"
                             android:textStyle="bold"/>
                     </LinearLayout>
@@ -952,7 +951,7 @@
                             android:layout_marginTop="8dp"
                             android:gravity="center"
                             android:text="Guardar en\nfavoritas"
-                            android:textColor="@color/gm_accent"
+                            android:textColor="#177AFF"
                             android:textSize="14sp"
                             android:textStyle="bold"/>
                     </LinearLayout>

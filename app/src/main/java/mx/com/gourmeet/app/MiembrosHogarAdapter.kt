@@ -39,7 +39,7 @@ class MiembrosHogarAdapter(
 
                 // Nombre en blanco
                 binding.txtNombreMiembro.setTextColor(
-                    binding.root.context.getColor(R.color.gm_on_primary)
+                    binding.root.context.getColor(R.color.white)
                 )
 
                 // Fondo para integrante aceptado
@@ -55,7 +55,7 @@ class MiembrosHogarAdapter(
 
                 // Diseño normal
                 binding.txtNombreMiembro.setTextColor(
-                    binding.root.context.getColor(R.color.gm_accent)
+                    binding.root.context.getColor(R.color.azulgourmeet)
                 )
 
                 binding.txtNombreMiembro.setBackgroundResource(

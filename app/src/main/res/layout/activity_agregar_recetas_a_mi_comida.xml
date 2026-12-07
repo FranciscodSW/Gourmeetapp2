@@ -4,14 +4,14 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:fillViewport="false"
-    android:background="@color/gm_surface"
+    android:background="@color/white"
     android:overScrollMode="never">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="@color/gm_surface"
+        android:background="@color/white"
         android:paddingBottom="12dp">
 
         <!-- ENCABEZADO -->
@@ -25,7 +25,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Agregar recetas a mi comida"
-                android:textColor="@color/gm_on_primary"
+                android:textColor="@color/white"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:fontFamily="@font/caviardreams"
@@ -43,7 +43,7 @@
                 android:background="@drawable/bg_circulo_blanco_sin_fondo"
                 android:src="@drawable/ic_cerrar_blanco"
                 android:scaleType="centerInside"
-                app:tint="@color/gm_accent"
+                app:tint="@color/azulgourmeet"
                 android:contentDescription="Cerrar" />
 
         </FrameLayout>
@@ -61,7 +61,7 @@
                 android:layout_width="25dp"
                 android:layout_height="25dp"
                 android:src="@drawable/ic_lupa"
-                app:tint="@color/gm_accent"
+                app:tint="@color/azulgourmeet"
                 android:contentDescription="Buscar" />
 
             <EditText
@@ -78,8 +78,8 @@
                 android:gravity="center"
                 android:paddingHorizontal="8dp"
                 android:fontFamily="@font/caviardreams"
-                android:textColor="@color/gm_accent"
-                android:textColorHint="@color/gm_hint" />
+                android:textColor="@color/azulgourmeet"
+                android:textColorHint="@color/azulgourmeet" />
 
         </LinearLayout>
 
@@ -91,7 +91,7 @@
             android:gravity="center"
             android:padding="6dp"
             android:fontFamily="@font/caviardreams"
-            android:textColor="@color/gm_accent" />
+            android:textColor="@color/azulgourmeet" />
 
         <!-- RESULTADOS -->
         <androidx.recyclerview.widget.RecyclerView
@@ -102,7 +102,7 @@
             android:visibility="gone"
             android:clipToPadding="false"
             android:padding="4dp"
-            android:backgroundTint="@color/gm_surface" />
+            android:backgroundTint="@color/white" />
 
         <!-- REPETIR Y PORCIONES -->
         <LinearLayout
@@ -127,7 +127,7 @@
                     android:textAlignment="center"
                     android:id="@+id/repetir_comida"
                     android:fontFamily="@font/caviardreams"
-                    android:textColor="@color/gm_accent"
+                    android:textColor="@color/azulgourmeet"
                     android:background="@drawable/bg_ovalo_sin_fondo"/>
 
                 <androidx.recyclerview.widget.RecyclerView
@@ -160,7 +160,7 @@
                 android:text="Limpiar"
                 android:gravity="center"
                 android:fontFamily="@font/caviardreams"
-                android:textColor="@color/gm_accent"
+                android:textColor="@color/azulgourmeet"
                 android:background="@drawable/bg_ovalo_sin_fondo"
                 android:clickable="true"
                 android:focusable="true" />
@@ -178,7 +178,7 @@
                 android:textAlignment="center"
                 android:textSize="11sp"
                 android:fontFamily="@font/caviardreams"
-                android:textColor="@color/gm_accent"
+                android:textColor="@color/azulgourmeet"
                 android:background="@drawable/bg_ovalo_sin_fondo"
                 android:clickable="false"
                 android:focusable="false"

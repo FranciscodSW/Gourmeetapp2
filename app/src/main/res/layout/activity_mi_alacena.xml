@@ -5,7 +5,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/gm_surface">
+    android:background="@color/white">
 
 
 
@@ -32,7 +32,7 @@
             android:src="@drawable/ic_flecha_izquierda"
             android:clickable="true"
             android:focusable="true"
-            app:tint="@color/gm_on_primary"
+            app:tint="@android:color/white"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"/>
@@ -43,7 +43,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:text="MI ALACENA"
-            android:textColor="@color/gm_on_primary"
+            android:textColor="@android:color/white"
             android:textSize="20sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
@@ -69,11 +69,11 @@
         android:layout_marginTop="15dp"
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
         android:hint="Alacena"
-        app:boxBackgroundColor="@color/gm_surface"
-        app:boxStrokeColor="@color/gm_auth_field_stroke"
+        app:boxBackgroundColor="@android:color/white"
+        app:boxStrokeColor="@color/azulgourmeet"
         app:boxStrokeWidth="1dp"
         app:boxStrokeWidthFocused="2dp"
-        app:hintTextColor="@color/gm_focus"
+        app:hintTextColor="@color/azulgourmeet"
         app:layout_constraintTop_toBottomOf="@id/headerAlacena"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
@@ -84,21 +84,21 @@
             android:layout_width="match_parent"
             android:layout_height="55dp"
             android:text="Seleccionar alacena"
-            android:textColor="@color/gm_accent"
+            android:textColor="@color/azulgourmeet"
             android:textSize="14sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
             android:gravity="center_vertical|start"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:backgroundTint="@color/gm_surface"
+            android:backgroundTint="@android:color/white"
             app:cornerRadius="10dp"
-            app:strokeColor="@color/gm_primary"
+            app:strokeColor="@color/azulgourmeet"
             app:strokeWidth="1dp"
             app:icon="@drawable/ic_flecha_abajo"
             app:iconGravity="textStart"
-            app:iconTint="@color/gm_accent"
-            app:rippleColor="@color/gm_primary"/>
+            app:iconTint="@color/azulgourmeet"
+            app:rippleColor="@color/azulgourmeet"/>
 
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -142,7 +142,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="15dp"
             android:text="AÚN NO TIENES ALACENAS"
-            android:textColor="@color/gm_accent"
+            android:textColor="@color/azulgourmeet"
             android:textSize="18sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
@@ -157,7 +157,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:text="Crea tu primera alacena para comenzar a organizar tus ingredientes."
-            android:textColor="@color/gm_accent"
+            android:textColor="@color/azulgourmeet"
             android:textSize="14sp"
             android:fontFamily="@font/caviardreams"
             android:gravity="center"/>
@@ -171,11 +171,11 @@
             android:layout_height="55dp"
             android:layout_marginTop="20dp"
             android:text="CREAR ALACENA"
-            android:textColor="@color/gm_on_primary"
+            android:textColor="@android:color/white"
             android:textSize="14sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
-            android:backgroundTint="@color/gm_primary"
+            android:backgroundTint="@color/azulgourmeet"
             app:cornerRadius="14dp"/>
 
     </LinearLayout>
@@ -194,7 +194,7 @@
         android:layout_marginEnd="18dp"
         android:layout_marginTop="20dp"
         android:text="CONSUME PRIMERO"
-        android:textColor="@color/gm_accent"
+        android:textColor="@color/azulgourmeet"
         android:textSize="15sp"
         android:textStyle="bold"
         android:fontFamily="@font/caviardreams"
@@ -234,7 +234,7 @@
         android:layout_marginTop="18dp"
         android:text="MIS INGREDIENTES"
         android:gravity="center"
-        android:textColor="@color/gm_accent"
+        android:textColor="@color/azulgourmeet"
         android:textSize="15sp"
         android:textStyle="bold"
         android:fontFamily="@font/caviardreams"
@@ -271,14 +271,14 @@
         android:text="＋  AGREGAR"
         android:textSize="14sp"
         android:textStyle="bold"
-        android:textColor="@color/gm_on_primary"
+        android:textColor="@android:color/white"
         android:fontFamily="@font/caviardreams"
-        android:backgroundTint="@color/gm_primary"
+        android:backgroundTint="@color/azulgourmeet"
         android:elevation="10dp"
         android:stateListAnimator="@null"
         app:cornerRadius="29dp"
         app:strokeWidth="0dp"
-        app:rippleColor="@color/gm_on_primary"
+        app:rippleColor="@android:color/white"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"/>
 

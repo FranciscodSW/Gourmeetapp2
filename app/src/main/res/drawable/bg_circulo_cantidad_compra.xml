@@ -4,20 +4,20 @@
     <!-- INGREDIENTE COMPRADO -->
     <item android:state_selected="true">
         <shape android:shape="oval">
-            <solid android:color="@color/gm_primary"/>
+            <solid android:color="@color/azulgourmeet"/>
             <stroke
                 android:width="2dp"
-                android:color="@color/gm_primary"/>
+                android:color="@color/azulgourmeet"/>
         </shape>
     </item>
 
     <!-- INGREDIENTE PENDIENTE -->
     <item>
         <shape android:shape="oval">
-            <solid android:color="@color/gm_surface"/>
+            <solid android:color="@android:color/white"/>
             <stroke
                 android:width="2dp"
-                android:color="@color/gm_primary"/>
+                android:color="@color/azulgourmeet"/>
         </shape>
     </item>
 

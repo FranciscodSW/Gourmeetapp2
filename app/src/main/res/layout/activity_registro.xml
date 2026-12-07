@@ -6,7 +6,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/gm_surface"
+    android:background="@color/white"
     tools:context=".Registro"
     >
     <!-- Franja superior azul -->
@@ -36,7 +36,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Tu consumo responsable inicia hoy"
-            android:textColor="@color/gm_on_primary"
+            android:textColor="@color/white"
             android:fontFamily="@font/caviardreams"
             android:textSize="24sp"
             android:textStyle="bold"
@@ -68,8 +68,7 @@
             android:fontFamily="@font/caviardreams"
             android:text="Crea tu cuenta"
             android:textSize="26sp"
-            android:textStyle="bold"
-            android:textColor="@color/gm_text_primary" />
+            android:textStyle="bold" />
         <!-- Nombre -->
         <com.google.android.material.textfield.TextInputLayout
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
@@ -80,15 +79,10 @@
             app:boxCornerRadiusBottomStart="20dp"
             app:boxCornerRadiusTopEnd="20dp"
             app:boxCornerRadiusTopStart="20dp"
-            app:boxStrokeColor="@color/gm_auth_field_stroke"
-            app:hintTextColor="@color/gm_focus"
-            app:errorTextColor="@color/gm_error"
-            app:boxStrokeErrorColor="@color/gm_error">
+            app:boxStrokeColor="@color/azulgourmeet"
+            app:hintTextColor="@color/azulgourmeet">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:textColor="@color/gm_text_primary"
-                android:textColorHint="@color/gm_hint"
-                android:textColorHighlight="@color/gm_selected_background"
                 android:id="@+id/editNombre"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -105,15 +99,10 @@
             app:boxCornerRadiusBottomStart="20dp"
             app:boxCornerRadiusTopEnd="20dp"
             app:boxCornerRadiusTopStart="20dp"
-            app:boxStrokeColor="@color/gm_auth_field_stroke"
-            app:hintTextColor="@color/gm_focus"
-            app:errorTextColor="@color/gm_error"
-            app:boxStrokeErrorColor="@color/gm_error">
+            app:boxStrokeColor="@color/azulgourmeet"
+            app:hintTextColor="@color/azulgourmeet">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:textColor="@color/gm_text_primary"
-                android:textColorHint="@color/gm_hint"
-                android:textColorHighlight="@color/gm_selected_background"
                 android:id="@+id/editCorreo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -132,15 +121,10 @@
             app:boxCornerRadiusBottomStart="20dp"
             app:boxCornerRadiusTopEnd="20dp"
             app:boxCornerRadiusTopStart="20dp"
-            app:boxStrokeColor="@color/gm_auth_field_stroke"
-            app:hintTextColor="@color/gm_focus"
-            app:errorTextColor="@color/gm_error"
-            app:boxStrokeErrorColor="@color/gm_error">
+            app:boxStrokeColor="@color/azulgourmeet"
+            app:hintTextColor="@color/azulgourmeet">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:textColor="@color/gm_text_primary"
-                android:textColorHint="@color/gm_hint"
-                android:textColorHighlight="@color/gm_selected_background"
                 android:id="@+id/verificacion"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -162,17 +146,11 @@
             app:boxCornerRadiusBottomStart="20dp"
             app:boxCornerRadiusTopEnd="20dp"
             app:boxCornerRadiusTopStart="20dp"
-            app:boxStrokeColor="@color/gm_auth_field_stroke"
+            app:boxStrokeColor="#0E90E4"
             app:endIconMode="password_toggle"
-            app:endIconTint="@color/gm_icon"
-            app:hintTextColor="@color/gm_focus"
-            app:errorTextColor="@color/gm_error"
-            app:boxStrokeErrorColor="@color/gm_error">
+            app:hintTextColor="#0E90E4">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:textColor="@color/gm_text_primary"
-                android:textColorHint="@color/gm_hint"
-                android:textColorHighlight="@color/gm_selected_background"
                 android:id="@+id/editPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -193,17 +171,11 @@
             app:boxCornerRadiusBottomStart="20dp"
             app:boxCornerRadiusTopEnd="20dp"
             app:boxCornerRadiusTopStart="20dp"
-            app:boxStrokeColor="@color/gm_auth_field_stroke"
+            app:boxStrokeColor="@color/azulgourmeet"
             app:endIconMode="password_toggle"
-            app:endIconTint="@color/gm_icon"
-            app:hintTextColor="@color/gm_focus"
-            app:errorTextColor="@color/gm_error"
-            app:boxStrokeErrorColor="@color/gm_error">
+            app:hintTextColor="@color/azulgourmeet">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:textColor="@color/gm_text_primary"
-                android:textColorHint="@color/gm_hint"
-                android:textColorHighlight="@color/gm_selected_background"
                 android:id="@+id/editConfirmPassword"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -216,7 +188,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:textColor="@color/gm_error"
+            android:textColor="#D32F2F"
             android:visibility="gone" />
 
         <!-- Botón -->
@@ -225,10 +197,10 @@
             android:layout_width="match_parent"
             android:layout_height="50dp"
             android:layout_marginTop="20dp"
-            android:backgroundTint="@color/gm_auth_button_background"
+            android:backgroundTint="@color/azulgourmeet"
             android:fontFamily="@font/caviardreams"
             android:text="Enviar codigo de verificación"
-            android:textColor="@color/gm_auth_button_text" />
+            android:textColor="#FFFFFF" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnReenviarcodigo"
@@ -237,13 +209,13 @@
             android:layout_weight="1"
             android:layout_marginTop="20dp"
             android:text="Reenviar código de verificación"
-            android:textColor="@color/gm_accent"
+            android:textColor="@color/azulgourmeet"
             android:textSize="13sp"
             android:visibility="gone"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
-            android:backgroundTint="@color/gm_surface"
-            app:strokeColor="@color/gm_primary"
+            android:backgroundTint="@color/white"
+            app:strokeColor="@color/azulgourmeet"
             app:strokeWidth="2dp"
             app:cornerRadius="12dp"/>
         <!-- Separador -->
@@ -293,8 +265,7 @@
             android:text="Personaliza tu usuario"
             android:fontFamily="@font/caviardreams"
             android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="@color/gm_text_primary" />
+            android:textStyle="bold" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSeleccionAvatar"
             android:layout_width="match_parent"
@@ -305,13 +276,13 @@
             android:textAllCaps="false"
             android:textSize="16sp"
             app:cornerRadius="20dp"
-            app:strokeColor="@color/gm_border"
+            app:strokeColor="#000000"
             app:strokeWidth="2dp"
-            android:backgroundTint="@color/gm_surface"
-            android:textColor="@color/gm_text_primary"
+            android:backgroundTint="#FFFFFF"
+            android:textColor="#000000"
             app:icon="@drawable/ic_avatar"
             app:iconPadding="8dp"
-            app:iconTint="@color/gm_accent"
+            app:iconTint="@color/azulgourmeet"
             app:iconGravity="textStart"/>
         <!-- Experiencia -->
         <com.google.android.material.button.MaterialButton
@@ -324,13 +295,13 @@
             android:textAllCaps="false"
             android:textSize="16sp"
             app:cornerRadius="20dp"
-            app:strokeColor="@color/gm_border"
+            app:strokeColor="#000000"
             app:strokeWidth="2dp"
-            android:backgroundTint="@color/gm_surface"
-            android:textColor="@color/gm_text_primary"
+            android:backgroundTint="#FFFFFF"
+            android:textColor="#000000"
             app:icon="@drawable/ic_calendario"
             app:iconPadding="8dp"
-            app:iconTint="@color/gm_accent"
+            app:iconTint="@color/azulgourmeet"
             app:iconGravity="textStart"/>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btneditUbicacion"
@@ -342,13 +313,13 @@
             android:textAllCaps="false"
             android:textSize="14sp"
             app:cornerRadius="20dp"
-            app:strokeColor="@color/gm_border"
+            app:strokeColor="#000000"
             app:strokeWidth="2dp"
-            android:backgroundTint="@color/gm_surface"
-            android:textColor="@color/gm_text_primary"
+            android:backgroundTint="#FFFFFF"
+            android:textColor="#000000"
             app:icon="@drawable/ic_ubicacion"
             app:iconPadding="8dp"
-            app:iconTint="@color/gm_accent"
+            app:iconTint="@color/azulgourmeet"
             app:iconGravity="textStart"/>
         <!-- Ubicación -->
         <Button
@@ -356,10 +327,10 @@
             android:layout_width="match_parent"
             android:layout_height="50dp"
             android:layout_marginTop="20dp"
-            android:backgroundTint="@color/gm_auth_button_background"
+            android:backgroundTint="@color/azulgourmeet"
             android:text="Confirmar"
             android:fontFamily="@font/caviardreams"
-            android:textColor="@color/gm_auth_button_text" />
+            android:textColor="#FFFFFF" />
     </LinearLayout>
     <!-- contendeor para la parte de restricciones-->
     <androidx.core.widget.NestedScrollView
@@ -380,7 +351,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:background="@color/gm_surface"
+        android:background="@android:color/white"
         android:elevation="10dp"
         android:padding="16dp"
         android:visibility="gone"
@@ -410,7 +381,7 @@
                 android:text="Desliza para expandir"
                 android:fontFamily="@font/caviardreams"
                 android:textSize="12sp"
-                android:textColor="@color/gm_text_secondary"/>
+                android:textColor="#888888"/>
         </LinearLayout>
         <!-- 🔥 SCROLL -->
         <ScrollView
@@ -431,8 +402,7 @@
                     android:textSize="18sp"
                     android:textStyle="bold"
                     android:fontFamily="@font/caviardreams"
-                    android:layout_marginBottom="12dp"
-                android:textColor="@color/gm_text_primary"/>
+                    android:layout_marginBottom="12dp"/>
                 <!-- Recycler -->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/recyclerOpciones"

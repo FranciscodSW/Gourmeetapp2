@@ -18,11 +18,11 @@
         android:layout_height="38dp"
         android:gravity="center"
         android:text="Abarrotes"
-        android:textColor="@color/gm_accent"
+        android:textColor="@color/azulgourmeet"
         android:textSize="15sp"
         android:textStyle="bold"
         android:fontFamily="@font/caviardreams"
-        android:background="@color/gm_surface"/>
+        android:background="@color/white"/>
 
 
     <!-- ===================================== -->

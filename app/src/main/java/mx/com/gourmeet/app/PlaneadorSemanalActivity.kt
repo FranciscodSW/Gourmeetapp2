@@ -912,7 +912,7 @@ class PlaneadorSemanalActivity : AppCompatActivity() {
             ?.setTextColor(
                 ContextCompat.getColor(
                     this,
-                    R.color.gm_accent
+                    R.color.azulgourmeet
                 )
             )
 
@@ -920,7 +920,7 @@ class PlaneadorSemanalActivity : AppCompatActivity() {
             ?.setTextColor(
                 ContextCompat.getColor(
                     this,
-                    R.color.gm_accent
+                    R.color.azulgourmeet
                 )
             )
     }

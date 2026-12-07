@@ -1,5 +1,4 @@
 package mx.com.gourmeet.app
-
 import android.app.Dialog
 import android.content.Intent
 import android.graphics.Color
@@ -13,7 +12,6 @@ import android.widget.*
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-
 import androidx.cardview.widget.CardView
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
@@ -105,7 +103,6 @@ class Registro : AppCompatActivity() {
         }
     }
     private lateinit var binding: ActivityRegistroBinding
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         FacebookSdk.sdkInitialize(applicationContext)
@@ -1195,7 +1192,7 @@ class Registro : AppCompatActivity() {
             text = "18 años"
             textSize = 24f
             gravity = Gravity.CENTER
-            setTextColor(getColor(R.color.gm_text_primary))
+            setTextColor(Color.BLACK)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -1234,8 +1231,7 @@ class Registro : AppCompatActivity() {
         // Botón para confirmar selección
         val btnConfirmar = MaterialButton(this).apply {
             text = "CONFIRMAR EDAD"
-            setBackgroundColor(ContextCompat.getColor(context, R.color.gm_primary))
-            setTextColor(getColor(R.color.gm_on_primary))
+            setBackgroundColor(ContextCompat.getColor(context, R.color.azulgourmeet))
             typeface = ResourcesCompat.getFont(context, R.font.caviardreams)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -1279,20 +1275,17 @@ class Registro : AppCompatActivity() {
         private var selectedPosition = 0
         inner class EdadViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
             private val txtEdad: TextView = itemView.findViewById(R.id.txtEdad)
-            private val txtEdadUnidad: TextView = itemView.findViewById(R.id.txtEdadUnidad)
             private val cardView: CardView = itemView.findViewById(R.id.cardView)
             fun bind(edad: Int, isSelected: Boolean) {
                 txtEdad.text = edad.toString()
                 // Cambiar estilo según si está seleccionado
                 if (isSelected) {
-                    cardView.setCardBackgroundColor(getColor(R.color.gm_selected_background))
-                    txtEdad.setTextColor(getColor(R.color.gm_selected_text))
-                    txtEdadUnidad.setTextColor(getColor(R.color.gm_selected_text))
+                    cardView.setCardBackgroundColor(Color.parseColor("#0E90E4"))
+                    txtEdad.setTextColor(Color.WHITE)
                     cardView.cardElevation = 8f
                 } else {
-                    cardView.setCardBackgroundColor(getColor(R.color.gm_surface))
-                    txtEdad.setTextColor(getColor(R.color.gm_text_primary))
-                    txtEdadUnidad.setTextColor(getColor(R.color.gm_text_secondary))
+                    cardView.setCardBackgroundColor(Color.WHITE)
+                    txtEdad.setTextColor(Color.BLACK)
                     cardView.cardElevation = 2f
                 }
                 itemView.setOnClickListener {
@@ -1350,14 +1343,14 @@ class Registro : AppCompatActivity() {
             item.setOnClickListener {
                 if (seleccionadas.contains(restriccion.id)) {
                     seleccionadas.remove(restriccion.id)
-                    nombre.setTextColor(getColor(R.color.gm_text_primary))
-                    descripcion.setTextColor(getColor(R.color.gm_text_secondary))
+                    nombre.setTextColor(Color.BLACK)
+                    descripcion.setTextColor(Color.GRAY)
                     item.setBackgroundColor(Color.TRANSPARENT)
                 } else {
                     seleccionadas.add(restriccion.id)
-                    nombre.setTextColor(getColor(R.color.gm_selected_text))
-                    descripcion.setTextColor(getColor(R.color.gm_selected_text))
-                    item.setBackgroundColor(getColor(R.color.gm_selected_background))
+                    nombre.setTextColor(Color.WHITE)
+                    descripcion.setTextColor(Color.WHITE)
+                    item.setBackgroundColor(Color.parseColor("#0E90E4"))
                 }
             }
             contenedorLista.addView(item)
@@ -1365,8 +1358,8 @@ class Registro : AppCompatActivity() {
         // Botón confirmar
         val btnConfirmar = MaterialButton(this).apply {
             text = "CONFIRMAR"
-            setBackgroundColor(ContextCompat.getColor(context, R.color.gm_primary))
-            setTextColor(getColor(R.color.gm_on_primary))
+            setBackgroundColor(ContextCompat.getColor(context, R.color.azulgourmeet))
+            setTextColor(Color.WHITE)
             textSize = 18f
             typeface = ResourcesCompat.getFont(context, R.font.caviardreams)
             layoutParams = LinearLayout.LayoutParams(

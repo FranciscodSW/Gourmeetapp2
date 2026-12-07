@@ -2,7 +2,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/gm_surface">  <!-- O tu color de fondo -->
+    android:background="@color/white">  <!-- O tu color de fondo -->
 
     <ImageView
         android:id="@+id/logo"

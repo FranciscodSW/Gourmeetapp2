@@ -5208,10 +5208,10 @@ class Menu_principal_free : AppCompatActivity() {
 
             datePicker.show()
             datePicker.getButton(DatePickerDialog.BUTTON_POSITIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.gm_accent))
+                .setTextColor(ContextCompat.getColor(this, R.color.azulgourmeet))
 
             datePicker.getButton(DatePickerDialog.BUTTON_NEGATIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.gm_accent))
+                .setTextColor(ContextCompat.getColor(this, R.color.azulgourmeet))
         }
 
         // =========================================================
@@ -5249,10 +5249,10 @@ class Menu_principal_free : AppCompatActivity() {
 
             datePicker.show()
             datePicker.getButton(DatePickerDialog.BUTTON_POSITIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.gm_accent))
+                .setTextColor(ContextCompat.getColor(this, R.color.azulgourmeet))
 
             datePicker.getButton(DatePickerDialog.BUTTON_NEGATIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.gm_accent))
+                .setTextColor(ContextCompat.getColor(this, R.color.azulgourmeet))
         }
 
 
@@ -6009,19 +6009,19 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
                 btnLimpiar.setTextColor(
                     ContextCompat.getColor(
                         this,
-                        R.color.gm_on_primary
+                        android.R.color.white
                     )
                 )
                 cardFechadecon.setCardBackgroundColor(
                     ContextCompat.getColor(
                         this,
-                        R.color.gm_danger_fill
+                        R.color.rojo
                     )
                 )
                 btnLimpiar.backgroundTintList =
                     ContextCompat.getColorStateList(
                         this,
-                        R.color.gm_danger_fill
+                        R.color.rojo
                     )
 
                 btnGuardar.text = "LO USÉ EN UNA RECETA"
@@ -9332,20 +9332,20 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
             dialog.getButton(AlertDialog.BUTTON_NEGATIVE).apply {
                 setBackgroundTintList(
                     android.content.res.ColorStateList.valueOf(
-                        context.getColor(R.color.gm_primary)
+                        android.graphics.Color.parseColor("#177AFF")
                     )
                 )
-                setTextColor(context.getColor(R.color.gm_on_primary))
+                setTextColor(android.graphics.Color.WHITE)
             }
 
             // Botón CERRAR SESIÓN: rojo con letras blancas
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).apply {
                 setBackgroundTintList(
                     android.content.res.ColorStateList.valueOf(
-                        context.getColor(R.color.gm_danger_fill)
+                        android.graphics.Color.parseColor("#E53935")
                     )
                 )
-                setTextColor(context.getColor(R.color.gm_on_primary))
+                setTextColor(android.graphics.Color.WHITE)
 
                 setOnClickListener {
 

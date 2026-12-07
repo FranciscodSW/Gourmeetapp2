@@ -12,9 +12,9 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center"
+        android:buttonTint="@color/azulgourmeet"
         android:layout_marginBottom="16dp">
         <RadioButton
-            android:buttonTint="@color/gm_auth_choice"
             android:id="@+id/rbmasculino"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -22,18 +22,15 @@
             android:fontFamily="@font/caviardreams"
             android:textSize="16sp"
             android:checked="true"
-            android:layout_marginEnd="24dp"
-            android:textColor="@color/gm_text_primary"/>
+            android:layout_marginEnd="24dp"/>
 
         <RadioButton
-            android:buttonTint="@color/gm_auth_choice"
             android:id="@+id/rbfemenino"
             android:fontFamily="@font/caviardreams"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Femenino"
-            android:textSize="16sp"
-            android:textColor="@color/gm_text_primary"/>
+            android:textSize="16sp"/>
     </RadioGroup>
     <Button
         android:id="@+id/btnGoogleAvatar"
@@ -42,8 +39,8 @@
         android:text="Usar foto de Google"
         android:visibility="gone"
         android:layout_marginBottom="12dp"
-        android:backgroundTint="@color/gm_primary"
-        android:textColor="@color/gm_on_primary"
+        android:backgroundTint="@color/azulgourmeet"
+        android:textColor="@android:color/white"
         android:fontFamily="@font/caviardreams"/>
     <!-- GridLayout para avatares -->
     <GridLayout

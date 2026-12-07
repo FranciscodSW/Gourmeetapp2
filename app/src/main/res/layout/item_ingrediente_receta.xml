@@ -9,7 +9,7 @@
         android:id="@+id/txtIngrediente"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/gm_accent"
+        android:textColor="@color/azulgourmeet"
         android:textSize="12sp"
         android:maxLines="2"
         android:gravity="center"/>
@@ -26,7 +26,7 @@
         android:id="@+id/txtcantidad"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="@color/gm_accent"
+        android:textColor="@color/azulgourmeet"
         android:textSize="12sp"
         android:maxLines="2"/>
 </LinearLayout>

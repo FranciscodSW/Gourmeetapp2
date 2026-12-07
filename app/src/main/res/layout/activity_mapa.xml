@@ -42,9 +42,7 @@
             android:textSize="16sp"
             android:padding="12dp"
             android:dropDownHeight="wrap_content"
-            android:completionThreshold="2"
-            android:textColor="@color/gm_text_primary"
-            android:textColorHighlight="@color/gm_selected_background"/>
+            android:completionThreshold="2"/>
 
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -60,9 +58,9 @@
         android:text="Confirmar ubicación"
         android:textSize="15sp"
         android:textStyle="bold"
-        android:textColor="@color/gm_on_primary"
+        android:textColor="@color/white"
         android:fontFamily="@font/caviardreams"
-        android:backgroundTint="@color/gm_primary"
+        android:backgroundTint="@color/azulgourmeet"
         app:cornerRadius="14dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"

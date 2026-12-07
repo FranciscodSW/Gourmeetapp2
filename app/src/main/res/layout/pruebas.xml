@@ -22,7 +22,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Desayuno"
-            android:textColor="@color/gm_accent"
+            android:textColor="@color/azulgourmeet"
             android:textSize="16sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"/>
@@ -34,7 +34,7 @@
             android:layout_marginTop="6dp"
             android:text="Sin recetas"
             android:textSize="12sp"
-            android:textColor="@color/gm_text_secondary"/>
+            android:textColor="@android:color/darker_gray"/>
 
     </LinearLayout>
 

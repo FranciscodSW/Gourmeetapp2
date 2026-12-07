@@ -1,7 +1,6 @@
 package mx.com.gourmeet.app
 import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
-
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -28,7 +27,6 @@ class MainActivity : AppCompatActivity() {
 
     private var dialogSinInternet: Dialog? = null
     private var navegando = false
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

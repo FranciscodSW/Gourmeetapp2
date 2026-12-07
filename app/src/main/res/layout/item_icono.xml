@@ -14,7 +14,7 @@
         android:layout_height="60dp"
 
         app:cardCornerRadius="30dp"
-        app:cardBackgroundColor="@color/gm_primary">
+        app:cardBackgroundColor="@color/azulgourmeet">
 
         <ImageView
             android:id="@+id/imgIcono"

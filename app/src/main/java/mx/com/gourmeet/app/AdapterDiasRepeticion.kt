@@ -53,7 +53,7 @@ class AdapterDiasRepeticion(
 
         if (dia.seleccionado) {
             holder.txtInicialDia.setTextColor(
-                holder.itemView.context.getColor(R.color.gm_on_primary)
+                android.graphics.Color.WHITE
             )
             holder.txtInicialDia.setBackgroundResource(
                 R.drawable.bg_ovalo_azul
@@ -62,7 +62,7 @@ class AdapterDiasRepeticion(
             holder.txtInicialDia.setTextColor(
                 androidx.core.content.ContextCompat.getColor(
                     holder.itemView.context,
-                    R.color.gm_accent
+                    R.color.azulgourmeet
                 )
             )
             holder.txtInicialDia.setBackgroundResource(

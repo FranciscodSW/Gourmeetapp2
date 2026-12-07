@@ -970,13 +970,13 @@ class DetalleRecetaFragment : Fragment() {
         binding.btnVerTodo.setBackgroundColor(
             ContextCompat.getColor(
                 requireContext(),
-                R.color.gm_surface
+                android.R.color.white
             )
         )
         binding.btnVerTodo.setTextColor(
             ContextCompat.getColor(
                 requireContext(),
-                R.color.gm_accent
+                R.color.azulgourmeet
             )
         )
 
@@ -1001,7 +1001,7 @@ class DetalleRecetaFragment : Fragment() {
         binding.btnVerTodo.setTextColor(
             ContextCompat.getColor(
                 requireContext(),
-                R.color.gm_on_primary
+                android.R.color.white
             )
         )
 
@@ -1026,7 +1026,7 @@ class DetalleRecetaFragment : Fragment() {
             txtPaso.setTextColor(
                 ContextCompat.getColor(
                     requireContext(),
-                    R.color.gm_text_primary
+                    android.R.color.black
                 )
             )
 
@@ -1446,13 +1446,13 @@ class DetalleRecetaFragment : Fragment() {
                 if (i < pasoActual) {
 
                     linea.setBackgroundColor(
-                        linea.context.getColor(R.color.gm_success)
+                        0xFF4CAF50.toInt()
                     )
 
                 } else {
 
                     linea.setBackgroundColor(
-                        linea.context.getColor(R.color.gm_border)
+                        0xFFDDDDDD.toInt()
                     )
 
                 }

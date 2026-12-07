@@ -9,5 +9,5 @@
     android:text="INGREDIENTES"
     android:textStyle="bold"
     android:textSize="18sp"
-    android:textColor="@color/gm_accent"
+    android:textColor="@color/azulgourmeet"
     android:fontFamily="@font/caviardreams"/>

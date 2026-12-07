@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_enabled="false" android:color="@color/gm_disabled_background" />
 
     <!-- Seleccionado -->
     <item
         android:state_checked="true"
-        android:color="@color/gm_primary"/>
+        android:color="@color/azulgourmeet"/>
 
     <!-- Normal -->
     <item
-        android:color="@color/gm_surface"/>
+        android:color="@color/white"/>
 
 </selector>

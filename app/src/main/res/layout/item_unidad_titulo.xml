@@ -9,7 +9,7 @@
     android:paddingStart="16dp"
     android:paddingEnd="16dp"
     android:text="PESO"
-    android:textColor="@color/gm_accent"
+    android:textColor="@color/azulgourmeet"
     android:textSize="14sp"
     android:textStyle="bold"
     android:fontFamily="@font/caviardreams" />

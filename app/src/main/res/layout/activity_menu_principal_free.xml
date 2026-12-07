@@ -10,7 +10,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/gm_background">
+    android:background="#F5F5F5">
     <!-- Encabezado -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/header"
@@ -48,7 +48,7 @@
             android:layout_marginStart="12dp"
             android:layout_marginEnd="12dp"
             android:text="Ingredientes"
-            android:textColor="@color/gm_on_primary"
+            android:textColor="#FFFFFF"
             android:textSize="34sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
@@ -65,7 +65,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:visibility="gone"
-        android:background="@color/gm_surface"
+        android:background="@android:color/white"
         android:elevation="8dp"
         android:paddingTop="8dp"
         android:paddingBottom="8dp"
@@ -232,7 +232,7 @@
             android:paddingTop="6dp"
             android:layout_marginTop="12dp"
             app:cardCornerRadius="18dp"
-            app:cardBackgroundColor="@color/gm_surface"/>
+            app:cardBackgroundColor="#FFFFFF"/>
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/chipGroupResultados"
             android:layout_width="match_parent"
@@ -304,7 +304,7 @@
                 android:layout_marginStart="10dp"
                 android:layout_marginEnd="10dp"
                 app:cardCornerRadius="25dp"
-                app:cardBackgroundColor="@color/gm_surface"
+                app:cardBackgroundColor="#FFFFFF"
                 app:layout_constraintStart_toEndOf="@id/imgLupa"
                 app:layout_constraintEnd_toStartOf="@id/imgFiltro"
                 app:layout_constraintTop_toTopOf="parent"
@@ -320,9 +320,7 @@
                     android:singleLine="true"
                     android:maxLines="1"
                     android:inputType="text"
-                    android:imeOptions="actionNone|flagNoEnterAction"
-                    android:textColor="@color/gm_text_primary"
-                    android:textColorHighlight="@color/gm_selected_background"/>
+                    android:imeOptions="actionNone|flagNoEnterAction"/>
             </androidx.cardview.widget.CardView>
             <!-- Filtro -->
         </androidx.constraintlayout.widget.ConstraintLayout>
@@ -405,7 +403,7 @@
             android:layout_width="0dp"
             android:layout_height="80dp"
             android:layout_marginHorizontal="15dp"
-            app:cardBackgroundColor="@color/gm_primary"
+            app:cardBackgroundColor="#177AFF"
             app:cardCornerRadius="35dp"
             app:layout_constraintStart_toEndOf="@id/btnProveedores"
             app:layout_constraintEnd_toStartOf="@id/btnPerfil"
@@ -417,7 +415,7 @@
                 android:layout_height="match_parent"
                 android:gravity="center"
                 android:text="Buscador por ingredientes"
-                android:textColor="@color/gm_on_primary"
+                android:textColor="#FFFFFF"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:fontFamily="@font/caviardreams"/>
@@ -429,7 +427,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:visibility="gone"
-        android:background="@color/gm_surface_overlay"
+        android:background="#CCFFFFFF"
         android:elevation="40dp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -444,7 +442,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:visibility="gone"
-        android:background="@color/gm_surface"
+        android:background="@android:color/white"
         android:elevation="10dp"
 
         app:layout_constraintTop_toTopOf="parent"
@@ -467,7 +465,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:visibility="gone"
-        android:background="@color/gm_surface"
+        android:background="@android:color/white"
         android:elevation="10dp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toTopOf="@id/barraInferior"
@@ -499,8 +497,8 @@
                 android:layout_marginTop="24dp"
                 android:text="CREAR UN HOGAR"
                 android:textStyle="bold"
-                android:textColor="@color/gm_on_primary"
-                android:backgroundTint="@color/gm_primary" />
+                android:textColor="@android:color/white"
+                android:backgroundTint="@color/azulgourmeet" />
 
         </LinearLayout>
 
@@ -518,7 +516,7 @@
         android:id="@+id/panelProveedores"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@color/gm_surface"
+        android:background="@android:color/white"
         android:elevation="15dp"
         android:layout_marginTop="30dp"
         android:translationX="400dp"
@@ -566,7 +564,7 @@
             android:gravity="center"
             android:padding="30dp"
             android:visibility="gone"
-            android:background="@color/gm_surface">
+            android:background="@color/white">
 
             <ImageView
                 android:id="@+id/imgSinProveedores"
@@ -586,7 +584,7 @@
         android:layout_height="450dp"
         android:layout_marginTop="350dp"
         android:layout_gravity="end"
-        android:background="@color/gm_surface">
+        android:background="@android:color/white">
 
         <!-- ========================================= -->
         <!-- MENÚ LATERAL -->
@@ -596,10 +594,10 @@
             android:id="@+id/navigationView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@color/gm_surface"
+            android:background="@android:color/white"
             app:headerLayout="@layout/encabezado_menu_lateral"
-            app:itemIconTint="@color/gm_accent"
-            app:itemTextColor="@color/gm_text_primary"
+            app:itemIconTint="@color/azulgourmeet"
+            app:itemTextColor="@android:color/black"
             app:itemHorizontalPadding="5dp"
             app:itemTextAppearance="@style/TextoMenuLateral"
             app:itemBackground="@android:color/transparent"
@@ -615,7 +613,7 @@
             android:id="@+id/panelPreferenciasCuenta"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@color/gm_surface"
+            android:background="@android:color/white"
             android:visibility="gone">
             <include
                 android:id="@+id/includePreferenciasCuenta"
@@ -627,7 +625,7 @@
             android:id="@+id/panelnotificaciones"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="@color/gm_surface"
+            android:background="@android:color/white"
             android:visibility="gone">
             <include
                 android:id="@+id/includenotificaiones"
@@ -658,7 +656,7 @@
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:visibility="gone"
-        android:background="@color/gm_surface"
+        android:background="@color/white"
         android:elevation="30dp"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"

@@ -1,7 +1,7 @@
 package mx.com.gourmeet.app
 
 import android.content.res.ColorStateList
-
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -89,7 +89,7 @@ class AdapterDiaPlaneador(
         val colorFondo = if (dia.seleccionado) {
             ContextCompat.getColor(context, R.color.azulgourmeet)
         } else {
-            ContextCompat.getColor(context, R.color.gm_disabled_background)
+            Color.parseColor("#BDBDBD")
         }
         binding.seleccionarDia.backgroundTintList =
             ColorStateList.valueOf(colorFondo)

@@ -22,7 +22,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Agregar recetas a mi comida"
-            android:textColor="@color/gm_on_primary"
+            android:textColor="@color/white"
             android:textSize="20sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
@@ -41,7 +41,7 @@
             android:translationY="8dp"
             android:translationX="5dp"
             android:layout_marginStart="1dp"
-            app:tint="@color/gm_accent"
+            app:tint="@color/azulgourmeet"
             android:background="@drawable/bg_circulo_blanco_sin_fondo"
             android:src="@drawable/ic_cerrar_blanco"
             android:scaleType="centerInside"
@@ -67,10 +67,10 @@
             android:text="Entrada"
             android:textAllCaps="false"
             android:textSize="16sp"
-            android:textColor="@color/gm_accent"
+            android:textColor="@color/azulgourmeet"
             android:fontFamily="@font/caviardreams"
-            android:backgroundTint="@color/gm_surface"
-            app:strokeColor="@color/gm_primary"
+            android:backgroundTint="@color/white"
+            app:strokeColor="@color/azulgourmeet"
             app:strokeWidth="1dp"
             app:cornerRadius="12dp"
              />
@@ -83,10 +83,10 @@
             android:text="Plato fuerte"
             android:textAllCaps="false"
             android:textSize="16sp"
-            android:textColor="@color/gm_accent"
+            android:textColor="@color/azulgourmeet"
             android:fontFamily="@font/caviardreams"
-            android:backgroundTint="@color/gm_surface"
-            app:strokeColor="@color/gm_primary"
+            android:backgroundTint="@color/white"
+            app:strokeColor="@color/azulgourmeet"
             app:strokeWidth="1dp"
             app:cornerRadius="12dp"
              />
@@ -99,10 +99,10 @@
             android:text="Postre"
             android:textAllCaps="false"
             android:textSize="16sp"
-            android:textColor="@color/gm_accent"
+            android:textColor="@color/azulgourmeet"
             android:fontFamily="@font/caviardreams"
-            android:backgroundTint="@color/gm_surface"
-            app:strokeColor="@color/gm_primary"
+            android:backgroundTint="@color/white"
+            app:strokeColor="@color/azulgourmeet"
             app:strokeWidth="1dp"
             app:cornerRadius="12dp"
              />
@@ -115,10 +115,10 @@
             android:text="Bebida"
             android:textAllCaps="false"
             android:textSize="16sp"
-            android:textColor="@color/gm_accent"
+            android:textColor="@color/azulgourmeet"
             android:fontFamily="@font/caviardreams"
-            android:backgroundTint="@color/gm_surface"
-            app:strokeColor="@color/gm_primary"
+            android:backgroundTint="@color/white"
+            app:strokeColor="@color/azulgourmeet"
             app:strokeWidth="1dp"
             app:cornerRadius="12dp"
              />
@@ -131,10 +131,10 @@
             android:text="+ Añadir extra"
             android:textAllCaps="false"
             android:textSize="16sp"
-            android:textColor="@color/gm_accent"
+            android:textColor="@color/azulgourmeet"
             android:fontFamily="@font/caviardreams"
-            android:backgroundTint="@color/gm_surface"
-            app:strokeColor="@color/gm_primary"
+            android:backgroundTint="@color/white"
+            app:strokeColor="@color/azulgourmeet"
             app:strokeWidth="1dp"
             app:cornerRadius="12dp"
              />
@@ -173,7 +173,7 @@
                 android:gravity="center"
                 android:text="Mi alacena en hogar"
                 android:fontFamily="@font/caviardreams"
-                android:textColor="@color/gm_accent" />
+                android:textColor="@color/azulgourmeet" />
 
         </LinearLayout>
 
@@ -204,7 +204,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Ingrediente caducado "
-        android:textColor="@color/gm_error"
+        android:textColor="@color/rojo"
         android:textSize="15sp"
         android:textStyle="bold"
         android:visibility="gone"
@@ -236,12 +236,12 @@
             android:layout_marginStart="5dp"
             android:layout_marginEnd="6dp"
             android:text="Limpiar"
-            android:textColor="@color/gm_accent"
+            android:textColor="@color/azulgourmeet"
             android:textSize="13sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
-            android:backgroundTint="@color/gm_surface"
-            app:strokeColor="@color/gm_primary"
+            android:backgroundTint="@color/white"
+            app:strokeColor="@color/azulgourmeet"
             app:strokeWidth="2dp"
             app:cornerRadius="12dp"/>
 
@@ -253,11 +253,11 @@
             android:layout_marginStart="6dp"
             android:layout_marginEnd="5dp"
             android:text="Guardar recetas"
-            android:textColor="@color/gm_on_primary"
+            android:textColor="@android:color/white"
             android:textSize="13sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
-            android:backgroundTint="@color/gm_primary"
+            android:backgroundTint="@color/azulgourmeet"
             app:cornerRadius="12dp"/>
 
     </LinearLayout>
@@ -276,11 +276,11 @@
             android:layout_marginStart="6dp"
             android:layout_marginEnd="5dp"
             android:text="Ver recetas disponibles"
-            android:textColor="@color/gm_on_primary"
+            android:textColor="@android:color/white"
             android:textSize="22sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
-            android:backgroundTint="@color/gm_primary"
+            android:backgroundTint="@color/azulgourmeet"
             app:cornerRadius="12dp"/>
     </LinearLayout>
     <View

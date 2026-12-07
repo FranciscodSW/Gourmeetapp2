@@ -52,8 +52,8 @@ class IngredienteListaCompraAdapter(
             txtCantidadCirculo.setTextColor(
                 ContextCompat.getColor(
                     holder.itemView.context,
-                    if (comprado) R.color.gm_on_primary
-                    else R.color.gm_accent
+                    if (comprado) android.R.color.white
+                    else R.color.azulgourmeet
                 )
             )
 

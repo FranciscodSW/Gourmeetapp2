@@ -11,7 +11,7 @@
     android:layout_marginBottom="5dp"
     app:cardCornerRadius="10dp"
     app:cardElevation="1dp"
-    app:strokeColor="@color/gm_border"
+    app:strokeColor="@android:color/black"
     app:strokeWidth="1dp">
 
     <LinearLayout
@@ -19,7 +19,7 @@
         android:layout_height="match_parent"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:background="@color/gm_surface"
+        android:background="@color/white"
         android:padding="5dp">
 
         <ImageView
@@ -41,7 +41,7 @@
                 android:id="@+id/txtNombreUsuario"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/gm_text_primary"
+                android:textColor="@android:color/black"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
@@ -49,7 +49,7 @@
                 android:id="@+id/txtCorreoUsuario"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@color/gm_accent"
+                android:textColor="@color/azulgourmeet"
                 android:textSize="11sp" />
 
         </LinearLayout>
@@ -59,9 +59,9 @@
             android:layout_width="85dp"
             android:layout_height="40dp"
             android:text="Invitar"
-            android:textColor="@color/gm_on_primary"
+            android:textColor="@color/white"
             android:textSize="11sp"
-            android:backgroundTint="@color/gm_primary"
+            android:backgroundTint="@color/azulgourmeet"
             app:cornerRadius="8dp" />
 
     </LinearLayout>

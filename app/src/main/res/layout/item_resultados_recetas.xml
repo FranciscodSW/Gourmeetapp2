@@ -19,7 +19,7 @@
         android:paddingTop="4dp"
         android:paddingBottom="6dp"
         android:text="RECETAS"
-        android:textColor="@color/gm_accent"
+        android:textColor="#177AFF"
         android:textSize="15sp"
         android:textStyle="bold"
         android:fontFamily="@font/caviardreams"/>

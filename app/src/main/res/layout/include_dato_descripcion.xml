@@ -20,7 +20,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Dato Gourmeet"
-            android:textColor="@color/gm_on_primary"
+            android:textColor="@android:color/white"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
             android:textSize="16sp"/>
@@ -52,7 +52,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Descripción"
-            android:textColor="@color/gm_on_primary"
+            android:textColor="@android:color/white"
             android:textStyle="bold"
             android:textSize="16sp"
             android:fontFamily="@font/caviardreams"/>

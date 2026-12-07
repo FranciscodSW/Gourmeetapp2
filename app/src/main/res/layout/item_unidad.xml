@@ -9,6 +9,6 @@
     android:gravity="center"
     android:padding="8dp"
     android:text="gramos"
-    android:textColor="@color/gm_text_primary"
+    android:textColor="@color/black"
     android:textSize="13sp"
     android:fontFamily="@font/caviardreams" />

@@ -38,7 +38,7 @@
         android:layout_marginEnd="5dp"
         android:fontFamily="@font/caviardreams"
         android:text="Enchiladas"
-        android:textColor="@color/gm_text_primary"
+        android:textColor="@color/black"
         android:textSize="13sp"
         app:layout_constraintStart_toEndOf="@id/puntoazul"
         app:layout_constraintEnd_toStartOf="@id/btnEliminarComida"

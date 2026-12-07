@@ -15,7 +15,7 @@
         android:text="L"
         android:textSize="16sp"
         android:textStyle="bold"
-        android:textColor="@color/gm_accent"
+        android:textColor="@color/azulgourmeet"
         android:background="@drawable/bg_ovalo_sin_fondo"
         android:clickable="false"
         android:focusable="false"/>
@@ -27,6 +27,6 @@
         android:gravity="center"
         android:text="Lunes"
         android:textSize="10sp"
-        android:textColor="@color/gm_accent"
+        android:textColor="@color/azulgourmeet"
         android:maxLines="1"/>
 </LinearLayout>

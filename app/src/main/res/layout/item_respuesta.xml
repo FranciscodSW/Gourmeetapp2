@@ -29,7 +29,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:text="Usuario respondió:"
-            android:textColor="@color/gm_accent"
+            android:textColor="@color/azulgourmeet"
             android:textSize="14sp"
             android:textStyle="bold"
             app:layout_constraintStart_toEndOf="@id/imgUsuarioRespuesta"
@@ -85,9 +85,7 @@
                 android:hint="Editar comentario..."
                 android:maxLines="5"
                 android:minLines="2"
-                android:textSize="15sp"
-                android:textColor="@color/gm_text_primary"
-                android:textColorHighlight="@color/gm_selected_background"/>
+                android:textSize="15sp"/>
 
             <ImageButton
                 android:id="@+id/btnConfirmarRespuesta"
@@ -106,7 +104,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="Comentario"
-            android:textColor="@color/gm_text_primary"
+            android:textColor="#333333"
             android:textSize="14sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@id/txtNombreRespuesta"

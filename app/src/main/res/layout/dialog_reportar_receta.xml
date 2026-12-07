@@ -7,7 +7,7 @@
     android:layout_height="wrap_content"
     android:layout_margin="16dp"
     app:cardCornerRadius="20dp"
-    android:backgroundTint="@color/gm_surface"
+    android:backgroundTint="@color/white"
     app:cardElevation="8dp">
     <LinearLayout
         android:layout_width="match_parent"
@@ -24,7 +24,7 @@
             android:textStyle="bold"
             android:textSize="22sp"
             android:fontFamily="@font/caviardreams"
-            android:textColor="@color/gm_on_primary"
+            android:textColor="@android:color/white"
             android:gravity="center"/>
 
 
@@ -46,7 +46,7 @@
             android:fontFamily="@font/caviardreams"
             android:text="Ayúdanos a mejorar GourMeet reportando cualquier problema encontrado en esta receta."
             android:textSize="14sp"
-            android:textColor="@color/gm_text_secondary"/>
+            android:textColor="#666666"/>
 
         <!-- Motivo -->
 
@@ -58,17 +58,15 @@
             android:layout_marginTop="10dp"
             android:fontFamily="@font/caviardreams"
             android:hint="Selecciona un motivo"
-            app:boxStrokeColor="@color/gm_auth_field_stroke"
-            app:hintTextColor="@color/gm_focus"
-            app:endIconTint="@color/gm_accent">
+            app:boxStrokeColor="#177AFF"
+            app:hintTextColor="#177AFF"
+            app:endIconTint="#177AFF">
 
             <AutoCompleteTextView
                 android:id="@+id/spMotivo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="none"
-                android:textColor="@color/gm_text_primary"
-                android:textColorHighlight="@color/gm_selected_background"/>
+                android:inputType="none"/>
 
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -81,9 +79,9 @@
             android:layout_marginTop="16dp"
             android:fontFamily="@font/caviardreams"
             android:hint="Describe el problema"
-            app:boxStrokeColor="@color/gm_auth_field_stroke"
-            app:hintTextColor="@color/gm_focus"
-            app:endIconTint="@color/gm_accent"
+            app:boxStrokeColor="#177AFF"
+            app:hintTextColor="#177AFF"
+            app:endIconTint="#177AFF"
             >
 
             <com.google.android.material.textfield.TextInputEditText
@@ -93,9 +91,7 @@
                 android:gravity="top|start"
                 android:maxLength="300"
                 android:inputType="textMultiLine"
-                android:minLines="5"
-                android:textColor="@color/gm_text_primary"
-                android:textColorHighlight="@color/gm_selected_background"/>
+                android:minLines="5"/>
 
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -105,7 +101,7 @@
             android:layout_height="wrap_content"
             android:text="0 / 300"
             android:textAlignment="viewEnd"
-            android:textColor="@color/gm_text_secondary"
+            android:textColor="#888888"
             android:textSize="12sp"/>
 
         <LinearLayout
@@ -120,8 +116,8 @@
                 style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/gm_accent"
-                android:backgroundTint="@color/gm_surface"
+                android:textColor="@color/azulgourmeet"
+                android:backgroundTint="@color/white"
                 android:text="Cancelar"/>
 
             <com.google.android.material.button.MaterialButton
@@ -130,8 +126,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
                 android:text="Enviar"
-                android:textColor="@color/gm_on_primary"
-                android:backgroundTint="@color/gm_primary"
+                android:textColor="@android:color/white"
+                android:backgroundTint="@color/azulgourmeet"
                 app:cornerRadius="18dp"/>
 
         </LinearLayout>
