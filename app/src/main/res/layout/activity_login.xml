@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/azulgourmeet"
+    android:background="@color/gm_primary"
     android:clipChildren="false"
     android:clipToPadding="false"
     >
@@ -47,7 +47,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Cocina saludable"
-            android:textColor="#F8F8F8"
+            android:textColor="@color/gm_on_primary"
             android:textSize="22sp"
             android:textStyle="bold"
             android:layout_gravity="center_horizontal"
@@ -63,7 +63,7 @@
             android:layout_height="wrap_content"
             android:text="¡Con lo que tienes en casa!"
             android:layout_gravity="center_horizontal"
-            android:textColor="#070707"
+            android:textColor="@color/black"
             android:textSize="30sp"
             android:textStyle="bold"
             android:layout_marginTop="12dp"
@@ -112,7 +112,8 @@
                 android:layout_gravity="center_horizontal"
                 android:textSize="30sp"
                 android:textStyle="bold"
-                android:layout_marginBottom="5dp" />
+                android:layout_marginBottom="5dp"
+                android:textColor="@color/gm_text_primary" />
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -125,17 +126,23 @@
                 android:layout_width="202dp"
                 android:layout_height="76dp"
                 android:hint="Usuario o correo"
+                app:boxBackgroundColor="@color/gm_surface_secondary"
                 android:fontFamily="@font/caviardreams"
                 android:layout_gravity="center_horizontal"
-                app:boxStrokeColor="#0E90E4"
+                app:boxStrokeColor="@color/gm_auth_field_stroke"
                 app:boxStrokeWidthFocused="2dp"
-                app:hintTextColor="#0E90E4"
+                app:hintTextColor="@color/gm_focus"
+                app:errorTextColor="@color/gm_error"
+                app:boxStrokeErrorColor="@color/gm_error"
                 app:boxCornerRadiusTopStart="20dp"
                 app:boxCornerRadiusTopEnd="20dp"
                 app:boxCornerRadiusBottomStart="20dp"
                 app:boxCornerRadiusBottomEnd="20dp"
                 android:layout_marginBottom="5dp" >
                 <com.google.android.material.textfield.TextInputEditText
+                    android:textColor="@color/gm_text_primary"
+                    android:textColorHint="@color/gm_hint"
+                    android:textColorHighlight="@color/gm_selected_background"
                     android:id="@+id/editUsuario"
                     android:layout_width="200dp"
                     android:layout_height="50dp"
@@ -148,16 +155,22 @@
                 android:hint="Contraseña"
                 android:fontFamily="@font/caviardreams"
                 android:layout_gravity="center_horizontal"
-                app:boxStrokeColor="#0E90E4"
+                app:boxStrokeColor="@color/gm_auth_field_stroke"
                 app:boxStrokeWidthFocused="2dp"
-                app:hintTextColor="#0E90E4"
+                app:hintTextColor="@color/gm_focus"
+                app:errorTextColor="@color/gm_error"
+                app:boxStrokeErrorColor="@color/gm_error"
                 app:endIconMode="password_toggle"
+                app:endIconTint="@color/gm_icon"
                 app:boxCornerRadiusTopStart="20dp"
                 app:boxCornerRadiusTopEnd="20dp"
                 app:boxCornerRadiusBottomStart="20dp"
                 app:boxCornerRadiusBottomEnd="20dp"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
                 <com.google.android.material.textfield.TextInputEditText
+                    android:textColor="@color/gm_text_primary"
+                    android:textColorHint="@color/gm_hint"
+                    android:textColorHighlight="@color/gm_selected_background"
                     android:id="@+id/editPassword"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -176,12 +189,13 @@
                 android:id="@+id/btnLogin"
                 android:text="Iniciar sesión"
                 android:fontFamily="@font/caviardreams"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/gm_auth_button_text"
                 android:layout_gravity="center_horizontal"
-                android:backgroundTint="@color/azulgourmeet"
+                android:backgroundTint="@color/gm_auth_button_background"
                 android:layout_marginTop="16dp"
                 android:layout_width="200dp"
-                android:layout_height="50dp" />
+                android:layout_height="wrap_content"
+                android:minHeight="50dp" />
             <!-- Redes -->
 
             <!-- Botones -->
@@ -189,22 +203,24 @@
                 android:id="@+id/btnRegistrar"
                 android:text="Crea tú cuenta"
                 android:fontFamily="@font/caviardreams"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/gm_auth_button_text"
                 android:layout_gravity="center_horizontal"
-                android:backgroundTint="@color/azulgourmeet"
+                android:backgroundTint="@color/gm_auth_button_background"
                 android:layout_marginTop="16dp"
                 android:layout_width="200dp"
-                android:layout_height="50dp" />
+                android:layout_height="wrap_content"
+                android:minHeight="50dp" />
             <Button
                 android:id="@+id/btnsin_cuenta"
                 android:text="Continuar sin cuenta"
                 android:fontFamily="@font/caviardreams"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/gm_auth_button_text"
                 android:layout_gravity="center_horizontal"
-                android:backgroundTint="@color/azulgourmeet"
+                android:backgroundTint="@color/gm_auth_button_background"
                 android:layout_marginTop="16dp"
                 android:layout_width="200dp"
-                android:layout_height="50dp" />
+                android:layout_height="wrap_content"
+                android:minHeight="50dp" />
             <!-- Imagen inferior -->
             <LinearLayout
                 android:layout_width="match_parent"

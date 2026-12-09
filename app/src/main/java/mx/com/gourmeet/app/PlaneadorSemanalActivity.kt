@@ -1,4 +1,5 @@
 package mx.com.gourmeet.app
+import mx.com.gourmeet.app.ui.applySafeDrawingInsets
 
 import android.app.TimePickerDialog
 import android.os.Bundle
@@ -81,6 +82,7 @@ class PlaneadorSemanalActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ItemPlaneadorSemanalBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applySafeDrawingInsets()
         cliId = intent.getIntExtra("CLI_ID", -1)
         hogId = intent.getIntExtra("HOG_ID", -1)
         hogUsuIdSolicitante = intent.getIntExtra("HOG_USU_ID", -1)
@@ -912,7 +914,7 @@ class PlaneadorSemanalActivity : AppCompatActivity() {
             ?.setTextColor(
                 ContextCompat.getColor(
                     this,
-                    R.color.azulgourmeet
+                    R.color.gm_accent
                 )
             )
 
@@ -920,7 +922,7 @@ class PlaneadorSemanalActivity : AppCompatActivity() {
             ?.setTextColor(
                 ContextCompat.getColor(
                     this,
-                    R.color.azulgourmeet
+                    R.color.gm_accent
                 )
             )
     }

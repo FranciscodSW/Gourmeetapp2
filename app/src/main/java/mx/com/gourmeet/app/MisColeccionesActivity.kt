@@ -1349,7 +1349,7 @@ class MisColeccionesActivity :
             ).setTextColor(
                 ContextCompat.getColor(
                     this,
-                    R.color.rojo
+                    R.color.gm_error
                 )
             )
             dialog.getButton(
@@ -1357,7 +1357,7 @@ class MisColeccionesActivity :
             ).setTextColor(
                 ContextCompat.getColor(
                     this,
-                    R.color.azulgourmeet
+                    R.color.gm_accent
                 )
             )
         }

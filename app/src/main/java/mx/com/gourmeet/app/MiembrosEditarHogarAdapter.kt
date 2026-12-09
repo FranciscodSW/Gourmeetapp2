@@ -40,7 +40,7 @@ class MiembrosEditarHogarAdapter(
                         binding.txtEstadoMiembro.visibility = View.GONE
 
                         binding.txtNombreMiembro.setTextColor(
-                            binding.root.context.getColor(R.color.white)
+                            binding.root.context.getColor(R.color.gm_on_primary)
                         )
 
                         binding.txtNombreMiembro.setBackgroundResource(
@@ -52,7 +52,7 @@ class MiembrosEditarHogarAdapter(
                         binding.txtEstadoMiembro.visibility = View.VISIBLE
 
                         binding.txtNombreMiembro.setTextColor(
-                            binding.root.context.getColor(R.color.azulgourmeet)
+                            binding.root.context.getColor(R.color.gm_accent)
                         )
 
                         binding.txtNombreMiembro.setBackgroundResource(
@@ -82,7 +82,7 @@ class MiembrosEditarHogarAdapter(
                     binding.txtEstadoMiembro.text = "Pendiente"
 
                     binding.txtNombreMiembro.setTextColor(
-                        binding.root.context.getColor(R.color.azulgourmeet)
+                        binding.root.context.getColor(R.color.gm_accent)
                     )
 
                     binding.txtNombreMiembro.setBackgroundResource(

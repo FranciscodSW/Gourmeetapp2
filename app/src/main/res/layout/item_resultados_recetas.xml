@@ -19,7 +19,7 @@
         android:paddingTop="4dp"
         android:paddingBottom="6dp"
         android:text="RECETAS"
-        android:textColor="#177AFF"
+        android:textColor="@color/gm_accent"
         android:textSize="15sp"
         android:textStyle="bold"
         android:fontFamily="@font/caviardreams"/>
@@ -30,7 +30,7 @@
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recyclerRecetas"
         android:layout_width="match_parent"
-        android:layout_height="365dp"
+        android:layout_height="wrap_content"
         android:clipToPadding="false"
         android:paddingStart="0dp"
         android:paddingEnd="4dp"

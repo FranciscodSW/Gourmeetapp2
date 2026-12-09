@@ -13,13 +13,32 @@ android {
         applicationId = "mx.com.gourmeet.app"
         minSdk = 33
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.8"
+        versionCode = 10
+        versionName = "1.9"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField("boolean", "LOCAL_ONLY", "false")
     }
 
+    testBuildType = providers.gradleProperty("gourmeet.testBuildType").getOrElse("debug")
+
     buildTypes {
+        debug {
+            val apiUrl = providers.gradleProperty("gourmeet.apiBaseUrl")
+                .getOrElse("http://192.168.1.116:3001/api/")
+            buildConfigField("String", "API_BASE_URL", "\"$apiUrl\"")
+        }
+        create("pixel") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".local"
+            versionNameSuffix = "-local"
+            matchingFallbacks += listOf("debug")
+            buildConfigField("boolean", "LOCAL_ONLY", "true")
+            val pixelApiUrl = providers.gradleProperty("gourmeet.apiBaseUrl")
+                .getOrElse("http://127.0.0.1:8081/api/")
+            buildConfigField("String", "API_BASE_URL", "\"$pixelApiUrl\"")
+        }
         release {
+            buildConfigField("String", "API_BASE_URL", "\"http://192.168.1.116:3001/api/\"")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -33,6 +52,7 @@ android {
     }
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 }
 

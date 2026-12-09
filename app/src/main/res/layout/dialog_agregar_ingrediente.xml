@@ -22,7 +22,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="AGREGAR INGREDIENTE"
-            android:textColor="@color/white"
+            android:textColor="@color/gm_on_primary"
             android:textSize="20sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
@@ -41,7 +41,7 @@
             android:translationY="8dp"
             android:translationX="5dp"
             android:layout_marginStart="1dp"
-            app:tint="@color/azulgourmeet"
+            app:tint="@color/gm_accent"
             android:background="@drawable/bg_circulo_blanco_sin_fondo"
             android:src="@drawable/ic_cerrar_blanco"
             android:scaleType="centerInside"
@@ -105,7 +105,7 @@
             android:layout_marginEnd="12dp"
             android:hint="Nombre del ingrediente"
             android:text=""
-            android:textColor="@color/azulgourmeet"
+            android:textColor="@color/gm_accent"
             android:textSize="13sp"
             android:fontFamily="@font/caviardreams"
             android:inputType="textCapSentences"
@@ -134,7 +134,7 @@
         app:cardElevation="0dp"
         app:strokeColor="@android:color/black"
         app:strokeWidth="1dp"
-        app:cardBackgroundColor="@color/azulgourmeet">
+        app:cardBackgroundColor="@color/gm_primary">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -157,7 +157,7 @@
                     android:layout_width="50dp"
                     android:layout_height="match_parent"
                     android:text="500"
-                    android:textColor="@android:color/white"
+                    android:textColor="@color/gm_on_primary"
                     android:textSize="16sp"
                     android:textStyle="bold"
                     android:fontFamily="@font/caviardreams"
@@ -174,7 +174,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="gr"
-                    android:textColor="@android:color/white"
+                    android:textColor="@color/gm_on_primary"
                     android:textSize="16sp"
                     android:textStyle="bold"
                     android:fontFamily="@font/caviardreams"
@@ -193,7 +193,7 @@
                     android:layout_marginStart="2dp"
                     android:src="@drawable/ic_flecha_abajo"
                     android:scaleType="centerInside"
-                    app:tint="@android:color/white"
+                    app:tint="@color/gm_on_primary"
                     android:contentDescription="Seleccionar unidad"/>
 
             </LinearLayout>
@@ -206,7 +206,7 @@
                 android:layout_height="20dp"
                 android:text="Medida exacta"
                 android:textStyle="bold"
-                android:textColor="@color/azulgourmeet"
+                android:textColor="@color/gm_accent"
                 android:textSize="9sp"
                 android:fontFamily="@font/caviardreams"
                 android:gravity="center"
@@ -223,16 +223,16 @@
             android:layout_margin="3dp"
             app:cardCornerRadius="10dp"
             app:cardElevation="0dp"
-            app:strokeColor="@android:color/black"
+            app:strokeColor="@color/gm_border"
             app:strokeWidth="1dp"
-            app:cardBackgroundColor="@android:color/white">
+            app:cardBackgroundColor="@color/gm_surface">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:orientation="horizontal"
                 android:gravity="center"
-                android:background="@android:color/white">
+                android:background="@color/gm_surface">
 
                 <EditText
                     android:id="@+id/txtPrecioCompra"
@@ -240,7 +240,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:hint="Precio de compra"
-                    android:textColor="#AAAAAA"
+                    android:textColor="@color/gm_text_secondary"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:fontFamily="@font/caviardreams"
@@ -254,7 +254,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="match_parent"
                     android:text="pesos"
-                    android:textColor="#AAAAAA"
+                    android:textColor="@color/gm_text_secondary"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:fontFamily="@font/caviardreams"
@@ -272,9 +272,9 @@
             android:layout_margin="3dp"
             app:cardCornerRadius="10dp"
             app:cardElevation="0dp"
-            app:strokeColor="@android:color/black"
+            app:strokeColor="@color/gm_border"
             app:strokeWidth="1dp"
-            app:cardBackgroundColor="@android:color/white">
+            app:cardBackgroundColor="@color/gm_surface">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -291,7 +291,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:text="Tipo de\nalmacenamiento"
-                    android:textColor="#AAAAAA"
+                    android:textColor="@color/gm_text_secondary"
                     android:textSize="13sp"
                     android:textStyle="bold"
                     android:fontFamily="@font/caviardreams"
@@ -305,7 +305,7 @@
                     android:layout_marginStart="3dp"
                     android:src="@drawable/ic_flecha_abajo"
                     android:scaleType="centerInside"
-                    app:tint="@color/azulgourmeet"
+                    app:tint="@color/gm_accent"
                     android:contentDescription="Seleccionar tipo de almacenamiento"/>
 
             </LinearLayout>
@@ -326,7 +326,7 @@
             app:cardElevation="0dp"
             app:strokeColor="@android:color/black"
             app:strokeWidth="1dp"
-            app:cardBackgroundColor="@color/azulgourmeet">
+            app:cardBackgroundColor="@color/gm_primary">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -349,7 +349,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="09/10/2026"
-                        android:textColor="@android:color/white"
+                        android:textColor="@color/gm_on_primary"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         android:padding="2dp"
@@ -362,7 +362,7 @@
                     android:layout_height="25dp"
                     android:textStyle="bold"
                     android:text="Fecha de\n compra"
-                    android:textColor="@color/azulgourmeet"
+                    android:textColor="@color/gm_accent"
                     android:textSize="9sp"
                     android:fontFamily="@font/caviardreams"
                     android:gravity="center"
@@ -380,9 +380,9 @@
             android:layout_margin="3dp"
             app:cardCornerRadius="10dp"
             app:cardElevation="0dp"
-            app:strokeColor="@android:color/black"
+            app:strokeColor="@color/gm_border"
             app:strokeWidth="1dp"
-            app:cardBackgroundColor="@android:color/white">
+            app:cardBackgroundColor="@color/gm_surface">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -399,7 +399,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:text="Tipo de\nestado"
-                    android:textColor="#AAAAAA"
+                    android:textColor="@color/gm_text_secondary"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:fontFamily="@font/caviardreams"
@@ -413,7 +413,7 @@
                     android:layout_marginStart="3dp"
                     android:src="@drawable/ic_flecha_abajo"
                     android:scaleType="centerInside"
-                    app:tint="@color/azulgourmeet"
+                    app:tint="@color/gm_accent"
                     android:contentDescription="Seleccionar tipo de estado"/>
 
             </LinearLayout>
@@ -428,7 +428,7 @@
             app:cardElevation="0dp"
             app:strokeColor="@android:color/black"
             app:strokeWidth="1dp"
-            app:cardBackgroundColor="@color/azulgourmeet">
+            app:cardBackgroundColor="@color/gm_primary">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -451,7 +451,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="09/10/2026"
-                        android:textColor="@android:color/white"
+                        android:textColor="@color/gm_on_primary"
                         android:textSize="14sp"
                         android:textStyle="bold"
                         android:padding="2dp"
@@ -463,7 +463,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="25dp"
                     android:text="Fecha de\ncaducidad"
-                    android:textColor="@color/azulgourmeet"
+                    android:textColor="@color/gm_accent"
                     android:textStyle="bold"
                     android:textSize="9sp"
                     android:fontFamily="@font/caviardreams"
@@ -487,9 +487,9 @@
             android:layout_margin="3dp"
             app:cardCornerRadius="10dp"
             app:cardElevation="0dp"
-            app:strokeColor="@android:color/black"
+            app:strokeColor="@color/gm_border"
             app:strokeWidth="1dp"
-            app:cardBackgroundColor="@android:color/white">
+            app:cardBackgroundColor="@color/gm_surface">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -506,7 +506,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:text="Tipo de\nFrecuencia"
-                    android:textColor="#AAAAAA"
+                    android:textColor="@color/gm_text_secondary"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:fontFamily="@font/caviardreams"
@@ -520,7 +520,7 @@
                     android:layout_marginStart="3dp"
                     android:src="@drawable/ic_flecha_abajo"
                     android:scaleType="centerInside"
-                    app:tint="@color/azulgourmeet"
+                    app:tint="@color/gm_accent"
                     android:contentDescription="Seleccionar tipo de Frecuencia"/>
 
             </LinearLayout>
@@ -534,9 +534,9 @@
             android:layout_margin="3dp"
             app:cardCornerRadius="10dp"
             app:cardElevation="0dp"
-            app:strokeColor="@android:color/black"
+            app:strokeColor="@color/gm_border"
             app:strokeWidth="1dp"
-            app:cardBackgroundColor="@android:color/white">
+            app:cardBackgroundColor="@color/gm_surface">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -553,7 +553,7 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:text="Tipo de\nAbastecimiento"
-                    android:textColor="#AAAAAA"
+                    android:textColor="@color/gm_text_secondary"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     android:fontFamily="@font/caviardreams"
@@ -567,7 +567,7 @@
                     android:layout_marginStart="3dp"
                     android:src="@drawable/ic_flecha_abajo"
                     android:scaleType="centerInside"
-                    app:tint="@color/azulgourmeet"
+                    app:tint="@color/gm_accent"
                     android:contentDescription="Seleccionar tipo de Abastecimiento"/>
 
             </LinearLayout>
@@ -605,7 +605,7 @@
                 android:gravity="center"
                 android:text="Mi alacena en hogar"
                 android:fontFamily="@font/caviardreams"
-                android:textColor="@color/azulgourmeet" />
+                android:textColor="@color/gm_accent" />
 
         </LinearLayout>
 
@@ -636,7 +636,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Ingrediente caducado "
-        android:textColor="@color/rojo"
+        android:textColor="@color/gm_error"
         android:textSize="15sp"
         android:textStyle="bold"
         android:visibility="gone"
@@ -668,12 +668,12 @@
             android:layout_marginStart="5dp"
             android:layout_marginEnd="6dp"
             android:text="Limpiar"
-            android:textColor="@color/azulgourmeet"
+            android:textColor="@color/gm_accent"
             android:textSize="13sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
-            android:backgroundTint="@color/white"
-            app:strokeColor="@color/azulgourmeet"
+            android:backgroundTint="@color/gm_surface"
+            app:strokeColor="@color/gm_primary"
             app:strokeWidth="2dp"
             app:cornerRadius="12dp"/>
 
@@ -685,11 +685,11 @@
             android:layout_marginStart="6dp"
             android:layout_marginEnd="5dp"
             android:text="AGREGAR"
-            android:textColor="@android:color/white"
+            android:textColor="@color/gm_on_primary"
             android:textSize="13sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
-            android:backgroundTint="@color/azulgourmeet"
+            android:backgroundTint="@color/gm_primary"
             app:cornerRadius="12dp"/>
 
     </LinearLayout>
@@ -708,11 +708,11 @@
             android:layout_marginStart="6dp"
             android:layout_marginEnd="5dp"
             android:text="Ver recetas disponibles"
-            android:textColor="@android:color/white"
+            android:textColor="@color/gm_on_primary"
             android:textSize="22sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
-            android:backgroundTint="@color/azulgourmeet"
+            android:backgroundTint="@color/gm_primary"
             app:cornerRadius="12dp"/>
     </LinearLayout>
  <View

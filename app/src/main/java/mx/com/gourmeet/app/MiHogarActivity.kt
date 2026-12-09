@@ -1,4 +1,5 @@
 package mx.com.gourmeet.app
+import mx.com.gourmeet.app.ui.applySafeDrawingInsets
 
 import android.app.DatePickerDialog
 import android.app.Dialog
@@ -163,6 +164,7 @@ class MiHogarActivity : AppCompatActivity() {
 
         binding = ActivityMiHogarBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applySafeDrawingInsets()
         configurarListaMiembrosHogar()
         binding.btnAgregarHogar.setOnClickListener {
             mostrarVentanaAgregarHogar()
@@ -244,6 +246,21 @@ class MiHogarActivity : AppCompatActivity() {
             mostrarDialogNuevosUsuarios()
         }
 
+        findViewById<View>(R.id.compartirInvitacionHogar).setOnClickListener {
+            val hogar = hogarActual
+            if (hogar == null || hogar.HOG_USU_ROL != "PROPIETARIO") {
+                makeText(this, "El propietario del hogar puede enviar invitaciones.", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Invitar a mi hogar")
+                .setMessage("Agrega primero a la persona desde Editar miembros. El enlace abrirá sus invitaciones en GourMeet; debe entrar con la misma cuenta y aceptar para unirse.")
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Compartir enlace") { _, _ ->
+                    try { startActivity(Intent.createChooser(mx.com.gourmeet.app.ui.HomeInvitation.share(hogar.HOG_NOMBRE), "Invitar a mi hogar")) }
+                    catch (_: android.content.ActivityNotFoundException) { makeText(this, "No hay una aplicación disponible para compartir.", Toast.LENGTH_LONG).show() }
+                }.show()
+        }
     cargarHogar()
     }
     private fun cargarHogar() {
@@ -1092,10 +1109,10 @@ class MiHogarActivity : AppCompatActivity() {
 
             datePicker.show()
             datePicker.getButton(DatePickerDialog.BUTTON_POSITIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.azulgourmeet))
+                .setTextColor(ContextCompat.getColor(this, R.color.gm_accent))
 
             datePicker.getButton(DatePickerDialog.BUTTON_NEGATIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.azulgourmeet))
+                .setTextColor(ContextCompat.getColor(this, R.color.gm_accent))
         }
 
         // =========================================================
@@ -1133,10 +1150,10 @@ class MiHogarActivity : AppCompatActivity() {
 
             datePicker.show()
             datePicker.getButton(DatePickerDialog.BUTTON_POSITIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.azulgourmeet))
+                .setTextColor(ContextCompat.getColor(this, R.color.gm_accent))
 
             datePicker.getButton(DatePickerDialog.BUTTON_NEGATIVE)
-                .setTextColor(ContextCompat.getColor(this, R.color.azulgourmeet))
+                .setTextColor(ContextCompat.getColor(this, R.color.gm_accent))
         }
 
 
@@ -1677,21 +1694,21 @@ class MiHogarActivity : AppCompatActivity() {
                 btnLimpiar.setTextColor(
                     ContextCompat.getColor(
                         this,
-                        android.R.color.white
+                        R.color.gm_on_primary
                     )
                 )
 
                 cardFechadecon.setCardBackgroundColor(
                     ContextCompat.getColor(
                         this,
-                        R.color.rojo
+                        R.color.gm_danger_fill
                     )
                 )
 
                 btnLimpiar.backgroundTintList =
                     ContextCompat.getColorStateList(
                         this,
-                        R.color.rojo
+                        R.color.gm_danger_fill
                     )
 
                 btnGuardar.text = "LO USÉ EN UNA RECETA"

@@ -18,7 +18,7 @@
         android:layout_height="wrap_content"
         android:id="@+id/txtTituloAlacena"
         android:text="CREAR ALACENA"
-        android:textColor="@color/white"
+        android:textColor="@color/gm_on_primary"
         android:background="@drawable/bg_rectangulo_azul_borde_negro_3"
         android:textSize="20sp"
         android:textStyle="bold"
@@ -34,17 +34,17 @@
         android:layout_height="wrap_content"
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
         android:hint="Nombre de la alacena"
-        app:boxBackgroundColor="@android:color/white"
-        app:boxStrokeColor="@color/azulgourmeet"
+        app:boxBackgroundColor="@color/gm_surface"
+        app:boxStrokeColor="@color/gm_auth_field_stroke"
         app:boxStrokeWidth="1dp"
         app:boxStrokeWidthFocused="2dp"
-        app:hintTextColor="@color/azulgourmeet">
+        app:hintTextColor="@color/gm_focus">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/edtNombreAlacena"
             android:layout_width="match_parent"
             android:layout_height="55dp"
-            android:textColor="@color/azulgourmeet"
+            android:textColor="@color/gm_accent"
             android:fontFamily="@font/caviardreams"
             android:inputType="textCapSentences"
             android:background="@android:color/transparent"/>
@@ -56,7 +56,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Selecciona un icono"
-        android:textColor="@color/azulgourmeet"
+        android:textColor="@color/gm_accent"
         android:textStyle="bold"
         android:fontFamily="@font/caviardreams"
         android:layout_marginTop="20dp"
@@ -125,11 +125,11 @@
             android:layout_marginStart="8dp"
             android:layout_marginEnd="6dp"
             android:text="CANCELAR"
-            android:textColor="@android:color/white"
+            android:textColor="@color/gm_on_primary"
             android:textSize="13sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
-            android:backgroundTint="@color/rojo"
+            android:backgroundTint="@color/gm_danger_fill"
             app:cornerRadius="12dp"/>
 
         <!-- GUARDAR -->
@@ -141,11 +141,11 @@
             android:layout_marginStart="6dp"
             android:layout_marginEnd="8dp"
             android:text="GUARDAR"
-            android:textColor="@android:color/white"
+            android:textColor="@color/gm_on_primary"
             android:textSize="13sp"
             android:textStyle="bold"
             android:fontFamily="@font/caviardreams"
-            android:backgroundTint="@color/azulgourmeet"
+            android:backgroundTint="@color/gm_primary"
             app:cornerRadius="12dp"/>
 
     </LinearLayout>

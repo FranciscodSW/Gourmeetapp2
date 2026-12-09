@@ -14,9 +14,18 @@ class IngredienteAdapter(
     private val onClick: (BuscarIngredientes) -> Unit
 ) : RecyclerView.Adapter<IngredienteAdapter.VH>() {
 
+    private var guardados = emptySet<Int>()
+
+    fun actualizarGuardados(ids: Set<Int>) {
+        if (guardados == ids) return
+        guardados = ids
+        notifyDataSetChanged()
+    }
+
     inner class VH(view: View) : RecyclerView.ViewHolder(view) {
         val img = view.findViewById<ImageView>(R.id.img)
         val txt = view.findViewById<TextView>(R.id.txt)
+        val estado = view.findViewById<TextView>(R.id.txtEstadoAlacena)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
@@ -29,6 +38,10 @@ class IngredienteAdapter(
         val item = lista[position]
 
         holder.txt.text = item.nombre
+        val guardado = item.id in guardados
+        holder.itemView.isSelected = guardado
+        holder.estado.visibility = if (guardado) View.VISIBLE else View.GONE
+        holder.itemView.contentDescription = item.nombre + if (guardado) ", en mi alacena" else ", solo búsqueda"
 
         Glide.with(holder.itemView)
             .load(item.imagen_url)

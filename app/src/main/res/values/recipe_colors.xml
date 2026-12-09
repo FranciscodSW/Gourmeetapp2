@@ -1,0 +1,11 @@
+<resources>
+    <color name="recipe_surface">@color/gm_surface</color>
+    <color name="recipe_card">@color/gm_surface</color>
+    <color name="recipe_ink">@color/gm_text_primary</color>
+    <color name="recipe_muted">@color/gm_text_secondary</color>
+    <color name="recipe_border">#E5E9F0</color>
+    <color name="recipe_link">@color/gm_accent</color>
+    <color name="recipe_selection">@color/gm_selected_background</color>
+    <color name="recipe_warning">#865800</color>
+    <color name="recipe_danger">#A32929</color>
+</resources>

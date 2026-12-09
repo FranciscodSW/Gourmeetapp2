@@ -8,6 +8,6 @@
 
     <stroke
         android:width="3dp"
-        android:color="@color/azulgourmeet" />
+        android:color="@color/gm_primary" />
 
 </shape>
