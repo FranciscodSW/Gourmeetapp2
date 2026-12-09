@@ -26,7 +26,7 @@ object RecipeIntents {
         Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
             putExtra(Intent.EXTRA_SUBJECT, receta.REC_NOMBRE)
-            putExtra(Intent.EXTRA_TEXT, summary(receta, pasos, localOnly))
+            putExtra(Intent.EXTRA_TEXT, summary(receta, pasos, localOnly) + "\n\n" + ShareIdentity.footer)
         }
 
     fun calendar(receta: RecetaDetalle, pasos: List<PasoPreparacion>, localOnly: Boolean): Intent {

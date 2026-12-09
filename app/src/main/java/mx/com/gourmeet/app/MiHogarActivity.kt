@@ -246,6 +246,21 @@ class MiHogarActivity : AppCompatActivity() {
             mostrarDialogNuevosUsuarios()
         }
 
+        findViewById<View>(R.id.compartirInvitacionHogar).setOnClickListener {
+            val hogar = hogarActual
+            if (hogar == null || hogar.HOG_USU_ROL != "PROPIETARIO") {
+                makeText(this, "El propietario del hogar puede enviar invitaciones.", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Invitar a mi hogar")
+                .setMessage("Agrega primero a la persona desde Editar miembros. El enlace abrirá sus invitaciones en GourMeet; debe entrar con la misma cuenta y aceptar para unirse.")
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Compartir enlace") { _, _ ->
+                    try { startActivity(Intent.createChooser(mx.com.gourmeet.app.ui.HomeInvitation.share(hogar.HOG_NOMBRE), "Invitar a mi hogar")) }
+                    catch (_: android.content.ActivityNotFoundException) { makeText(this, "No hay una aplicación disponible para compartir.", Toast.LENGTH_LONG).show() }
+                }.show()
+        }
     cargarHogar()
     }
     private fun cargarHogar() {

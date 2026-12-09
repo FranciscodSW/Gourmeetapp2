@@ -7,10 +7,10 @@
             <ImageView android:id="@+id/imgEstadoIngrediente" android:layout_width="20dp" android:layout_height="20dp" android:layout_gravity="end|center_vertical" android:importantForAccessibility="no"/>
         </FrameLayout>
         <LinearLayout android:id="@+id/contenedorNombre" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="vertical">
-            <TextView android:id="@+id/txtNombreIngrediente" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:textSize="15sp" android:textColor="@color/gm_ink"/>
-            <TextView android:id="@+id/txtCantidadIngrediente" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:fontFamily="sans-serif" android:textSize="13sp" android:textColor="@color/gm_muted"/>
+            <TextView android:id="@+id/txtNombreIngrediente" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/caviardreams" android:textSize="15sp" android:textColor="@color/gm_ink"/>
+            <TextView android:id="@+id/txtCantidadIngrediente" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:fontFamily="@font/caviardreams" android:textSize="13sp" android:textColor="@color/gm_muted"/>
         </LinearLayout>
-        <TextView android:id="@+id/txtEstadoIngrediente" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:fontFamily="sans-serif-medium" android:textSize="12sp" android:textColor="@color/gm_accent"/>
+        <TextView android:id="@+id/txtEstadoIngrediente" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:fontFamily="@font/caviardreams" android:textSize="12sp" android:textColor="@color/gm_accent"/>
         <LinearLayout android:id="@+id/fechaconsumo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="horizontal">
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Vence " android:textSize="12sp" android:textColor="@color/gm_muted"/>
             <TextView android:id="@+id/txtFechadecompra" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/gm_muted"/>

@@ -277,6 +277,11 @@ interface ApiService {
         @Body request: AgregarMiembroHogarRequest
     ): AgregarMiembroHogarResponse
 
+    @POST("notificaciones/notificaciones_usuarios.php")
+    suspend fun listarNotificacionesUsuario(
+        @Body request: NotificacionesUsuariosRequest
+    ): NotificacionesUsuariosResponse
+
     @POST("notificaciones/marcar_notificacion_leida.php")
     suspend fun marcarNotificacionLeida(
         @Body request: MarcarNotificacionLeidaRequest

@@ -1,49 +1,12 @@
-<?xml version="1.0" encoding="utf-8"?>
-
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
     <group android:checkableBehavior="single">
-        <item
-            android:id="@+id/menu_notificaciones"
-            android:icon="@drawable/ic_campana"
-            android:title="Notificaiones"
-            />
+        <item android:id="@+id/menu_detalles_perfil" android:icon="@drawable/ic_icono_usuario" android:title="Detalles de perfil" /><item android:id="@+id/menu_nivel" android:icon="@drawable/ic_icono_usuario" android:title="Nivel" /><item android:id="@+id/menu_experiencia" android:icon="@drawable/ic_icono_usuario" android:title="Detalles de experiencia" /><item android:id="@+id/menu_notificaciones" android:icon="@drawable/ic_campana" android:title="Notificaciones" />
 
-        <item
-            android:id="@+id/menu_preferencias"
-            android:icon="@drawable/ic_configuracion"
-            android:title="Preferencias de cuenta"/>
+        <item android:id="@+id/menu_preferencias" android:icon="@drawable/ic_configuracion" android:title="Preferencias de cuenta" />
 
-        <item
-            android:id="@+id/menu_administrar_hogar"
-            android:icon="@drawable/ic_casa_azul"
-            android:title="Administrar mi hogar"/>
-
-        <item
-            android:id="@+id/menu_mis_colecciones"
-            android:icon="@drawable/ic_guardar"
-            android:title="Mis colecciones">
-
-        </item>
-
-        <item
-            android:id="@+id/menu_planeador_semanal"
-            android:icon="@drawable/ic_calendario"
-            android:title="Planeador semanal"/>
-
-        <item
-            android:id="@+id/menu_mi_alacena"
-            android:icon="@drawable/ic_refri_azul"
-            android:title="Mi alacena"/>
-
-        <item
-            android:id="@+id/menu_premium"
-            android:icon="@drawable/ic_premium"
-            android:title="Vuélvete Premium"/>
-        <item
-            android:id="@+id/cerrar_sesion"
-            android:icon="@drawable/ic_cerrar_sesion_negativo"
-            android:title="Cerrar sesion"/>
+        <item android:id="@+id/menu_premium" android:icon="@drawable/ic_premium" android:title="Vuélvete Premium" />
+        <item android:id="@+id/cerrar_sesion" android:icon="@drawable/ic_cerrar_sesion_negativo" android:title="Cerrar sesión" />
 
     </group>
 

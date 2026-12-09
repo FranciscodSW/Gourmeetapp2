@@ -107,6 +107,131 @@ class RecipeInteractionsTest {
         }
     }
 
+    private fun chooseSearchIngredient(ingredient: BuscarIngredientes) {
+        main {
+            Menu_principal_free::class.java.getDeclaredMethod("elegirIngredienteBusqueda", BuscarIngredientes::class.java)
+                .apply { isAccessible = true }.invoke(menu, ingredient)
+        }
+    }
+
+    private fun personalInventory() = runBlocking {
+        ApiClient.apiService.listarIngredientesAlacena(ListarIngredientesAlacenaRequest(ALC_ID = 1, ALC_CLI_ID = 1))
+            .also { assertTrue(it.success) }.ingredientes
+    }
+
+    @Test fun identityNavigationHasSixHomeDestinationsAndAccountOnlyProfile() {
+        main {
+            val bar = menu.findViewById<ViewGroup>(R.id.barraInferior)
+            assertEquals(6, bar.childCount)
+            assertEquals(listOf(R.id.btnHogar, R.id.btnColecciones, R.id.btnPlaneador, R.id.cardCentro, R.id.btnProveedores, R.id.btnPerfil),
+                (0 until bar.childCount).map { bar.getChildAt(it).id })
+            val profile = menu.findViewById<com.google.android.material.navigation.NavigationView>(R.id.navigationView).menu
+            assertEquals(listOf("Detalles de perfil", "Nivel", "Detalles de experiencia", "Notificaciones",
+                "Preferencias de cuenta", "Vuélvete Premium", "Cerrar sesión"),
+                (0 until profile.size()).map { profile.getItem(it).title.toString() })
+            menu.findViewById<View>(R.id.modoRecetas).performClick()
+            assertTrue(menu.findViewById<View>(R.id.modoRecetas).isSelected)
+            assertEquals(menu.getString(R.string.search_recipes), menu.findViewById<EditText>(R.id.editBusqueda).hint)
+            menu.findViewById<View>(R.id.cardCentro).performClick()
+            menu.findViewById<View>(R.id.modoIngredientes).performClick()
+            assertTrue(menu.findViewById<View>(R.id.rvPrincipal).isShown)
+            assertFalse(menu.findViewById<View>(R.id.panelAlacena).isShown)
+        }
+        capture("identity-navigation")
+        main { menu.findViewById<View>(R.id.btnPerfil).performClick() }
+        Thread.sleep(500)
+        capture("identity-profile")
+        main { menu.findViewById<androidx.drawerlayout.widget.DrawerLayout>(R.id.drawerLayout).closeDrawers() }
+        Thread.sleep(500)
+        for ((id, type) in listOf(R.id.btnHogar to MiHogarActivity::class.java,
+            R.id.btnColecciones to MisColeccionesActivity::class.java,
+            R.id.btnPlaneador to PlaneadorSemanalActivity::class.java)) {
+            val monitor = instrumentation.addMonitor(type.name, null, false)
+            try {
+                main { menu.findViewById<View>(id).performClick() }
+                val destination = requireNotNull(instrumentation.waitForMonitorWithTimeout(monitor, 7000))
+                main { destination.finish() }
+                Thread.sleep(500)
+            } finally { instrumentation.removeMonitor(monitor) }
+        }
+    }
+
+    @Test fun simulatingIngredientDoesNotChangePantry() {
+        val before = personalInventory()
+        assertFalse(before.any { it.ING_ID == 3 })
+        chooseSearchIngredient(BuscarIngredientes(3, "Leche de prueba", categoria = "Lácteos"))
+        node(text = "Solo simular")
+        capture("ingredient-choice")
+        node(text = "Solo simular").performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        Thread.sleep(700)
+        assertEquals(before, personalInventory())
+        main {
+            val list = menu.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rvSeleccionados)
+            assertEquals(1, list.adapter?.itemCount)
+        }
+    }
+
+    @Test fun savedIngredientKeepsPantryBadgeInSearchAndSelection() {
+        main { menu.findViewById<EditText>(R.id.editBusqueda).setText("Pera") }
+        waitUntil("Saved ingredient did not load") {
+            val list = menu.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rvResultados)
+            list.findViewHolderForAdapterPosition(0)?.itemView?.findViewById<TextView>(R.id.txtEstadoAlacena)?.isShown == true
+        }
+        capture("saved-ingredient")
+        val before = personalInventory()
+        main {
+            menu.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rvResultados)
+                .findViewHolderForAdapterPosition(0)!!.itemView.performClick()
+        }
+        waitUntil("Saved badge did not survive selection") {
+            menu.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rvSeleccionados)
+                .findViewHolderForAdapterPosition(0)?.itemView?.findViewById<TextView>(R.id.txtEstadoAlacena)?.isShown == true
+        }
+        assertEquals(before, personalInventory())
+    }
+
+    @Test fun editingPrefilledIngredientRequiresCatalogSelection() {
+        val before = personalInventory()
+        chooseSearchIngredient(BuscarIngredientes(3, "Leche de prueba", categoria = "Lácteos"))
+        node(text = "Agregar a mi alacena").performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        val changed = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "Ingrediente inventado") }
+        node(id = R.id.edtIngrediente).performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, changed)
+        Thread.sleep(500)
+        node(id = R.id.btnGuardarIngrediente).performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SHOW_ON_SCREEN.id)
+        node(id = R.id.btnGuardarIngrediente).performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        Thread.sleep(500)
+        assertEquals(before, personalInventory())
+    }
+
+    @Test fun addingFromSearchRequiresConfirmationAndPersistsOnce() {
+        val before = personalInventory()
+        assertFalse(before.any { it.ING_ID == 3 })
+        try {
+            chooseSearchIngredient(BuscarIngredientes(3, "Leche de prueba", categoria = "Lácteos"))
+            node(text = "Agregar a mi alacena").performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            node(id = R.id.edtIngrediente)
+            assertEquals(before, personalInventory())
+            assertEquals("Leche de prueba", node(id = R.id.edtIngrediente).text.toString())
+            val quantity = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "250") }
+            node(id = R.id.txtCantidad).performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, quantity)
+            capture("prefilled-pantry-form")
+            node(id = R.id.btnGuardarIngrediente).performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SHOW_ON_SCREEN.id)
+            node(id = R.id.btnGuardarIngrediente).performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            repeat(50) {
+                if (personalInventory().any { ingredient -> ingredient.ING_ID == 3 }) return@repeat
+                Thread.sleep(100)
+            }
+            val stored = personalInventory()
+            assertEquals(before.size + 1, stored.size)
+            assertEquals(1, stored.count { it.ING_ID == 3 })
+            chooseSearchIngredient(BuscarIngredientes(3, "Leche de prueba"))
+            Thread.sleep(700)
+            assertEquals(1, personalInventory().count { it.ING_ID == 3 })
+        } finally {
+            runBlocking { ApiClient.apiService.eliminarIngredienteAlacena(EliminarIngredienteAlacenaRequest(1, 3)) }
+        }
+    }
+
     @Test fun cookingHomeStartsWithPantryRecommendations() {
         val recipes = menu.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rvPrincipal)
         waitUntil("Pantry recommendations did not reach the first section") {

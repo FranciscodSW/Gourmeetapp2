@@ -221,6 +221,10 @@ class Menu_principal_free : AppCompatActivity() {
             object : OnBackPressedCallback(true) {
 
                 override fun handleOnBackPressed() {
+                    if (binding.panelnotificaciones.visibility == View.VISIBLE) {
+                        cerrarNotificaciones_usuario()
+                        return
+                    }
 
                     // ======================================
                     // DETALLE DE RECETA ABIERTO
@@ -330,6 +334,26 @@ class Menu_principal_free : AppCompatActivity() {
         inicializarMenuLateral()
         configurarPreferenciasCuenta()
         configurarNotificaciones()
+        binding.barraInferior.addOnLayoutChangeListener { bar, _, _, _, _, _, _, _, _ ->
+            val grid = bar as android.widget.GridLayout
+            val anchoLectura = bar.width / resources.displayMetrics.density / resources.configuration.fontScale
+            val columnas = if (anchoLectura < 420f) 3 else 6
+            if (grid.columnCount != columnas) {
+                grid.rowCount = android.widget.GridLayout.UNDEFINED
+                grid.columnCount = android.widget.GridLayout.UNDEFINED
+                for (i in 0 until grid.childCount) {
+                    grid.getChildAt(i).layoutParams = android.widget.GridLayout.LayoutParams(
+                        android.widget.GridLayout.spec(i / columnas), android.widget.GridLayout.spec(i % columnas, 1f)
+                    ).apply { width = 0; height = android.view.ViewGroup.LayoutParams.WRAP_CONTENT }
+                }
+                grid.columnCount = columnas
+            }
+        }
+        val invitacionPendiente = getSharedPreferences("home_invitation", MODE_PRIVATE)
+        if (SesionUsuario.obtenerId(this) > 0 && invitacionPendiente.getBoolean("pending", false)) {
+            invitacionPendiente.edit().remove("pending").apply()
+            binding.root.post { abrir_notificaciones_usuarios() }
+        }
         actualizarNavegacionPrincipal()
         // =========================================================
         // UBICACIÓN
@@ -383,6 +407,9 @@ class Menu_principal_free : AppCompatActivity() {
         // BUSCADOR
         // =========================================================
 
+        binding.editBusqueda.setOnFocusChangeListener { _, hasFocus ->
+            if (hasFocus) seleccionarSeccionPrincipal(Seccion.BUSCADOR)
+        }
         binding.editBusqueda.setOnEditorActionListener { _, _, _ ->
 
             true
@@ -406,6 +433,11 @@ class Menu_principal_free : AppCompatActivity() {
 
                     buscarRecetas(texto)
                 }
+            } else {
+                versionAutocomplete++
+                autocompleteJob?.cancel()
+                binding.rvResultados.visibility = View.GONE
+                binding.panelingredietes.visibility = View.GONE
             }
         }
 
@@ -527,7 +559,7 @@ class Menu_principal_free : AppCompatActivity() {
                 emptyList()
             ) { ingrediente ->
 
-                moverASeleccionados(ingrediente)
+                elegirIngredienteBusqueda(ingrediente)
 
                 binding.rvResultados.visibility =
                     View.GONE
@@ -688,6 +720,15 @@ class Menu_principal_free : AppCompatActivity() {
         binding.btnCocinar.setOnClickListener {
             seleccionarSeccionPrincipal(Seccion.BUSCADOR)
         }
+        binding.btnHogar.setOnClickListener {
+            startActivity(Intent(this, MiHogarActivity::class.java))
+        }
+        binding.btnColecciones.setOnClickListener {
+            startActivity(Intent(this, MisColeccionesActivity::class.java))
+        }
+        binding.btnPlaneador.setOnClickListener { abrirPlaneadorDesdeMenu() }
+        binding.modoIngredientes.setOnClickListener { seleccionarModoBusqueda(Modo.INGREDIENTES) }
+        binding.modoRecetas.setOnClickListener { seleccionarModoBusqueda(Modo.RECETAS) }
 
 
         // =========================================================
@@ -719,10 +760,7 @@ class Menu_principal_free : AppCompatActivity() {
             }
 
             // Actualizar encabezados
-            binding.txtTitulo.text = when (modoActual) {
-                Modo.INGREDIENTES -> "Ingredientes"
-                Modo.RECETAS -> "Recetas"
-            }
+            binding.txtTitulo.text = "GourMeet"
 
             actualizarModo()
             actualizarTextoBuscador()
@@ -1173,6 +1211,8 @@ class Menu_principal_free : AppCompatActivity() {
         ocultarMenuAnimado()
     }
     private fun actualizarModo() {
+        binding.modoIngredientes.isSelected = modoActual == Modo.INGREDIENTES
+        binding.modoRecetas.isSelected = modoActual == Modo.RECETAS
         if (modoActual == Modo.INGREDIENTES) {
             binding.imgModo.setImageResource(R.drawable.ic_recetas)
             binding.txtModo.text = "Recetas"
@@ -1215,7 +1255,7 @@ class Menu_principal_free : AppCompatActivity() {
     private fun mostrarSeccionAlacena() {
         binding.rvPrincipal.visibility = View.GONE
         binding.panelingredietes.visibility = View.GONE
-        binding.panelBusqueda.visibility = View.GONE
+        binding.panelBusqueda.visibility = View.VISIBLE
         binding.panelPlaneador.visibility = View.GONE
         binding.panelAlacena.visibility = View.VISIBLE
         binding.panelAlacena.bringToFront()
@@ -1249,7 +1289,7 @@ class Menu_principal_free : AppCompatActivity() {
         binding.editBusqueda.setHint(
             if (modoActual == Modo.INGREDIENTES) R.string.search_ingredients else R.string.search_recipes
         )
-        binding.txtSeccionActual.setText(R.string.nav_pantry)
+        binding.txtSeccionActual.text = "Mi alacena"
     }
     private fun seleccionarSeccionPrincipal(seccion: Seccion) {
         if (seccion == seccionActual && binding.panelProveedores.visibility != View.VISIBLE &&
@@ -1283,14 +1323,14 @@ class Menu_principal_free : AppCompatActivity() {
         binding.txtSeccionActual.setTextColor(if (binding.cardCentro.isSelected) accent else muted)
         binding.iconBtnCocinar.setColorFilter(if (binding.btnCocinar.isSelected) accent else muted)
         binding.iconCardCentro.setColorFilter(if (binding.cardCentro.isSelected) accent else muted)
-        binding.txtSeccionActual.setText(R.string.nav_pantry)
-        binding.txtTitulo.setText(R.string.cook_title)
-        binding.btnCocinar.contentDescription = getString(R.string.nav_cook)
-        binding.cardCentro.contentDescription = getString(R.string.nav_pantry)
+        binding.txtSeccionActual.text = "Mi alacena"
+        if (categoriaSeleccionada == null) binding.txtTitulo.text = "GourMeet"
+        binding.btnCocinar.contentDescription = "Volver a recetas"
+        binding.cardCentro.contentDescription = "Mi alacena"
     }
     private fun cambiarEncabezado(titulo: String, imagen: Int) {
         binding.txtTitulo.text = titulo
-        binding.imgLogo.setImageResource(imagen)
+        binding.imgLogo.setImageResource(R.drawable.ic_logo_circular)
         cerrarMenu()
     }
     private fun abrirPanelBusqueda() {
@@ -1338,6 +1378,18 @@ class Menu_principal_free : AppCompatActivity() {
                     binding.rvResultados.visibility = View.VISIBLE
                     binding.panelingredietes.visibility = View.VISIBLE
 
+                    try {
+                        if (!actualizarInventarioBusqueda()) {
+                            ingredientesGuardadosBusqueda = emptySet()
+                            adapter.actualizarGuardados(emptySet())
+                            if (::seleccionadosAdapter.isInitialized) seleccionadosAdapter.actualizarGuardados(emptySet())
+                        }
+                    } catch (error: CancellationException) { throw error } catch (_: Exception) {
+                        ingredientesGuardadosBusqueda = emptySet()
+                        adapter.actualizarGuardados(emptySet())
+                        if (::seleccionadosAdapter.isInitialized) seleccionadosAdapter.actualizarGuardados(emptySet())
+                    }
+                    if (version != versionAutocomplete) return@launch
                     adapter.updateData(respuesta.ingredientes)
                 }
 
@@ -1382,6 +1434,97 @@ class Menu_principal_free : AppCompatActivity() {
             cargarRecetasPorNombre(receta.nombre)
         }
     }
+    private var ingredientesGuardadosBusqueda = emptySet<Int>()
+
+    private fun seleccionarModoBusqueda(modo: Modo) {
+        seleccionarSeccionPrincipal(Seccion.BUSCADOR)
+        if (modoActual != modo) {
+            modoActual = modo
+            limpiarResultadosAlCambiarModo()
+            actualizarModo()
+            actualizarTextoBuscador()
+            actualizarBusquedaCategoria()
+        }
+    }
+
+    private fun mostrarResumenPerfil(titulo: String, detalle: String) {
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_GourMeet_Dialog)
+            .setTitle(titulo).setMessage(detalle.ifBlank { "Continúa con tu cuenta para ver tus datos." })
+            .setPositiveButton("Cerrar", null).show()
+    }
+
+    private suspend fun actualizarInventarioBusqueda(): Boolean {
+        val cliente = SesionUsuario.obtenerId(this)
+        if (cliente <= 0) {
+            ingredientesGuardadosBusqueda = emptySet()
+            adapter.actualizarGuardados(emptySet())
+            if (::seleccionadosAdapter.isInitialized) seleccionadosAdapter.actualizarGuardados(emptySet())
+            return true
+        }
+        val alacena = alacenaSeleccionada ?: ApiClient.apiService.listarAlacenas(ListarAlacenasRequest(cliente))
+            .let { respuesta ->
+                if (!respuesta.success) return false
+                respuesta.alacenas.firstOrNull()
+            }
+        if (alacena == null) {
+            ingredientesGuardadosBusqueda = emptySet()
+            adapter.actualizarGuardados(emptySet())
+            if (::seleccionadosAdapter.isInitialized) seleccionadosAdapter.actualizarGuardados(emptySet())
+            return true
+        }
+        val inventario = ApiClient.apiService.listarIngredientesAlacena(ListarIngredientesAlacenaRequest(
+            ALC_ID = alacena.ALC_ID, ALC_CLI_ID = alacena.ALC_CLI_ID.takeIf { alacena.HOG_ID == null }, HOG_ID = alacena.HOG_ID))
+        if (!inventario.success) return false
+        if (alacenaSeleccionada != null && alacenaSeleccionada?.ALC_ID != alacena.ALC_ID) return false
+        alacenaSeleccionada = alacena
+        ingredientesGuardadosBusqueda = inventario.ingredientes.map { it.ING_ID }.toSet()
+        adapter.actualizarGuardados(ingredientesGuardadosBusqueda)
+        if (::seleccionadosAdapter.isInitialized) seleccionadosAdapter.actualizarGuardados(ingredientesGuardadosBusqueda)
+        return true
+    }
+
+    private fun elegirIngredienteBusqueda(ingrediente: BuscarIngredientes) {
+        lifecycleScope.launch {
+            try {
+                val inventarioDisponible = actualizarInventarioBusqueda()
+                if (inventarioDisponible && ingrediente.id in ingredientesGuardadosBusqueda) {
+                    moverASeleccionados(ingrediente)
+                    return@launch
+                }
+                mostrarOpcionesIngrediente(ingrediente) {
+                    when {
+                        !inventarioDisponible -> makeText(this@Menu_principal_free, "No pudimos comprobar tu alacena. Intenta de nuevo.", Toast.LENGTH_LONG).show()
+                        SesionUsuario.obtenerId(this@Menu_principal_free) <= 0 -> makeText(this@Menu_principal_free, "Inicia sesión para guardar ingredientes.", Toast.LENGTH_LONG).show()
+                        alacenaSeleccionada == null -> {
+                            seleccionarSeccionPrincipal(Seccion.ALACENA)
+                            makeText(this@Menu_principal_free, "Primero crea o selecciona una alacena.", Toast.LENGTH_LONG).show()
+                        }
+                        else -> mostrarDialogAgregarIngrediente(ingredienteBusqueda = ingrediente)
+                    }
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this@Menu_principal_free, R.style.ThemeOverlay_GourMeet_Dialog)
+                    .setTitle("No pudimos consultar tu alacena")
+                    .setMessage("Puedes simular la búsqueda sin guardar ingredientes.")
+                    .setPositiveButton("Solo simular") { _, _ -> moverASeleccionados(ingrediente) }
+                    .setNegativeButton("Cancelar", null).show()
+            }
+        }
+    }
+
+    private fun mostrarOpcionesIngrediente(ingrediente: BuscarIngredientes, agregar: () -> Unit) {
+        val dialog = BottomSheetDialog(this)
+        val view = layoutInflater.inflate(R.layout.dialog_destino_ingrediente, null)
+        dialog.setContentView(view)
+        view.findViewById<TextView>(R.id.destinoIngredienteNombre).text = ingrediente.nombre
+        view.findViewById<View>(R.id.destinoIngredienteCerrar).setOnClickListener { dialog.dismiss() }
+        view.findViewById<View>(R.id.destinoIngredienteAgregar).setOnClickListener { dialog.dismiss(); agregar() }
+        view.findViewById<View>(R.id.destinoIngredienteSimular).setOnClickListener { dialog.dismiss(); moverASeleccionados(ingrediente) }
+        dialog.show()
+    }
+
     private fun moverASeleccionados(ingrediente: BuscarIngredientes) {
         val yaExiste = ingredientesSeleccionados.any {
             it.id == ingrediente.id
@@ -1692,7 +1835,7 @@ class Menu_principal_free : AppCompatActivity() {
 
         val nivel = obtenerInformacionNivel(nivelActual)
 
-        txtNombreUsuario.text = nombre
+        txtNombreUsuario.text = nombre.ifBlank { "Tu perfil" }
 
         txtNivel.text = nivel.nombre
 
@@ -1779,60 +1922,20 @@ class Menu_principal_free : AppCompatActivity() {
                     true
                 }
 
-                R.id.menu_administrar_hogar -> {
-                    Log.d(
-                        "MENU_LATERAL",
-                        "Abriendo administrar hogar"
-                    )
-
-                    startActivity(
-                        Intent(
-                            this,
-                            MiHogarActivity::class.java
-                        )
-                    )
+                R.id.menu_detalles_perfil -> {
+                    mostrarResumenPerfil("Detalles de perfil", listOf(SesionUsuario.obtenerNombre(this), SesionUsuario.obtenerCorreo(this)).filter { it.isNotBlank() }.joinToString("\n"))
                     true
                 }
-
-                R.id.menu_mis_colecciones -> {
-                    Log.d(
-                        "MENU_LATERAL",
-                        "Abriendo mis colecciones"
-                    )
-
-                    startActivity(
-                        Intent(
-                            this,
-                            MisColeccionesActivity::class.java
-                        )
-                    )
+                R.id.menu_nivel -> {
+                    mostrarResumenPerfil("Nivel", obtenerInformacionNivel(SesionUsuario.obtenerNivel(this)).nombre)
                     true
                 }
-
-                R.id.menu_planeador_semanal -> {
-
-                    Log.d(
-                        "MENU_LATERAL",
-                        "Abriendo planeador semanal"
-                    )
-
-                    abrirPlaneadorDesdeMenu()
-
-                    true
-                }
-
-                R.id.menu_mi_alacena -> {
-                    Log.d(
-                        "MENU_LATERAL",
-                        "Abriendo mi alacena"
-                    )
-
-                    startActivity(
-                        Intent(
-                            this,
-                            MiAlacenaActivity::class.java
-                        )
-                    )
+                R.id.menu_experiencia -> {
+                    val nivel = obtenerInformacionNivel(SesionUsuario.obtenerNivel(this))
+                    val puntos = SesionUsuario.obtenerPuntos(this)
+                    val detalle = if (nivel.maximo == Int.MAX_VALUE) "$puntos puntos acumulados" else
+                        "$puntos de ${nivel.maximo} puntos. Faltan ${(nivel.maximo - puntos).coerceAtLeast(0)} para el siguiente nivel."
+                    mostrarResumenPerfil("Detalles de experiencia", detalle)
                     true
                 }
 
@@ -5026,7 +5129,10 @@ class Menu_principal_free : AppCompatActivity() {
             )
     }
 
-    private fun mostrarDialogAgregarIngrediente(ingredienteEditar: IngredienteAlacena? = null) {
+    private fun mostrarDialogAgregarIngrediente(
+        ingredienteEditar: IngredienteAlacena? = null,
+        ingredienteBusqueda: BuscarIngredientes? = null
+    ) {
         val bottomSheet = BottomSheetDialog(this)
         val modoIngrediente =
             when {
@@ -5061,7 +5167,7 @@ class Menu_principal_free : AppCompatActivity() {
             view.findViewById<EditText>(
                 R.id.edtIngrediente
             )
-        var cargandoIngredienteEditar = ingredienteEditar != null
+        var cargandoIngredienteEditar = ingredienteEditar != null || ingredienteBusqueda != null
 
         val txtEmojiIngrediente =
             view.findViewById<ImageView>(
@@ -5729,7 +5835,7 @@ class Menu_principal_free : AppCompatActivity() {
             val cantidadDouble =
                 cantidad.toDoubleOrNull()
 
-            if (cantidadDouble == null) {
+            if (cantidadDouble == null || cantidadDouble <= 0) {
 
                 txtCantidad.error =
                     "Ingresa una cantidad válida"
@@ -5869,10 +5975,23 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
             // CONECTAR CON LA API
             // ==========================================
 
+            btnGuardar.isEnabled = false
             lifecycleScope.launch {
 
                 try {
-
+                    if (ingredienteBusqueda != null && ingredienteEditar == null) {
+                        val inventario = ApiClient.apiService.listarIngredientesAlacena(
+                            ListarIngredientesAlacenaRequest(request.ALC_ID, request.ALC_CLI_ID, request.HOG_ID))
+                        if (!inventario.success) {
+                            makeText(this@Menu_principal_free, "No pudimos comprobar tu alacena. Intenta de nuevo.", Toast.LENGTH_LONG).show()
+                            return@launch
+                        }
+                        if (inventario.ingredientes.any { it.ING_ID == request.ING_ID }) {
+                            makeText(this@Menu_principal_free, "Este ingrediente ya está en tu alacena.", Toast.LENGTH_SHORT).show()
+                            actualizarInventarioBusqueda()
+                            return@launch
+                        }
+                    }
                     val response =
 
                         if (ingredienteEditar == null) {
@@ -5914,6 +6033,12 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
                     // ==========================================
 
                     if (response.success) {
+                        if (ingredienteBusqueda != null) {
+                            moverASeleccionados(BuscarIngredientes(request.ING_ID, ingrediente))
+                            ingredientesGuardadosBusqueda = ingredientesGuardadosBusqueda + request.ING_ID
+                            adapter.actualizarGuardados(ingredientesGuardadosBusqueda)
+                            seleccionadosAdapter.actualizarGuardados(ingredientesGuardadosBusqueda)
+                        }
 
                         Log.d(
                             "ALACENA_API",
@@ -6008,7 +6133,10 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
                         "Error de conexión con el servidor.",
                         Toast.LENGTH_SHORT
                     ).show()
+                } finally {
+                    btnGuardar.isEnabled = true
                 }
+
             }
         }
         // =========================================================
@@ -7220,6 +7348,8 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
                     // TEXTO ESCRITO POR EL USUARIO
                     // ==========================================
 
+                    ingredienteSeleccionadoId = null
+
                     val busqueda =
                         s?.toString()
                             ?.trim()
@@ -7505,6 +7635,17 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
                     }
                 }
             }
+        }
+        if (ingredienteBusqueda != null) {
+            edtIngrediente.setText(ingredienteBusqueda.nombre)
+            ingredienteSeleccionadoId = ingredienteBusqueda.id
+            familiaIngredienteSeleccionado = ingredienteBusqueda.categoria
+            actualizarListaEstados()
+            actualizarTipoAlmacenamiento()
+            Glide.with(this).load(ingredienteBusqueda.imagen_url)
+                .placeholder(R.drawable.ic_ingredientes).into(txtEmojiIngrediente)
+        } else if (ingredienteEditar == null) {
+            ingredienteSeleccionadoId = null
         }
         cargandoIngredienteEditar = false
         bottomSheet.show()
@@ -9178,40 +9319,27 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
             View.VISIBLE
         supportFragmentManager.popBackStack()
     }
-    /////////////Apartado de notificaciones del usuario///////////////////////////////////////////
+    private var notificacionesUsuario: UserNotificationsController? = null
+
     private fun abrir_notificaciones_usuarios() {
-
-        Log.d("PREFERENCIAS", "ENTRANDO A abrirnotificaciones()")
-
-        binding.navigationView.visibility = View.GONE
-
+        binding.drawerLayout.closeDrawers()
         binding.panelnotificaciones.visibility = View.VISIBLE
-
         binding.panelnotificaciones.bringToFront()
-
-        Log.d(
-            "PREFERENCIAS",
-            "panelnotificaciones VISIBLE"
-        )
+        notificacionesUsuario?.cargar()
     }
+
     private fun cerrarNotificaciones_usuario() {
-
-        Log.d("PREFERENCIAS", "CERRANDO PREFERENCIAS")
-
         binding.panelnotificaciones.visibility = View.GONE
-
-        binding.navigationView.visibility = View.VISIBLE
+        notificacionesUsuario?.cancelar()
     }
-    private fun configurarNotificaciones(){
-        // REGRESAR
-        val btnRegresar = binding.panelnotificaciones
-            .findViewById<View>(R.id.btnRegresar)
 
-        btnRegresar?.setOnClickListener {
+    private fun configurarNotificaciones() {
+        binding.panelnotificaciones.findViewById<View>(R.id.btnRegresar).setOnClickListener {
             cerrarNotificaciones_usuario()
         }
-
+        notificacionesUsuario = UserNotificationsController(this, binding.panelnotificaciones)
     }
+
     private fun confirmarCerrarSesion() {
 
         val dialog = AlertDialog.Builder(this)
@@ -9370,7 +9498,7 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
             }
 
             Seccion.ALACENA -> {
-                binding.txtSeccionActual.setText(R.string.nav_pantry)
+                binding.txtSeccionActual.text = "Mi alacena"
                 mostrarSeccionAlacena()
             }
             Seccion.PLANEADOR -> {
