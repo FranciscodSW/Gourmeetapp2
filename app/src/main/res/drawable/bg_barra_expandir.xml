@@ -1,13 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <solid android:color="@color/gm_surface"/>
-    <stroke
-        android:width="2dp"
-        android:color="@color/gm_border"/>
-
-    <corners
-        android:topLeftRadius="25dp"
-        android:topRightRadius="25dp"/>
-
+    <solid android:color="@color/gm_on_primary"/>
+    <corners android:radius="2dp"/>
 </shape>

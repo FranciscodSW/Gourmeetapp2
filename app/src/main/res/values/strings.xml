@@ -77,4 +77,12 @@
     <string name="notif_reintentar">Reintentar</string>
     <string name="notif_cargando">Cargando notificaciones</string>
 
+    <string name="nav_buscador">Buscador</string>
+    <string name="nav_alacena">Alacena</string>
+    <string name="nav_planeador">Planeador semanal</string>
+    <string name="nav_proveedores">Proveedores</string>
+    <string name="nav_perfil">Perfil</string>
+    <string name="proveedores_para_ti">Proveedores para ti</string>
+    <string name="expandir_seccion">Expandir %1$s</string>
+    <string name="contraer_seccion">Contraer %1$s</string>
 </resources>

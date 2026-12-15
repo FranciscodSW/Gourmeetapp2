@@ -70,8 +70,7 @@ import java.util.Calendar
 import java.util.Locale
 import kotlin.collections.emptyList
 import kotlin.toString
-import android.view.GestureDetector
-import android.view.MotionEvent
+import androidx.drawerlayout.widget.DrawerLayout
 import kotlinx.coroutines.Job
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -82,8 +81,7 @@ class Menu_principal_free : AppCompatActivity() {
     private var versionAutocomplete = 0
     private var versionResultados = 0
     private var regresarDeCrearHogar = false
-    private var gestoDeslizado = false
-    private lateinit var detectorGestosBarra: GestureDetector
+
     private var menuAbierto = false
     private lateinit var binding: ActivityMenuPrincipalFreeBinding
     private lateinit var adapterNotificaciones: NotificacionesAdapter
@@ -98,7 +96,7 @@ class Menu_principal_free : AppCompatActivity() {
     private var nombreUsuarioActual = ""
     enum class Modo {INGREDIENTES,RECETAS }
     private val listaProveedores = mutableListOf<Proveedor>()
-    private lateinit var adapterProveedores: ProveedorAdapter
+    private var cargaProveedores: Job? = null
     enum class Seccion { BUSCADOR, ALACENA, PLANEADOR,LISTA_DE_COMPRAS}
     private var panelBusquedaAbierto = false
     private var seccionActual = Seccion.BUSCADOR
@@ -207,6 +205,9 @@ class Menu_principal_free : AppCompatActivity() {
             ActivityMenuPrincipalFreeBinding.inflate(layoutInflater)
 
         setContentView(binding.root)
+        if (resources.configuration.smallestScreenWidthDp < 600) {
+            configurarPerfilTelefono()
+        }
 
         // =========================================================
         // BOTÓN ATRÁS
@@ -217,6 +218,14 @@ class Menu_principal_free : AppCompatActivity() {
             object : OnBackPressedCallback(true) {
 
                 override fun handleOnBackPressed() {
+                    if (binding.fondoPerfilTelefono.visibility == View.VISIBLE) {
+                        if (binding.panelPreferenciasCuenta.visibility == View.VISIBLE) {
+                            cerrarPreferenciasCuenta()
+                        } else {
+                            cerrarPerfilTelefono()
+                        }
+                        return
+                    }
                     if (binding.panelnotificaciones.visibility == View.VISIBLE) {
                         cerrarNotificaciones_usuario()
                         return
@@ -309,9 +318,14 @@ class Menu_principal_free : AppCompatActivity() {
                     }
 
 
-                    // ======================================
-                    // SI NO HAY NINGÚN PANEL ABIERTO
-                    // ======================================
+                    if (binding.drawerLayout.isDrawerOpen(GravityCompat.END)) {
+                        binding.drawerLayout.closeDrawer(GravityCompat.END)
+                        return
+                    }
+                    if (binding.panelProveedores.visibility == View.VISIBLE) {
+                        binding.btnProveedores.performClick()
+                        return
+                    }
 
                     isEnabled = false
 
@@ -325,12 +339,12 @@ class Menu_principal_free : AppCompatActivity() {
         // INICIALIZACIÓN GENERAL
         // =========================================================
 
-        cargarUsuario()
+
         cargarInformacionUsuario()
         inicializarMenuLateral()
         configurarPreferenciasCuenta()
         configurarNotificaciones()
-        configurarGestosBarraInferior()
+        configurarBarraInferior()
         fusedLocationClient =
             LocationServices.getFusedLocationProviderClient(this)
         inicializarProveedores()
@@ -396,6 +410,9 @@ class Menu_principal_free : AppCompatActivity() {
         binding.editBusqueda.addTextChangedListener {
 
             val texto = it.toString()
+            if (::adapterResultados.isInitialized) {
+                adapterResultados.indicarBusqueda(texto.isNotBlank())
+            }
 
 
             if (texto.length >= 2) {
@@ -418,10 +435,8 @@ class Menu_principal_free : AppCompatActivity() {
         // BOTÓN PROVEEDORES
         // =========================================================
         binding.btnProveedores.setOnClickListener {
-            if (gestoDeslizado) {
-                gestoDeslizado = false
-                return@setOnClickListener
-            }
+            cerrarPerfilTelefono()
+
 
             // ==========================================
             // CERRAR PANEL
@@ -442,8 +457,8 @@ class Menu_principal_free : AppCompatActivity() {
                         binding.panelProveedores.visibility =
                             View.GONE
 
-                        binding.panelProveedores.translationX =
-                            0f
+                        binding.panelProveedores.translationX = 0f
+                        actualizarSeleccionBarraInferior()
                     }
                     .start()
 
@@ -486,7 +501,9 @@ class Menu_principal_free : AppCompatActivity() {
             binding.panelProveedores.visibility =
                 View.VISIBLE
 
+            actualizarSeleccionBarraInferior()
             binding.panelProveedores.post {
+                if (binding.panelProveedores.visibility != View.VISIBLE) return@post
 
                 binding.panelProveedores.translationX =
                     -binding.panelProveedores.width.toFloat()
@@ -545,9 +562,13 @@ class Menu_principal_free : AppCompatActivity() {
         // ADAPTER DE RESULTADOS
         // =========================================================
 
+        val estadoInicio = savedStateRegistry.consumeRestoredStateForKey("secciones_inicio") ?: Bundle()
+        savedStateRegistry.registerSavedStateProvider("secciones_inicio") { Bundle(estadoInicio) }
         adapterResultados =
             AdapterResultados(
-                mutableListOf()
+                mutableListOf(),
+                estadoInicio,
+                ::abrirDetalleProveedor
             ) { receta ->
 
                 abrirDetalleReceta(
@@ -684,19 +705,7 @@ class Menu_principal_free : AppCompatActivity() {
             adapter
 
 
-        // =========================================================
-        // CARD CENTRO
-        // =========================================================
 
-        binding.cardCentro.setOnClickListener {
-
-            if (gestoDeslizado) {
-                gestoDeslizado = false
-                return@setOnClickListener
-            }
-
-            cambiarSeccion()
-        }
 
 
         // =========================================================
@@ -734,7 +743,7 @@ class Menu_principal_free : AppCompatActivity() {
             }
 
             actualizarModo()
-            actualizarTextoBuscador()
+
 
             // Recuperar la búsqueda en el modo nuevo
             if (textoBusqueda.length >= 2) {
@@ -1090,33 +1099,7 @@ class Menu_principal_free : AppCompatActivity() {
             seleccionadosAdapter
 
 
-        // =========================================================
-        // TECLADO
-        // =========================================================
 
-        ViewCompat.setOnApplyWindowInsetsListener(
-            binding.root
-        ) { _, insets ->
-
-            val imeHeight =
-                insets.getInsets(
-                    WindowInsetsCompat.Type.ime()
-                ).bottom.toFloat()
-
-
-            val extraOffset = 50f
-
-
-            binding.panelBusqueda.translationY =
-                -(imeHeight - extraOffset)
-
-
-            binding.panelingredietes.translationY =
-                -(imeHeight - extraOffset)
-
-
-            insets
-        }
 
 
         // =========================================================
@@ -1124,15 +1107,22 @@ class Menu_principal_free : AppCompatActivity() {
         // =========================================================
 
         binding.btnPerfil.setOnClickListener {
-            if (gestoDeslizado) {
-                gestoDeslizado = false
+            if (binding.fondoPerfilTelefono.visibility == View.VISIBLE) {
+                cerrarPerfilTelefono()
                 return@setOnClickListener
             }
             cargarInformacionUsuario()
-
-            binding.drawerLayout.openDrawer(
-                GravityCompat.END
-            )
+            if (binding.drawerDerecho.parent === binding.tarjetaPerfilTelefono) {
+                currentFocus?.let { vista ->
+                    val teclado = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+                    teclado.hideSoftInputFromWindow(vista.windowToken, 0)
+                    vista.clearFocus()
+                }
+                binding.fondoPerfilTelefono.visibility = View.VISIBLE
+                actualizarSeleccionBarraInferior()
+            } else {
+                binding.drawerLayout.openDrawer(GravityCompat.END)
+            }
         }
 
 
@@ -1141,6 +1131,7 @@ class Menu_principal_free : AppCompatActivity() {
         // =========================================================
 
         cargarRecetasInicio()
+        cargarProveedores()
     }
     companion object {
         private const val REQUEST_PERMISO_UBICACION = 1001
@@ -1234,9 +1225,7 @@ class Menu_principal_free : AppCompatActivity() {
             .setDuration(250)
             .start()
     }
-    private fun cambiarSeccion() {
-        navegarSeccion(1)
-    }
+
     private fun mostrarSeccionAlacena() {
         binding.rvPrincipal.visibility = View.GONE
         binding.panelingredietes.visibility = View.GONE
@@ -1265,20 +1254,13 @@ class Menu_principal_free : AppCompatActivity() {
 
         // Mantener los elementos del buscador al frente.
         binding.rvPrincipal.bringToFront()
+        binding.panelingredietes.bringToFront()
         binding.panelBusqueda.bringToFront()
 
         // La barra inferior siempre debe permanecer visible.
         binding.barraInferior.bringToFront()
     }
-    private fun actualizarTextoBuscador() {
-        if (seccionActual == Seccion.BUSCADOR) {
-            if (modoActual == Modo.INGREDIENTES) {
-                binding.txtSeccionActual.text = "Buscador por ingredientes"
-            } else {
-                binding.txtSeccionActual.text = "Buscador por recetas"
-            }
-        }
-    }
+
     private fun cambiarEncabezado(titulo: String, imagen: Int) {
         binding.txtTitulo.text = titulo
         binding.imgLogo.setImageResource(imagen)
@@ -1384,6 +1366,8 @@ class Menu_principal_free : AppCompatActivity() {
         }
     }
     private fun cargarRecetasInicio() {
+        val versionInicio = ++versionResultados
+        adapterResultados.indicarBusqueda(!binding.editBusqueda.text.isNullOrBlank())
         lifecycleScope.launch {
             try {
                 val request = RecetasInicioRequest(categoriaId = categoriaSeleccionada ?: 0)
@@ -1397,7 +1381,9 @@ class Menu_principal_free : AppCompatActivity() {
                         SeccionResultados("Sin lácteos", response.sin_lacteos),
                         SeccionResultados("Sin azúcar", response.sin_azucar),
                         SeccionResultados("Difíciles", response.dificultad))
-                    adapterResultados.actualizar(secciones)
+                    if (versionInicio == versionResultados) {
+                        adapterResultados.actualizar(secciones, esInicio = true)
+                    }
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -1405,6 +1391,8 @@ class Menu_principal_free : AppCompatActivity() {
         }
     }
     private fun cargarRecetasPorIngredientes() {
+        versionResultados++
+        adapterResultados.indicarBusqueda(true)
         lifecycleScope.launch {
             try {
                 val request = FiltrosRecetasRequest(
@@ -1430,6 +1418,8 @@ class Menu_principal_free : AppCompatActivity() {
         }
     }
     private fun cargarRecetasPorNombre(nombreReceta: String) {
+        versionResultados++
+        adapterResultados.indicarBusqueda(true)
         lifecycleScope.launch {
             try {
                 val request =
@@ -1558,12 +1548,13 @@ class Menu_principal_free : AppCompatActivity() {
             View.GONE
 
 
-        // ==========================================
-        // MOSTRAR PANEL DE PROVEEDORES
-        // ==========================================
-
-        binding.panelProveedores.visibility =
-            View.VISIBLE
+        // Desde Inicio, volver al mismo carrusel sin abrir la ventana de Proveedores.
+        if (binding.panelProveedores.visibility != View.VISIBLE &&
+            supportFragmentManager.backStackEntryCount > 0
+        ) {
+            supportFragmentManager.popBackStack()
+            return
+        }
 
 
         // ==========================================
@@ -1579,22 +1570,7 @@ class Menu_principal_free : AppCompatActivity() {
                 .commit()
         }
     }
-    private fun cargarUsuario() {
 
-        val shared =
-            getSharedPreferences("user", MODE_PRIVATE)
-
-        val foto =
-            shared.getString("foto", null)
-        if (!foto.isNullOrEmpty()) {
-            Glide.with(this)
-                .load(foto)
-                .placeholder(R.drawable.ic_icono_usuario)
-                .error(R.drawable.ic_icono_usuario)
-                .circleCrop()
-                .into(binding.imgUsuario)
-        }
-    }
 
     private fun actualizarBusquedaCategoria() {
 
@@ -1717,6 +1693,39 @@ class Menu_principal_free : AppCompatActivity() {
         }
 
     }
+    private fun configurarPerfilTelefono() = with(binding) {
+        // Reutilizar el NavigationView con su encabezado, opciones y preferencias.
+        drawerLayout.removeView(drawerDerecho)
+        tarjetaPerfilTelefono.addView(
+            drawerDerecho, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        tarjetaPerfilTelefono.clipToOutline = true
+        navigationView.layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+        navigationView.elevation = 0f
+        fondoPerfilTelefono.setOnClickListener { cerrarPerfilTelefono() }
+
+        // Medir desde la barra incluso con el menú cerrado, antes de su primera apertura.
+        barraInferior.addOnLayoutChangeListener { barra, _, _, _, _, _, _, _, _ ->
+            val seguro = ViewCompat.getRootWindowInsets(barra)?.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val superior = seguro?.top ?: 0
+            val separacion = resources.getDimensionPixelSize(R.dimen.spacing_small)
+            val disponible = (barra.top - superior - separacion).coerceAtLeast(0)
+            // La restricción inferior ya descuenta la barra y los insets de navegación.
+            fondoPerfilTelefono.setPadding(
+                seguro?.left ?: 0, superior + (disponible + 4) / 5, seguro?.right ?: 0, 0
+            )
+        }
+    }
+
+    private fun cerrarPerfilTelefono() {
+        if (binding.fondoPerfilTelefono.visibility != View.VISIBLE) return
+        if (binding.panelPreferenciasCuenta.visibility == View.VISIBLE) cerrarPreferenciasCuenta()
+        binding.fondoPerfilTelefono.visibility = View.GONE
+        actualizarSeleccionBarraInferior()
+    }
+
     fun inicializarMenuLateral() {
 
         binding.navigationView.setNavigationItemSelectedListener { item ->
@@ -1844,9 +1853,11 @@ class Menu_principal_free : AppCompatActivity() {
 
             // Cerramos el menú después de procesar la selección.
             if (seleccionado) {
-                binding.drawerLayout.closeDrawer(
-                    GravityCompat.END
-                )
+                if (binding.fondoPerfilTelefono.visibility == View.VISIBLE) {
+                    if (item.itemId != R.id.menu_preferencias) cerrarPerfilTelefono()
+                } else {
+                    binding.drawerLayout.closeDrawer(GravityCompat.END)
+                }
             }
 
             seleccionado
@@ -2036,6 +2047,7 @@ class Menu_principal_free : AppCompatActivity() {
     }
     private fun configurarRecyclerProveedores() {
 
+
         binding.rvProveedores.apply {
 
             layoutManager =
@@ -2070,7 +2082,8 @@ class Menu_principal_free : AppCompatActivity() {
     }
     private fun cargarProveedores() {
 
-        lifecycleScope.launch {
+        if (cargaProveedores?.isActive == true) return
+        cargaProveedores = lifecycleScope.launch {
 
             try {
 
@@ -2078,6 +2091,7 @@ class Menu_principal_free : AppCompatActivity() {
                     ApiClient.apiService.listarProveedores()
 
                 if (!response.success) {
+                    adapterResultados.actualizarProveedores(emptyList(), latitudUsuario, longitudUsuario)
                     return@launch
                 }
 
@@ -2086,6 +2100,7 @@ class Menu_principal_free : AppCompatActivity() {
                 listaProveedores.addAll(
                     response.proveedores
                 )
+                adapterResultados.actualizarProveedores(listaProveedores, latitudUsuario, longitudUsuario)
 
                 // ==========================================
                 // CREAR SECCIONES
@@ -2156,6 +2171,7 @@ class Menu_principal_free : AppCompatActivity() {
                     "Error cargando proveedores",
                     e
                 )
+                adapterResultados.actualizarProveedores(emptyList(), latitudUsuario, longitudUsuario)
             }
         }
     }
@@ -2211,6 +2227,9 @@ class Menu_principal_free : AppCompatActivity() {
                         latitudUsuario!!,
                         longitudUsuario!!
                     )
+                    if (::adapterResultados.isInitialized) {
+                        adapterResultados.actualizarUbicacion(location.latitude, location.longitude)
+                    }
                 }
             }
             // ==========================================
@@ -9386,113 +9405,161 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
 
         dialog.show()
     }
-    private fun configurarGestosBarraInferior() {
 
-        detectorGestosBarra = GestureDetector(
-            this,
-            object : GestureDetector.SimpleOnGestureListener() {
+    // Solo para las vistas integradas en este menú. Las pantallas independientes mantienen sus márgenes.
+    internal fun ajustarContenidoFlotante(contenido: ViewGroup, control: View? = null) {
+        val paddingInicial = contenido.paddingBottom
+        val margenInicial = (control?.layoutParams as? ViewGroup.MarginLayoutParams)?.bottomMargin ?: 0
+        contenido.clipToPadding = false
 
-                override fun onDown(e: MotionEvent): Boolean {
-                    gestoDeslizado = false
-                    return true
+        val ajustar = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val altoBarra = binding.barraInferior.height
+            var espacio = altoBarra + paddingInicial
+            if (control != null) {
+                val params = control.layoutParams as ViewGroup.MarginLayoutParams
+                val margen = altoBarra + margenInicial
+                if (params.bottomMargin != margen) {
+                    params.bottomMargin = margen
+                    control.layoutParams = params
                 }
+                if (control.visibility != View.GONE) espacio += control.height + margenInicial
+            }
+            if (contenido.paddingBottom != espacio) {
+                contenido.setPadding(contenido.paddingLeft, contenido.paddingTop, contenido.paddingRight, espacio)
+            }
+        }
+        contenido.addOnLayoutChangeListener(ajustar)
+        control?.addOnLayoutChangeListener(ajustar)
+        contenido.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {
+                binding.barraInferior.addOnLayoutChangeListener(ajustar)
+            }
 
-                override fun onFling(
-                    e1: MotionEvent?,
-                    e2: MotionEvent,
-                    velocityX: Float,
-                    velocityY: Float
-                ): Boolean {
+            override fun onViewDetachedFromWindow(v: View) {
+                binding.barraInferior.removeOnLayoutChangeListener(ajustar)
+            }
+        })
+        if (contenido.isAttachedToWindow) binding.barraInferior.addOnLayoutChangeListener(ajustar)
+    }
 
-                    if (e1 == null) return false
+    private fun configurarBarraInferior() {
+        ajustarContenidoFlotante(binding.rvProveedores)
+        ajustarContenidoFlotante(binding.estadoSinHogar)
+        val ingredientes = binding.panelAlacena.findViewById<RecyclerView>(R.id.rvMisIngredientes)
+        val paramsLista = ingredientes.layoutParams as ViewGroup.MarginLayoutParams
+        paramsLista.bottomMargin = 0
+        ingredientes.layoutParams = paramsLista
+        ajustarContenidoFlotante(ingredientes, binding.panelAlacena.findViewById(R.id.btnAgregarIngrediente))
 
-                    val distanciaX = e2.x - e1.x
-                    val distanciaY = e2.y - e1.y
-
-                    // Evitar confundir un desplazamiento vertical con uno horizontal.
-                    if (
-                        kotlin.math.abs(distanciaX) > 80 &&
-                        kotlin.math.abs(distanciaX) >
-                        kotlin.math.abs(distanciaY) * 1.5f &&
-                        kotlin.math.abs(velocityX) > 100
-                    ) {
-
-                        gestoDeslizado = true
-
-                        if (distanciaX < 0) {
-                            // Deslizar a la izquierda: avanzar.
-                            navegarSeccion(1)
-                        } else {
-                            // Deslizar a la derecha: regresar.
-                            navegarSeccion(-1)
-                        }
-
-                        return true
-                    }
-
-                    return false
+        // La lista se dibuja detrás de los controles, pero puede desplazarse hasta dejarlos libres.
+        val ajustarEspacioInferior = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val lista = binding.rvPrincipal
+            if (lista.visibility == View.VISIBLE && binding.panelBusqueda.visibility == View.VISIBLE) {
+                val limite = if (binding.panelingredietes.visibility == View.VISIBLE) {
+                    binding.panelingredietes.top
+                } else {
+                    binding.panelBusqueda.top
+                }
+                val espacio = (lista.bottom - limite).coerceAtLeast(0)
+                if (lista.paddingBottom != espacio) {
+                    lista.setPadding(lista.paddingLeft, lista.paddingTop, lista.paddingRight, espacio)
                 }
             }
-        )
-
-        // La barra completa detecta gestos en sus espacios libres.
-        binding.barraInferior.setOnTouchListener { _, event ->
-            detectorGestosBarra.onTouchEvent(event)
-            false
         }
+        binding.rvPrincipal.addOnLayoutChangeListener(ajustarEspacioInferior)
+        binding.panelBusqueda.addOnLayoutChangeListener(ajustarEspacioInferior)
+        binding.panelingredietes.addOnLayoutChangeListener(ajustarEspacioInferior)
 
-        // También detectamos gestos sobre los elementos que reciben clics.
-        binding.cardCentro.setOnTouchListener { _, event ->
-            detectorGestosBarra.onTouchEvent(event)
-            false
+        ViewCompat.setOnApplyWindowInsetsListener(binding.barraInferior) { barra, insets ->
+            val margen = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            val teclado = if (binding.editBusqueda.hasFocus() ||
+                binding.panelAlacena.hasFocus() || binding.panelPlaneador.hasFocus()
+            ) {
+                insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            } else 0
+            barra.setPadding(0, 0, 0, maxOf(margen.bottom, teclado))
+            val params = barra.layoutParams as ViewGroup.MarginLayoutParams
+            if (params.leftMargin != margen.left || params.rightMargin != margen.right) {
+                params.leftMargin = margen.left
+                params.rightMargin = margen.right
+                barra.layoutParams = params
+            }
+            insets
         }
+        binding.btnBuscador.setOnClickListener { navegarSeccion(Seccion.BUSCADOR) }
+        binding.btnAlacena.setOnClickListener { navegarSeccion(Seccion.ALACENA) }
+        binding.btnPlaneador.setOnClickListener { navegarSeccion(Seccion.PLANEADOR) }
 
-        binding.btnProveedores.setOnTouchListener { _, event ->
-            detectorGestosBarra.onTouchEvent(event)
-            false
+        binding.drawerLayout.addDrawerListener(object : DrawerLayout.SimpleDrawerListener() {
+            override fun onDrawerOpened(drawerView: View) {
+                actualizarSeleccionBarraInferior()
+            }
+
+            override fun onDrawerClosed(drawerView: View) {
+                actualizarSeleccionBarraInferior()
+            }
+        })
+        actualizarSeleccionBarraInferior()
+    }
+
+    private fun navegarSeccion(destino: Seccion) {
+        cerrarPerfilTelefono()
+        if (binding.panelProveedores.visibility == View.VISIBLE) {
+            binding.panelProveedores.animate().cancel()
+            binding.panelProveedores.visibility = View.GONE
+            binding.panelProveedores.translationX = 0f
+            if (busquedaProveedorAbierta) cerrarBusquedaProveedor()
         }
+        if (destino != seccionActual) {
+            seccionActual = destino
+            when (destino) {
+                Seccion.BUSCADOR -> mostrarSeccionBuscador()
+                Seccion.ALACENA -> mostrarSeccionAlacena()
+                Seccion.PLANEADOR -> mostrarSeccionPlaneador()
+                else -> Unit
+            }
+        }
+        actualizarSeleccionBarraInferior()
+    }
 
-        binding.btnPerfil.setOnTouchListener { _, event ->
-            detectorGestosBarra.onTouchEvent(event)
-            false
+    private fun actualizarSeleccionBarraInferior() = with(binding) {
+        barraInferior.translationZ = when {
+            panelProveedores.visibility == View.VISIBLE -> panelProveedores.z + 1f
+            panelAlacena.visibility == View.VISIBLE -> panelAlacena.z + 1f
+            panelPlaneador.visibility == View.VISIBLE -> panelPlaneador.z + 1f
+            else -> 0f
+        }
+        val seleccionado = when {
+            fondoPerfilTelefono.visibility == View.VISIBLE ||
+                drawerLayout.isDrawerOpen(GravityCompat.END) -> btnPerfil
+            panelProveedores.visibility == View.VISIBLE -> btnProveedores
+            seccionActual == Seccion.ALACENA -> btnAlacena
+            seccionActual == Seccion.PLANEADOR -> btnPlaneador
+            else -> btnBuscador
+        }
+        listOf(
+            Triple(btnBuscador, iconoNavBuscador, fondoNavBuscador),
+            Triple(btnAlacena, iconoNavAlacena, fondoNavAlacena),
+            Triple(btnPlaneador, iconoNavPlaneador, fondoNavPlaneador),
+            Triple(btnProveedores, iconoNavProveedores, fondoNavProveedores),
+            Triple(btnPerfil, iconoNavPerfil, fondoNavPerfil)
+        ).forEach { (boton, icono, fondo) ->
+            val activo = boton === seleccionado
+            boton.isSelected = activo
+            val color = if (activo) R.color.gm_primary else R.color.gm_text_primary
+            icono.setColorFilter(ContextCompat.getColor(icono.context, color))
+            val opacidad = if (activo) 1f else 0f
+            fondo.animate().cancel()
+            if (fondo.isLaidOut) {
+                fondo.animate().alpha(opacidad).setDuration(180L).start()
+            } else {
+                fondo.alpha = opacidad
+            }
         }
     }
-    private fun navegarSeccion(direccion: Int) {
 
-        val seccionesDisponibles = listOf(
-            Seccion.BUSCADOR,
-            Seccion.ALACENA,
-            Seccion.PLANEADOR
-        )
-
-        val indiceActual = seccionesDisponibles.indexOf(seccionActual)
-            .takeIf { it >= 0 } ?: 0
-
-        val nuevoIndice = (
-                indiceActual + direccion + seccionesDisponibles.size
-                ) % seccionesDisponibles.size
-
-        seccionActual = seccionesDisponibles[nuevoIndice]
-
-        when (seccionActual) {
-
-            Seccion.BUSCADOR -> {
-                actualizarTextoBuscador()
-                mostrarSeccionBuscador()
-            }
-
-            Seccion.ALACENA -> {
-                binding.txtSeccionActual.text = "Alacena"
-                mostrarSeccionAlacena()
-            }
-            Seccion.PLANEADOR -> {
-                binding.txtSeccionActual.text = "Planeador semanal"
-                mostrarSeccionPlaneador()
-            }
-
-            else -> Unit
-        }
-    }
     private fun abrirPlaneadorDesdeMenu() {
 
         val cliId = SesionUsuario.obtenerId(this)

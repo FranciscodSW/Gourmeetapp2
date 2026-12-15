@@ -18,7 +18,10 @@ import android.view.animation.AnimationUtils
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.ImageView
-import android.widget.LinearLayout
+import android.content.res.Configuration
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -55,7 +58,7 @@ class Login : AppCompatActivity() {
     private val RC_SIGN_IN = 100
     private lateinit var googleSignInClient: GoogleSignInClient
     private lateinit var binding: ActivityLoginBinding
-    private lateinit var behavior: BottomSheetBehavior<LinearLayout>
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,7 +74,24 @@ class Login : AppCompatActivity() {
         binding.imgTopLeft.startAnimation(anim)
         binding.imgTopRight.startAnimation(anim)
         binding.imgFondo.startAnimation(animSubir)
-        behavior = BottomSheetBehavior.from(binding.bottomSheet)
+        // En ventanas amplias el formulario es parte del contenido desplazable.
+        val behavior = if (binding.bottomSheet.parent === binding.root) {
+            BottomSheetBehavior.from(binding.bottomSheet)
+        } else {
+            val modo = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+            WindowCompat.getInsetsController(window, binding.root).isAppearanceLightStatusBars =
+                modo != Configuration.UI_MODE_NIGHT_YES
+            ViewCompat.setOnApplyWindowInsetsListener(binding.root) { vista, insets ->
+                val limites = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() or
+                        WindowInsetsCompat.Type.displayCutout() or
+                        WindowInsetsCompat.Type.ime()
+                )
+                vista.setPadding(limites.left, limites.top, limites.right, limites.bottom)
+                insets
+            }
+            null
+        }
         // ===============================
         // 🔴 Animaciones dinámicas
         // ===============================
@@ -80,19 +100,22 @@ class Login : AppCompatActivity() {
         val subtitleNormal = 30f
         val titleMin = 20f
         val subtitleMin = 22f
-        behavior.peekHeight = (100 * resources.displayMetrics.density).toInt()
-        behavior.isHideable = false
-        behavior.isDraggable = false
+        behavior?.peekHeight = (100 * resources.displayMetrics.density).toInt()
+        behavior?.isHideable = false
+        behavior?.isDraggable = false
 
-// El formulario comienza oculto
-        binding.iniciodecontenedorsecion.visibility = View.GONE
-
-        formularioLoginVisible = false
+        formularioLoginVisible = savedStateRegistry.consumeRestoredStateForKey("bienvenida")
+            ?.getBoolean("formularioVisible") == true
+        savedStateRegistry.registerSavedStateProvider("bienvenida") {
+            Bundle().apply { putBoolean("formularioVisible", formularioLoginVisible) }
+        }
+        binding.iniciodecontenedorsecion.visibility = if (formularioLoginVisible) View.VISIBLE else View.GONE
+        if (formularioLoginVisible) binding.txtTituloSheet.setText(R.string.bienvenida_iniciar)
         // Evitar que el rectángulo aparezca de golpe
         binding.bottomSheet.alpha = 0f
 
 // Preparar el contenedor en su posición final
-        behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        behavior?.state = BottomSheetBehavior.STATE_EXPANDED
 
         binding.bottomSheet.post {
 
@@ -127,7 +150,7 @@ class Login : AppCompatActivity() {
                 android.R.anim.fade_out
             )
         }
-        behavior.addBottomSheetCallback(
+        behavior?.addBottomSheetCallback(
             object : BottomSheetBehavior.BottomSheetCallback() {
 
                 override fun onSlide(
@@ -181,10 +204,10 @@ class Login : AppCompatActivity() {
                 binding.txtTituloSheet.text = "Iniciar sesión"
 
                 // Subir el menú hasta su límite expandido
-                behavior.state = BottomSheetBehavior.STATE_EXPANDED
+                behavior?.state = BottomSheetBehavior.STATE_EXPANDED
 
                 // Mantener el menú fijo en esa posición
-                behavior.isDraggable = false
+                behavior?.isDraggable = false
 
                 return@setOnClickListener
             }

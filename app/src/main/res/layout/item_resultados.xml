@@ -4,13 +4,17 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="12dp"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- HEADER -->
     <LinearLayout
         android:id="@+id/headerCoincidencia"
         android:layout_width="match_parent"
-        android:layout_height="40dp"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:focusable="true"
+        android:background="?attr/selectableItemBackground"
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
@@ -19,7 +23,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Coincidencia"
+            android:textColor="@color/gm_text_primary"
             android:textStyle="bold"
             android:textSize="20sp"/>
 
@@ -27,6 +31,8 @@
             android:id="@+id/btnToggleCoincidencia"
             android:layout_width="30dp"
             android:layout_height="30dp"
+            android:importantForAccessibility="no"
+            app:tint="@color/gm_primary"
             android:src="@drawable/ic_flecha_abajo"/>
     </LinearLayout>
     <!-- LISTA HORIZONTAL -->

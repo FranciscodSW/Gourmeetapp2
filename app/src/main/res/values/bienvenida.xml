@@ -1,0 +1,29 @@
+<resources>
+    <style name="BienvenidaDistribucion">
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="BienvenidaColumna">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+    </style>
+
+    <style name="BienvenidaBoton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">14dp</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="android:fontFamily">@font/caviardreams</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/gm_auth_button_text</item>
+        <item name="android:backgroundTint">@color/gm_auth_button_background</item>
+    </style>
+
+    <string name="bienvenida_cocina">Cocina saludable</string>
+    <string name="bienvenida_casa">¡Con lo que tienes en casa!</string>
+    <string name="bienvenida_titulo">Bienvenido</string>
+    <string name="bienvenida_iniciar">Iniciar sesión</string>
+    <string name="bienvenida_crear">Crear tu cuenta</string>
+    <string name="bienvenida_continuar">Continuar sin cuenta</string>
+</resources>

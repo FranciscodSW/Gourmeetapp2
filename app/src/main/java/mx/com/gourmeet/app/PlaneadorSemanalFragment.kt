@@ -122,6 +122,16 @@ class PlaneadorSemanalFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        (activity as? Menu_principal_free)?.let { menu ->
+            val scroll = binding.scrollContenidoPlaneador
+            val params = scroll.layoutParams as androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
+            params.bottomToTop = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.UNSET
+            params.bottomToBottom = androidx.constraintlayout.widget.ConstraintLayout.LayoutParams.PARENT_ID
+            scroll.layoutParams = params
+            binding.resumenInferior.elevation = 0f
+            menu.ajustarContenidoFlotante(scroll, binding.resumenInferior)
+        }
+
         if (cliId <= 0) {
             Toast.makeText(
                 requireContext(),
