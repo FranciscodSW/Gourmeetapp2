@@ -1,0 +1,61 @@
+[
+  {
+    "id": 101,
+    "tipo": "invitacion",
+    "minutos": 2,
+    "leida": false,
+    "estado": "pendiente",
+    "remitente": "Job Isaac",
+    "hogar": "Cocina en Familia",
+    "mensaje": "Te ha invitado a unirte al hogar",
+    "foto": "ic_usuario_1"
+  },
+  {
+    "id": 102,
+    "tipo": "invitacion",
+    "minutos": 44,
+    "leida": true,
+    "estado": "pendiente",
+    "remitente": "Mariana",
+    "hogar": "Mesa Compartida",
+    "mensaje": "Te ha invitado a unirte al hogar"
+  },
+  {
+    "id": 103,
+    "tipo": "actividad",
+    "minutos": 65,
+    "leida": false,
+    "remitente": "Actividad",
+    "mensaje": "Una receta de demostración se guardó en favoritos."
+  },
+  {
+    "id": 104,
+    "tipo": "sistema",
+    "minutos": 120,
+    "leida": true,
+    "remitente": "GourMeet",
+    "mensaje": "Las notificaciones de demostración están disponibles."
+  },
+  {
+    "id": 105,
+    "tipo": "invitacion",
+    "minutos": 180,
+    "leida": true,
+    "estado": "aceptada",
+    "remitente": "Andrea",
+    "hogar": "Domingos en Casa",
+    "mensaje": "Te ha invitado a unirte al hogar",
+    "foto": "ic_usuario_f1"
+  },
+  {
+    "id": 106,
+    "tipo": "invitacion",
+    "minutos": 260,
+    "leida": true,
+    "estado": "rechazada",
+    "remitente": "Daniel",
+    "hogar": "Cocina del Barrio",
+    "mensaje": "Te ha invitado a unirte al hogar",
+    "foto": "avatar_de_demostracion_no_disponible"
+  }
+]

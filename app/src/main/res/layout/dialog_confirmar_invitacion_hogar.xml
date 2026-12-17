@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal"
+        android:paddingHorizontal="24dp" android:paddingVertical="16dp">
+        <ImageView android:id="@+id/notifFotoDialogo" android:layout_width="64dp" android:layout_height="64dp"
+            android:importantForAccessibility="no" />
+        <TextView android:id="@+id/notifRemitenteDialogo" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/caviardreams" android:textColor="@color/gm_text_primary" android:gravity="center" android:textStyle="bold" android:layout_marginTop="8dp" />
+        <TextView android:id="@+id/notifHogarDialogo" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/caviardreams" android:textColor="@color/gm_accent" android:gravity="center" android:textStyle="bold" />
+        <TextView android:id="@+id/notifMensajeDialogo" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/caviardreams" android:textColor="@color/gm_text_secondary" android:gravity="center" android:layout_marginTop="12dp" />
+    </LinearLayout>
+</ScrollView>

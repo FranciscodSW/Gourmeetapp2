@@ -49,4 +49,32 @@
         libero vel nunc consequat, quis tincidunt nisl eleifend. Cras bibendum enim a justo luctus
         vestibulum. Fusce dictum libero quis erat maximus, vitae volutpat diam dignissim.
     </string>
+
+    <string name="notif_titulo">Notificaciones</string>
+    <string name="notif_volver">Regresar</string>
+    <string name="notif_todas">Todas</string>
+    <string name="notif_invitaciones">Invitaciones</string>
+    <string name="notif_actividad">Actividad</string>
+    <string name="notif_sistema">Sistema</string>
+    <string name="notif_nueva">Nueva</string>
+    <string name="notif_aceptar">Aceptar</string>
+    <string name="notif_eliminar">Eliminar</string>
+    <string name="notif_eliminar_invitacion">Eliminar invitación</string>
+    <string name="notif_cancelar">Cancelar</string>
+    <string name="notif_unirse">Unirse al hogar</string>
+    <string name="notif_aceptar_pregunta">¿Deseas aceptar la invitación de %1$s para unirte al hogar %2$s?</string>
+    <string name="notif_rechazar_pregunta">¿Deseas rechazar esta invitación al hogar %1$s?</string>
+    <string name="notif_aceptada">Aceptada</string>
+    <string name="notif_rechazada">Rechazada</string>
+    <string name="notif_pendiente">Pendiente</string>
+    <string name="notif_exito">¡Listo!</string>
+    <string name="notif_exito_mensaje">Ahora formas parte del hogar %1$s.</string>
+    <string name="notif_ver_hogar">Ver mi hogar</string>
+    <string name="notif_hogar_demo">Vista previa de demostración. No se ha modificado ningún hogar real.</string>
+    <string name="notif_cerrar">Cerrar</string>
+    <string name="notif_vacio">No hay notificaciones en esta sección.</string>
+    <string name="notif_error">No se pudieron cargar las notificaciones.</string>
+    <string name="notif_reintentar">Reintentar</string>
+    <string name="notif_cargando">Cargando notificaciones</string>
+
 </resources>

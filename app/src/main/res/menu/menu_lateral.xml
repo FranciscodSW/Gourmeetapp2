@@ -6,7 +6,7 @@
         <item
             android:id="@+id/menu_notificaciones"
             android:icon="@drawable/ic_campana"
-            android:title="Notificaiones"
+            android:title="@string/notif_titulo"
             />
 
         <item
