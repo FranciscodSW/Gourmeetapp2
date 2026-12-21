@@ -209,6 +209,9 @@ class RecetasCardAdapterSelec(
             }
 
 
+            val esReciente = RecetasBalancerUtil.esReciente(receta.fechaCreacion)
+            cardBadgeReciente.visibility = if (esReciente) android.view.View.VISIBLE else android.view.View.GONE
+
             // ==========================================
             // INGREDIENTES DE LA RECETA
             // ==========================================

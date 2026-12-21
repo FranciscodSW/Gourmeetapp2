@@ -41,7 +41,7 @@ class AdapterResultados(
                 )
 
             rv.adapter =
-                _root_ide_package_.mx.com.gourmeet.app.CoincidenciaAdapter(
+                CoincidenciaAdapter(
                     seccion.recetas.toMutableList(),
                     onClick
                 )

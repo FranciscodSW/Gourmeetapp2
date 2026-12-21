@@ -48,6 +48,9 @@ class RecetasColeccionAdapter(
         private val txtTipo =
             itemView.findViewById<TextView>(R.id.txtTipo)
 
+        private val cardBadgeReciente =
+            itemView.findViewById<View>(R.id.cardBadgeReciente)
+
         private val rvIngredientes =
             itemView.findViewById<RecyclerView>(R.id.rvIngredientes)
 
@@ -97,6 +100,9 @@ class RecetasColeccionAdapter(
                 )
 
             }
+
+            val esReciente = RecetasBalancerUtil.esReciente(receta.fechaCreacion)
+            cardBadgeReciente?.visibility = if (esReciente) View.VISIBLE else View.GONE
 
             itemView.setOnClickListener {
 

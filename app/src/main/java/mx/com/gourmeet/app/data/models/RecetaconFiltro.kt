@@ -35,6 +35,12 @@ data class RecetaconFiltro(
     val calorias: Double? = null,
 
     @SerializedName("gasto")
-    val gasto: Double? = null
+    val gasto: Double? = null,
+
+    @SerializedName("fecha_creacion", alternate = ["REC_FECHACREACION", "REC_FECHA_CREACION", "fechaCreacion"])
+    val fechaCreacion: String? = null,
+
+    @SerializedName("es_colaborativa", alternate = ["REC_ES_COLABORATIVA", "esColaborativa", "REC_COLABORATIVA", "colaborativa"])
+    val esColaborativa: Boolean? = false
 
 )

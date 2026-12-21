@@ -185,6 +185,33 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- INSIGNIA RECIÉN AGREGADA -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardBadgeReciente"
+            android:layout_width="wrap_content"
+            android:layout_height="24dp"
+            android:layout_gravity="top|end"
+            android:layout_marginTop="42dp"
+            android:layout_marginEnd="10dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="#177AFF"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="4dp"
+            app:strokeWidth="0dp">
+
+            <TextView
+                android:id="@+id/txtBadgeReciente"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:fontFamily="@font/caviardreams"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:text="@string/recien_agregada"
+                android:textColor="@android:color/white"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- ========================= -->
         <!-- CONTENEDOR INFERIOR -->
         <!-- ========================= -->

@@ -549,8 +549,7 @@ class Login : AppCompatActivity() {
         startActivity(intent)
         // Transición suave entre actividades
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
-        // Opcional: Cerrar esta actividad si ya no es necesaria
-        // finish()
+        finish()
     }
     private fun mostrarTerminosCompletos() {
         val dialogView = layoutInflater.inflate(R.layout.terminos_completos, null)

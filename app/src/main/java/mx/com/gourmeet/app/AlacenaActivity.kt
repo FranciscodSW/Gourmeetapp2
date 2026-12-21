@@ -4207,7 +4207,7 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
 
                     mostrarVentanaRecetas(
                         nombreIngrediente,
-                        response.recetas
+                        RecetasBalancerUtil.balancearRecetasPorIngredientes(response.recetas)
                     )
 
                 } else {

@@ -1432,13 +1432,14 @@ class Menu_principal_free : AppCompatActivity() {
                 val response = ApiClient.apiService.getRecetasInicio(request)
                 if (response.success) {
                     val secciones = listOf(
-                        SeccionResultados("Más recientes", response.coincidencia),
-                        SeccionResultados("Menos calorías", response.calorias),
-                        SeccionResultados("Preparación rápida", response.tiempo),
-                        SeccionResultados("Más económicas", response.gasto),
-                        SeccionResultados("Sin lácteos", response.sin_lacteos),
-                        SeccionResultados("Sin azúcar", response.sin_azucar),
-                        SeccionResultados("Difíciles", response.dificultad))
+                        SeccionResultados("Más recientes", RecetasBalancerUtil.balancearRecetas(response.coincidencia)),
+                        SeccionResultados("Menos calorías", RecetasBalancerUtil.balancearRecetas(response.calorias)),
+                        SeccionResultados("Preparación rápida", RecetasBalancerUtil.balancearRecetas(response.tiempo)),
+                        SeccionResultados("Más económicas", RecetasBalancerUtil.balancearRecetas(response.gasto)),
+                        SeccionResultados("Sin lácteos", RecetasBalancerUtil.balancearRecetas(response.sin_lacteos)),
+                        SeccionResultados("Sin azúcar", RecetasBalancerUtil.balancearRecetas(response.sin_azucar)),
+                        SeccionResultados("Difíciles", RecetasBalancerUtil.balancearRecetas(response.dificultad))
+                    )
                     adapterResultados.actualizar(secciones)
                 }
             } catch (e: Exception) {
@@ -1456,13 +1457,13 @@ class Menu_principal_free : AppCompatActivity() {
                 val response = ApiClient.apiService.getFiltrosRecetas(request)
                 if (response.success) {
                     val secciones = listOf(
-                        SeccionResultados("Coincidencia", response.coincidencia),
-                        SeccionResultados("Calorías", response.calorias),
-                        SeccionResultados("Tiempo", response.tiempo),
-                        SeccionResultados("Gasto", response.gasto),
-                        SeccionResultados("Sin lácteos", response.sin_lacteos),
-                        SeccionResultados("Sin azúcar", response.sin_azucar),
-                        SeccionResultados("Dificultad", response.dificultad)
+                        SeccionResultados("Coincidencia", RecetasBalancerUtil.balancearRecetasPorIngredientes(response.coincidencia)),
+                        SeccionResultados("Calorías", RecetasBalancerUtil.balancearRecetas(response.calorias)),
+                        SeccionResultados("Tiempo", RecetasBalancerUtil.balancearRecetas(response.tiempo)),
+                        SeccionResultados("Gasto", RecetasBalancerUtil.balancearRecetas(response.gasto)),
+                        SeccionResultados("Sin lácteos", RecetasBalancerUtil.balancearRecetas(response.sin_lacteos)),
+                        SeccionResultados("Sin azúcar", RecetasBalancerUtil.balancearRecetas(response.sin_azucar)),
+                        SeccionResultados("Dificultad", RecetasBalancerUtil.balancearRecetas(response.dificultad))
                     )
                     adapterResultados.actualizar(secciones)
                 }
@@ -8943,9 +8944,10 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
                 val response = ApiClient.apiService.buscarRecetasPorIngredientes(request)
 
                 if (response.success) {
+                    val recetasBalanceadas = RecetasBalancerUtil.balancearRecetasPorIngredientes(response.recetas)
                     mostrarVentanaRecetas(
                         nombreIngrediente = nombreIngrediente,
-                        recetas = response.recetas,
+                        recetas = recetasBalanceadas,
                         ingredienteId = ingredienteId,
                         alacenaId = alacenaId,
                         alCerrarSolicitarActualizacion = solicitarActualizacion

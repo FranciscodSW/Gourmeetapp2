@@ -40,6 +40,9 @@ class RecetasPorIngredienteAdapter(
         val txtCoincidencia: TextView =
             itemView.findViewById(R.id.txtCoincidencia)
 
+        val cardBadgeReciente: View? =
+            itemView.findViewById(R.id.cardBadgeReciente)
+
         val rvIngredientes: RecyclerView =
             itemView.findViewById(R.id.rvIngredientes)
     }
@@ -151,6 +154,15 @@ class RecetasPorIngredienteAdapter(
             IngredientesRecetaAdapter(
                 receta.Ingredientes
             )
+
+        // =========================================
+        // INSIGNIA RECIÉN AGREGADA
+        // =========================================
+
+        val esReciente = RecetasBalancerUtil.esReciente(receta.fechaCreacion)
+
+        holder.cardBadgeReciente?.visibility =
+            if (esReciente) View.VISIBLE else View.GONE
 
         // =========================================
         // CLICK

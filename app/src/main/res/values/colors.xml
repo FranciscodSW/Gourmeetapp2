@@ -25,5 +25,29 @@
     <color name="chip_stroke">#03A9F4</color>
     <color name="rojo">#FF0000</color>
 
-    <color  name="azulgourmeet">#177AFF</color>
+    <color name="azulgourmeet">#177AFF</color>
+
+    <!-- Colores semánticos GourMeet (Modo Claro) -->
+    <color name="gm_background">#FAFAFA</color>
+    <color name="gm_surface">#FFFFFF</color>
+    <color name="gm_surface_secondary">#F5F5F5</color>
+    <color name="gm_text_primary">#212121</color>
+    <color name="gm_text_secondary">#757575</color>
+    <color name="gm_primary">#177AFF</color>
+    <color name="gm_accent">#177AFF</color>
+    <color name="gm_border">#E0E0E0</color>
+    <color name="gm_divider">#E0E0E0</color>
+    <color name="gm_error">#D32F2F</color>
+    <color name="gm_on_primary">#FFFFFF</color>
+    <color name="gm_icon">#757575</color>
+    <color name="gm_disabled_background">#E0E0E0</color>
+    <color name="gm_disabled_text">#9E9E9E</color>
+    <color name="gm_selected_background">#E3F2FD</color>
+    <color name="gm_selected_text">#177AFF</color>
+    <color name="gm_focus">#177AFF</color>
+    <color name="gm_hint">#9E9E9E</color>
+    <color name="gm_success">#388E3C</color>
+    <color name="gm_success_background">#E8F5E9</color>
+    <color name="gm_surface_overlay">#CCFFFFFF</color>
+    <color name="gm_danger_fill">#D32F2F</color>
 </resources>

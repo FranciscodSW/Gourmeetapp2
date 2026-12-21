@@ -5,9 +5,11 @@ import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
+
 object ApiClient {
-    //php val BASE_URL = "https://www.gourmeet.com.mx/api/"
-    val BASE_URL = "http://192.168.0.239:3001/api/"
+
+    val BASE_URL = "https://www.gourmeet.com.mx/api/"
+    //val BASE_URL = "http://192.168.0.239:3001/api/"
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY
     }

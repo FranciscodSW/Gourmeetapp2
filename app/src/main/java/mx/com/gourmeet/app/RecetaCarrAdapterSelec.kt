@@ -56,6 +56,11 @@ class RecetaCarrAdapterSelec(
                 R.id.txtTipo
             )
 
+        private val cardBadgeReciente =
+            itemView.findViewById<View>(
+                R.id.cardBadgeReciente
+            )
+
         private val rvIngredientes =
             itemView.findViewById<RecyclerView>(
                 R.id.rvIngredientes
@@ -174,6 +179,8 @@ class RecetaCarrAdapterSelec(
 
             }
 
+            val esReciente = RecetasBalancerUtil.esReciente(receta.fechaCreacion)
+            cardBadgeReciente?.visibility = if (esReciente) View.VISIBLE else View.GONE
 
             // ==========================================
             // CLICK RECETA

@@ -34,6 +34,9 @@ class CoincidenciaAdapter(
         val txtTipo =
             itemView.findViewById<TextView>(R.id.txtTipo)
 
+        val cardBadgeReciente =
+            itemView.findViewById<View>(R.id.cardBadgeReciente)
+
         val rvIngredientes =
             itemView.findViewById<RecyclerView>(R.id.rvIngredientes)
 
@@ -81,6 +84,9 @@ class CoincidenciaAdapter(
                 IngredientesMiniAdapter(
                     receta.Ingredientes ?: emptyList()
                 )
+
+            val esReciente = RecetasBalancerUtil.esReciente(receta.fechaCreacion)
+            cardBadgeReciente?.visibility = if (esReciente) View.VISIBLE else View.GONE
 
             itemView.setOnClickListener {
                 onClick?.invoke(receta)

@@ -4427,7 +4427,7 @@ class MiHogarActivity : AppCompatActivity() {
 
                     mostrarVentanaRecetas(
                         nombreIngrediente,
-                        response.recetas
+                        RecetasBalancerUtil.balancearRecetasPorIngredientes(response.recetas)
                     )
 
                 } else {

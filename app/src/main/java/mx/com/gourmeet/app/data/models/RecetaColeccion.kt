@@ -23,6 +23,9 @@ data class RecetaColeccion(
     val FotoReceta: String?,
 
     @SerializedName("Ingredientes")
-    val Ingredientes: List<IngredienteReceta> = emptyList()
+    val Ingredientes: List<IngredienteReceta> = emptyList(),
+
+    @SerializedName("fecha_creacion", alternate = ["REC_FECHACREACION", "REC_FECHA_CREACION", "fechaCreacion"])
+    val fechaCreacion: String? = null
 
 )
