@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- PERMISOS DE RED (IMPORTANTES) -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" /> <!-- Para Android 9+ (API 28+) necesitas esto para HTTP -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -21,7 +22,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Gourmeet2"
-        android:usesCleartextTraffic="true">
+        android:usesCleartextTraffic="false">
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="AIzaSyCTrTNHhUVszuiWL1XC4jQjcKV0bpoJci0"
@@ -148,5 +149,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <meta-data android:name="firebase_messaging_auto_init_enabled"
+            android:value="@bool/gm_push_habilitado" />
+        <service android:name=".AvisosFcm" android:enabled="@bool/gm_push_habilitado"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

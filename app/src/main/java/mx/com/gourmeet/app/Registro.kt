@@ -48,6 +48,10 @@ import java.util.Collections.addAll
 import kotlin.collections.emptyList
 
 class Registro : AppCompatActivity() {
+    private val tradicional by lazy {
+        androidx.lifecycle.ViewModelProvider(this)[RegistroTradicional::class.java]
+    }
+    private var agradecimiento: Dialog? = null
     lateinit var btnEdad: MaterialButton
     lateinit var callbackManager: CallbackManager
     private enum class EstadoContenedor {
@@ -74,14 +78,14 @@ class Registro : AppCompatActivity() {
     private var etapaRegistro = 1
     private var correoVerificado = false
     private var correoVerificadoPara = ""
+    private var verificacionEnCurso: kotlinx.coroutines.Job? = null
     var restriccionesSeleccionadas = mutableListOf<Restriccion>()
     private var estadoActual = EstadoContenedor.CERRADO
     private var alturaExpandida = 0
     private var alturaMinimizada = 0
     private var lastY = 0f
     private var contenedorExpandido = false
-    private val alturaMinima = 400 // Altura mínima en píxeles
-    private val alturaMaxima = 2000 // Altura máxima en píxeles
+
     private val MAP_REQUEST = 100
     private val ALTURA_BARRA = 80
     private var ubicacionSeleccionada: String = ""
@@ -93,9 +97,13 @@ class Registro : AppCompatActivity() {
     private val mapaLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) {
             result.data?.let { data ->
-                latitudSeleccionada = data.getDoubleExtra("lat", 0.0)
-                longitudSeleccionada = data.getDoubleExtra("lng", 0.0)
-                val direccion = data.getStringExtra("direccion") ?: ""
+                if (!data.hasExtra("lat") || !data.hasExtra("lng")) return@let
+                val lat = data.getDoubleExtra("lat", Double.NaN)
+                val lng = data.getDoubleExtra("lng", Double.NaN)
+                if (lat !in -90.0..90.0 || lng !in -180.0..180.0) return@let
+                latitudSeleccionada = lat
+                longitudSeleccionada = lng
+                val direccion = data.getStringExtra("direccion").orEmpty().ifBlank { "$lat, $lng" }
                 // Actualizar el texto del botón con la ubicación seleccionada
                 binding.btneditUbicacion.text = direccion
                 ubicacionSeleccionada = direccion
@@ -111,16 +119,7 @@ class Registro : AppCompatActivity() {
         FacebookSdk.sdkInitialize(applicationContext)
         AppEventsLogger.activateApp(application)
         enableEdgeToEdge()
-        val data = intent?.data
-        if (data != null) {
-            Log.d("TIKTOK", "Intent en onCreate: $data")
 
-            val code = data.getQueryParameter("code")
-
-            if (code != null) {
-                Log.d("TIKTOK", "✅ CODE (onCreate): $code")
-            }
-        }
         callbackManager = CallbackManager.Factory.create()
         LoginManager.getInstance().registerCallback(callbackManager,
             object : FacebookCallback<LoginResult> {
@@ -133,9 +132,7 @@ class Registro : AppCompatActivity() {
                         val nombre = json.optString("name", "")
                         val correo = json.optString("email", "")
                         val avatar = "https://graph.facebook.com/$facebookId/picture?type=large"
-                        Log.d("FACEBOOK_LOGIN", "Nombre: $nombre")
-                        Log.d("FACEBOOK_LOGIN", "Correo: $correo")
-                        Log.d("FACEBOOK_LOGIN","ID: $facebookId")
+
 
 
                         // 🔥 MISMA VALIDACIÓN QUE GOOGLE
@@ -178,13 +175,14 @@ class Registro : AppCompatActivity() {
         setContentView(binding.root)
         btnEdad = binding.btneditSeleccionEdad
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or
+                WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
         binding.btnReenviarcodigo.setOnClickListener {
 
-            if (etapaRegistro != 2) {
+            if (etapaRegistro != 2 || verificacionEnCurso?.isActive == true) {
                 return@setOnClickListener
             }
 
@@ -202,6 +200,11 @@ class Registro : AppCompatActivity() {
                 limpiarContenedorInferior()
             }
             val intent = Intent(this, MapaSeleccionActivity::class.java)
+            if (ubicacionSeleccionada.isNotBlank()) {
+                intent.putExtra("lat", latitudSeleccionada)
+                    .putExtra("lng", longitudSeleccionada)
+                    .putExtra("direccion", ubicacionSeleccionada)
+            }
             mapaLauncher.launch(intent)
         }
         setupContenedor()
@@ -231,8 +234,8 @@ class Registro : AppCompatActivity() {
                 }
 
                 else -> {
-                    Log.d("DEBUG", "Entró a registrarUsuario normal")
                     registrarUsuario()
+                    return@setOnClickListener
                 }
             }
 
@@ -252,6 +255,7 @@ class Registro : AppCompatActivity() {
         }
 
         setupValidaciones()
+        restaurarRegistroTradicional()
     }
     fun obtenerDatosGoogle() {
         val signInIntent = googleSignInClient.signInIntent
@@ -272,8 +276,7 @@ class Registro : AppCompatActivity() {
                 val avatar = account.photoUrl?.toString() ?: ""
                 val googleId = account.id ?: ""
 
-                Log.d("GOOGLE_LOGIN", "Nombre: $nombre")
-                Log.d("GOOGLE_LOGIN", "Correo: $correo")
+
 
                 // 🔥 VALIDACIÓN ANTES DE AVANZAR
                 lifecycleScope.launch {
@@ -298,7 +301,7 @@ class Registro : AppCompatActivity() {
                 }
 
             } catch (e: ApiException) {
-                Log.e("GOOGLE_LOGIN", "Error código: ${e.statusCode}")
+
                 Toast.makeText(this, "Error: ${e.statusCode}", Toast.LENGTH_SHORT).show()
             }
         }
@@ -315,32 +318,41 @@ class Registro : AppCompatActivity() {
         editCorreo.setText(correo)
     }
     private fun mostrarPantallaFinal() {
+        if (isFinishing || isDestroyed || agradecimiento?.isShowing == true) return
         val dialog = Dialog(this)
+        agradecimiento = dialog
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         dialog.setContentView(R.layout.dialog_registro_exitoso)
-        dialog.window?.setLayout(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT
-        )
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        val btnContinuar = dialog.findViewById<Button>(R.id.btnContinuar)
-        btnContinuar.setOnClickListener {
+        dialog.setCancelable(false)
+        dialog.findViewById<Button>(R.id.btnContinuar).setOnClickListener {
             dialog.dismiss()
-            val intent = Intent(this, Menu_principal_free::class.java)
-            startActivity(intent)
+            val destino = if (tradicional.estado.value == RegistroTradicional.Estado.COMPLETADO) {
+                Trancicion_de_carga_para_menu_free::class.java
+            } else Menu_principal_free::class.java
+            startActivity(Intent(this, destino))
             finish()
         }
         dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    }
+
+    override fun onDestroy() {
+        agradecimiento?.dismiss()
+        super.onDestroy()
     }
     private fun setupContenedor() {
         // Convertir dp a píxeles
-        val barraHeight = (ALTURA_BARRA * resources.displayMetrics.density).toInt()
-        // Calcular alturas basadas en la pantalla
-        val displayMetrics = resources.displayMetrics
-        val screenHeight = displayMetrics.heightPixels
-        // Altura expandida: 70% de la pantalla
-        alturaExpandida = (screenHeight * 0.9).toInt()
-        // Altura minimizada: solo la barra + padding
-        alturaMinimizada = barraHeight + 32 // 16dp padding top + 16dp padding bottom
+        alturaMinimizada = (ALTURA_BARRA * resources.displayMetrics.density).toInt()
+        binding.main.addOnLayoutChangeListener { vista, _, _, _, _, _, _, _, _ ->
+            val disponible = vista.height - vista.paddingTop - vista.paddingBottom
+            val nuevaAltura = (disponible * 0.9f).toInt().coerceAtLeast(alturaMinimizada)
+            if (nuevaAltura == alturaExpandida) return@addOnLayoutChangeListener
+            alturaExpandida = nuevaAltura
+            if (contenedorExpandido && binding.contenedorInferior.height != alturaExpandida) {
+                actualizarAlturaContenedor(alturaExpandida)
+            }
+        }
         // Estado inicial: minimizado
         estadoActual = EstadoContenedor.MINIMIZADO
         actualizarAlturaContenedor(alturaMinimizada)
@@ -391,7 +403,7 @@ class Registro : AppCompatActivity() {
     private fun toggleContenedor() {
         contenedorExpandido = !contenedorExpandido
         val params = binding.contenedorInferior.layoutParams
-        params.height = if (contenedorExpandido) alturaMaxima else alturaMinima
+        params.height = if (contenedorExpandido) alturaExpandida else alturaMinimizada
         binding.contenedorInferior.layoutParams = params
         // Animar el cambio
         binding.contenedorInferior.animate()
@@ -409,6 +421,7 @@ class Registro : AppCompatActivity() {
     private fun setupValidaciones() {
 
         binding.btnRegistrar.setOnClickListener {
+            if (verificacionEnCurso?.isActive == true) return@setOnClickListener
 
             val nombre = binding.editNombre.text
                 .toString()
@@ -438,7 +451,7 @@ class Registro : AppCompatActivity() {
 
                     // Primero comprobamos que el correo
                     // y nombre no estén registrados
-                    lifecycleScope.launch {
+                    verificacionEnCurso = lifecycleScope.launch {
 
                         try {
 
@@ -449,7 +462,7 @@ class Registro : AppCompatActivity() {
                                 )
 
                             val response =
-                                ApiClient.apiService
+                                apiTradicional
                                     .verificarUsuario(request)
 
 
@@ -478,6 +491,8 @@ class Registro : AppCompatActivity() {
                             // ENVIAMOS CÓDIGO
                             // ==================================
 
+                            if (binding.editCorreo.text.toString().trim() != correo ||
+                                binding.editNombre.text.toString().trim() != nombre) return@launch
                             nombreSeleccionado = nombre
                             correoSeleccionado = correo
 
@@ -485,11 +500,7 @@ class Registro : AppCompatActivity() {
 
                         } catch (e: Exception) {
 
-                            Log.e(
-                                "REGISTRO",
-                                "Error verificando usuario",
-                                e
-                            )
+
 
                             mostrarError(
                                 "Error al conectar con el servidor"
@@ -505,6 +516,10 @@ class Registro : AppCompatActivity() {
                 // ==========================================
                 2 -> {
 
+                    if (correo != correoVerificadoPara) {
+                        mostrarError("Solicita un código para el correo actual.")
+                        return@setOnClickListener
+                    }
                     val codigo = binding.verificacion.text
                         .toString()
                         .trim()
@@ -580,6 +595,7 @@ class Registro : AppCompatActivity() {
                     }
 
 
+                    if (!validarNombre(nombre)) return@setOnClickListener
                     nombreSeleccionado = nombre
                     correoSeleccionado = correo
                     passSeleccionado = pass
@@ -589,6 +605,7 @@ class Registro : AppCompatActivity() {
                     // CREAR CUENTA
                     // ==================================
 
+                    tradicional.personalizando = true
                     mostrarExito()
                 }
             }
@@ -596,7 +613,7 @@ class Registro : AppCompatActivity() {
     }
     private fun enviarCodigoVerificacion(correo: String) {
 
-        lifecycleScope.launch {
+        verificacionEnCurso = lifecycleScope.launch {
 
             try {
 
@@ -606,30 +623,20 @@ class Registro : AppCompatActivity() {
                     )
 
 
-                Log.d(
-                    "VERIFICACION",
-                    "Enviando código a producción: $correo"
-                )
+
 
 
                 val response =
-                    ApiClient.apiService
+                    apiTradicional
                         .enviarCodigoVerificacion(
                             request
                         )
 
 
-                Log.d(
-                    "VERIFICACION",
-                    "Respuesta: ${response.success}"
-                )
-
-                Log.d(
-                    "VERIFICACION",
-                    "Mensaje: ${response.mensaje}"
-                )
 
 
+
+                if (binding.editCorreo.text.toString().trim() != correo) return@launch
                 if (response.success) {
 
                     Toast.makeText(
@@ -677,11 +684,7 @@ class Registro : AppCompatActivity() {
 
             } catch (e: Exception) {
 
-                Log.e(
-                    "VERIFICACION",
-                    "Error enviando código",
-                    e
-                )
+
 
                 mostrarError(
                     "Error al conectar con el servidor"
@@ -694,7 +697,7 @@ class Registro : AppCompatActivity() {
         codigo: String
     ) {
 
-        lifecycleScope.launch {
+        verificacionEnCurso = lifecycleScope.launch {
 
             try {
 
@@ -705,19 +708,17 @@ class Registro : AppCompatActivity() {
                     )
 
 
-                Log.d(
-                    "VERIFICACION",
-                    "Verificando código..."
-                )
+
 
 
                 val response =
-                    ApiClient.apiService
+                    apiTradicional
                         .verificarCodigoCorreo(
                             request
                         )
 
 
+                if (binding.editCorreo.text.toString().trim() != correo) return@launch
                 if (response.success) {
 
                     // ==================================
@@ -739,7 +740,7 @@ class Registro : AppCompatActivity() {
                     // MOSTRAR CONTRASEÑAS
                     // ==================================
 
-                    binding.editPassword.parent
+                    binding.layoutVerificacion.visibility = View.GONE
                     binding.layoutPassword.visibility =
                         View.VISIBLE
 
@@ -783,11 +784,7 @@ class Registro : AppCompatActivity() {
 
             } catch (e: Exception) {
 
-                Log.e(
-                    "VERIFICACION",
-                    "Error verificando código",
-                    e
-                )
+
 
                 mostrarError(
                     "Error al conectar con el servidor"
@@ -864,49 +861,106 @@ class Registro : AppCompatActivity() {
         }
 
     }
-    private fun registrarUsuario() {
-        val ip = obtenerIP()
-        binding.txtError.visibility = View.GONE
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                // 🔹 datos que ya obtienes en tu pantalla de registro
-                val edad = edadSeleccionada
-                val nivel = nivelSeleccionado
-                val avatar = avatarSeleccionado
-                val latitud = latitudSeleccionada
-                val longitud = longitudSeleccionada
-                val  nombre = nombreSeleccionado
-                val correo = correoSeleccionado
-                val pass = passSeleccionado
-                val origen = "APP_GOURMEET"
-                // lista de ids de restricciones seleccionadas
-                val restriccionesIds = restriccionesSeleccionadas.map { it.id }
-                val usuario = UsuarioRegistro(
-                    nombre = nombre,
-                    correo = correo,
-                    password = pass,
-                    cliPrimerIp = ip,
-                    origen = origen,
-                    edad = edad,
-                    nivel = nivel,
-                    avatar = avatar,
-                    latitud = latitud,
-                    longitud = longitud,
-                    restricciones = restriccionesIds
-                )
-                val response = ApiClient.apiService.registrarUsuario(usuario)
-                withContext(Dispatchers.Main) {
-                    if (response.success) {
-                        mostrarExito()
-                    } else {
-                        mostrarError( "Error desconocido")
-                    }
-                }
-            } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    mostrarError("Error de conexión")
-                }
+    private fun datosRegistro() = UsuarioRegistro(
+        nombre = nombreSeleccionado,
+        correo = correoSeleccionado,
+        password = passSeleccionado,
+        cliPrimerIp = obtenerIP(),
+        origen = "APP_GOURMEET",
+        edad = edadSeleccionada,
+        nivel = nivelSeleccionado.coerceAtLeast(1),
+        avatar = avatarSeleccionado,
+        latitud = latitudSeleccionada,
+        longitud = longitudSeleccionada,
+        restricciones = restriccionesSeleccionadas.map { it.id }
+    )
 
+    private fun registrarUsuario() {
+        if (!correoVerificado || correoSeleccionado != correoVerificadoPara ||
+            correoSeleccionado.isBlank() || passSeleccionado.isEmpty()) {
+            mostrarError("Verifica tu correo y completa los datos de acceso.")
+            return
+        }
+        tradicional.enviar(applicationContext, datosRegistro())
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        if (googleIdSeleccionado.isEmpty() && facebookIdSeleccionado.isEmpty()) {
+            tradicional.etapa = etapaRegistro
+            tradicional.correoVerificadoPara = correoVerificadoPara
+            tradicional.direccion = ubicacionSeleccionada
+            if (tradicional.personalizando && tradicional.estado.value in listOf(
+                    RegistroTradicional.Estado.EDICION, RegistroTradicional.Estado.NO_CONFIRMADO
+                )) {
+                tradicional.borrador = datosRegistro()
+            }
+        }
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun restaurarRegistroTradicional() {
+        etapaRegistro = tradicional.etapa
+        correoVerificadoPara = tradicional.correoVerificadoPara
+        correoVerificado = etapaRegistro == 3 && correoVerificadoPara.isNotBlank()
+        if (etapaRegistro == 2) {
+            binding.layoutVerificacion.visibility = View.VISIBLE
+            binding.btnReenviarcodigo.visibility = View.VISIBLE
+            binding.btnRegistrar.text = "Verificar código"
+        } else if (correoVerificado) {
+            binding.editCorreo.isEnabled = false
+            binding.layoutPassword.visibility = View.VISIBLE
+            binding.layoutConfirmPassword.visibility = View.VISIBLE
+            binding.btnRegistrar.text = "Crear cuenta"
+        }
+        tradicional.borrador?.let { datos ->
+            nombreSeleccionado = datos.nombre
+            correoSeleccionado = datos.correo
+            passSeleccionado = datos.password
+            edadSeleccionada = datos.edad
+            nivelSeleccionado = datos.nivel
+            avatarSeleccionado = datos.avatar
+            latitudSeleccionada = datos.latitud
+            longitudSeleccionada = datos.longitud
+            ubicacionSeleccionada = tradicional.direccion
+            if (edadSeleccionada > 0) btnEdad.text = "$edadSeleccionada años"
+            if (ubicacionSeleccionada.isNotBlank()) binding.btneditUbicacion.text = ubicacionSeleccionada
+            val icono = recursoAvatar(datos.avatar) ?: 0
+            if (icono != 0) {
+                binding.btnSeleccionAvatar.iconTint = null
+                binding.btnSeleccionAvatar.setIconResource(icono)
+                binding.btnSeleccionAvatar.text = "Avatar seleccionado"
+            }
+        }
+        if (tradicional.personalizando) mostrarExito()
+        tradicional.estado.observe(this) { estado ->
+            val ocupado = estado == RegistroTradicional.Estado.ENVIANDO ||
+                estado == RegistroTradicional.Estado.COMPLETADO
+            val soloLogin = estado == RegistroTradicional.Estado.LOGIN_PENDIENTE
+            binding.btnFin.isEnabled = !ocupado
+            binding.btnFin.text = when {
+                soloLogin -> "Comprobar acceso"
+                ocupado -> "Procesando…"
+                else -> "Confirmar"
+            }
+            binding.btnSeleccionAvatar.isEnabled = !ocupado && !soloLogin
+            binding.btneditSeleccionEdad.isEnabled = !ocupado && !soloLogin
+            binding.btneditUbicacion.isEnabled = !ocupado && !soloLogin
+            binding.errorPersonalizar.visibility = View.GONE
+            when (estado) {
+                RegistroTradicional.Estado.NO_CONFIRMADO,
+                RegistroTradicional.Estado.LOGIN_PENDIENTE -> mostrarError(tradicional.aviso)
+                RegistroTradicional.Estado.RECUPERADO -> {
+                    passSeleccionado = ""
+                    startActivity(Intent(this, Trancicion_de_carga_para_menu_free::class.java))
+                    finish()
+                }
+                RegistroTradicional.Estado.COMPLETADO -> {
+                    passSeleccionado = ""
+                    binding.editPassword.text?.clear()
+                    binding.editConfirmPassword.text?.clear()
+                    mostrarPantallaFinal()
+                }
+                else -> Unit
             }
         }
     }
@@ -948,6 +1002,11 @@ class Registro : AppCompatActivity() {
     // =========================
     private fun validarPassword(pass: String): Boolean {
 
+        // El PHP de acceso recorta estos espacios, mientras que el de alta los conserva.
+        if (pass != pass.trim()) {
+            mostrarError("Evita espacios al inicio o al final de la contraseña")
+            return false
+        }
         if (pass.length < 8) {
             mostrarError("La contraseña debe tener mínimo 8 caracteres")
             return false
@@ -966,7 +1025,9 @@ class Registro : AppCompatActivity() {
     // ✅ MENSAJES
     // =========================
     private fun mostrarError(msg: String) {
-        binding.txtError.apply {
+        val error = if (binding.layoutPersonalizar.visibility == View.VISIBLE)
+            binding.errorPersonalizar else binding.txtError
+        error.apply {
             text = msg
             visibility = View.VISIBLE
             alpha = 0f
@@ -976,6 +1037,7 @@ class Registro : AppCompatActivity() {
     private fun mostrarExito() {
         binding.layoutRegistro.visibility = View.GONE
         binding.layoutPersonalizar.visibility = View.VISIBLE
+        binding.scrollPersonalizar.scrollTo(0, 0)
     }
     private fun obtenerIP(): String {
         return try {
@@ -994,16 +1056,14 @@ class Registro : AppCompatActivity() {
         }
     }
     private fun limpiarContenedorInferior() {
-        Log.d("RegistroDebug", "Entrando a limpiar")
-        val avatar = binding.contenedorInferior.findViewWithTag<View>("avatar_container")
-        avatar?.let { binding.contenedorInferior.removeView(it) }
-        val nivel = binding.contenedorInferior.findViewWithTag<View>("nivel_container")
-        nivel?.let { binding.contenedorInferior.removeView(it) }
-        val restricciones = binding.contenedorInferior.findViewWithTag<View>("restricciones_container")
-        restricciones?.let { binding.contenedorInferior.removeView(it) }
-        val edad = binding.contenedorInferior.findViewWithTag<View>("edad_container")
-        edad?.let { binding.contenedorInferior.removeView(it) }
-
+        val contenido = binding.contenedorContenido
+        for (indice in contenido.childCount - 1 downTo 0) {
+            val vista = contenido.getChildAt(indice)
+            if (vista.tag in setOf("avatar_container", "edad_container", "nivel_container", "restricciones_container")) {
+                contenido.removeViewAt(indice)
+            }
+        }
+        binding.recyclerOpciones.visibility = View.VISIBLE
     }
     private fun mostrarSelectorAvatarEnContenedor() {
         Log.d(TAG, "Entrando a avatar")
@@ -1023,24 +1083,30 @@ class Registro : AppCompatActivity() {
 
         fun cargarAvatares(genero: String) {
             grid.removeAllViews()
+            val margen = (6 * resources.displayMetrics.density).toInt()
+            val disponible = (binding.contenedorInferior.width.takeIf { it > 0 }
+                ?: minOf(binding.main.width, (560 * resources.displayMetrics.density).toInt())) -
+                binding.contenedorInferior.paddingLeft - binding.contenedorInferior.paddingRight -
+                grid.paddingLeft - grid.paddingRight
+            val objetivo = resources.getDimensionPixelSize(R.dimen.registro_avatar)
+            val columnas = (disponible / (objetivo + margen * 2)).coerceIn(1, 5)
+            grid.columnCount = columnas
+            val lado = minOf(objetivo, disponible / columnas - 2 * margen).coerceAtLeast(1)
             for (i in 1..5) {
                 val imageView = ImageView(this)
                 val params = GridLayout.LayoutParams()
-                params.width = 250
-                params.height = 250
-                params.setMargins(16, 16, 16, 16)
+                params.width = lado
+                params.height = lado
+                params.setMargins(margen, margen, margen, margen)
                 imageView.layoutParams = params
-                imageView.scaleType = ImageView.ScaleType.CENTER_CROP
+                imageView.scaleType = ImageView.ScaleType.FIT_CENTER
+                imageView.contentDescription = "Avatar $i"
                 val nombreImagen = if (genero == "M") {
                     "ic_usuario_$i"
                 } else {
                     "ic_usuario_f$i"
                 }
-                val resourceId = resources.getIdentifier(
-                    nombreImagen,
-                    "drawable",
-                    packageName
-                )
+                val resourceId = recursoAvatar(nombreImagen) ?: 0
                 if (resourceId != 0) {
                     imageView.setImageResource(resourceId)
                 }
@@ -1088,16 +1154,9 @@ class Registro : AppCompatActivity() {
         contenedorAvatar.orientation = LinearLayout.VERTICAL
         contenedorAvatar.addView(avatarView)
         // Reemplazar el contenido del contenedor inferior
-        val parent = binding.recyclerOpciones.parent as? ViewGroup
-        val index = (parent?.indexOfChild(binding.recyclerOpciones) ?: 0) + 1
-        // Ocultar RecyclerView y mostrar el contenedor personalizado
         binding.recyclerOpciones.visibility = View.GONE
-        // Buscar si ya existe un contenedor personalizado y eliminarlo
-        val existingContainer = binding.contenedorInferior.findViewWithTag<View>("avatar_container")
-        existingContainer?.let { binding.contenedorInferior.removeView(it) }
-        // Agregar el nuevo contenedor con tag para identificarlo
         contenedorAvatar.tag = "avatar_container"
-        binding.contenedorInferior.addView(contenedorAvatar, binding.contenedorInferior.childCount - 1)
+        binding.contenedorContenido.addView(contenedorAvatar)
         mostrarContenedorInferior()
     }
     private fun ocultarContenedorInferior() {
@@ -1116,26 +1175,7 @@ class Registro : AppCompatActivity() {
                 binding.contenedorInferior.alpha = 1f
 
                 // limpiar vistas dinámicas
-                val viewsToRemove = mutableListOf<View>()
-
-                for (i in 0 until binding.contenedorInferior.childCount) {
-
-                    val child = binding.contenedorInferior.getChildAt(i)
-
-                    if (child.tag != null &&
-                        child != binding.tvTituloContenedor
-
-                    ) {
-                        viewsToRemove.add(child)
-                    }
-                }
-
-                viewsToRemove.forEach {
-                    binding.contenedorInferior.removeView(it)
-                }
-
-                // mostrar recycler otra vez
-                binding.recyclerOpciones.visibility = View.VISIBLE
+                limpiarContenedorInferior()
             }
     }
     private fun mostrarContenedorInferior() {
@@ -1192,7 +1232,7 @@ class Registro : AppCompatActivity() {
         )
         // Crear TextView para mostrar la edad seleccionada
         val txtEdadSeleccionada = TextView(this).apply {
-            text = "18 años"
+            text = "${edadSeleccionada.coerceAtLeast(18)} años"
             textSize = 24f
             gravity = Gravity.CENTER
             setTextColor(getColor(R.color.gm_text_primary))
@@ -1200,15 +1240,14 @@ class Registro : AppCompatActivity() {
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply {
-                topMargin = 32
-                bottomMargin = 32
+                topMargin = resources.getDimensionPixelSize(R.dimen.registro_margen)
+                bottomMargin = topMargin
             }
         }
         // Crear RecyclerView para el carrusel
         val recyclerView = RecyclerView(this)
-        recyclerView.layoutParams = RecyclerView.LayoutParams(
-            RecyclerView.LayoutParams.MATCH_PARENT,
-            400 // Altura fija para el carrusel
+        recyclerView.layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         )
         // Configurar LayoutManager horizontal con centrado
         val layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
@@ -1226,7 +1265,7 @@ class Registro : AppCompatActivity() {
         recyclerView.adapter = adapter
         // Scroll a la edad por defecto (18)
         recyclerView.post {
-            layoutManager.scrollToPosition(0)
+            layoutManager.scrollToPosition((edadSeleccionada - 18).coerceAtLeast(0))
         }
         // Agregar vistas al contenedor
         contenedorEdad.addView(txtEdadSeleccionada)
@@ -1241,10 +1280,8 @@ class Registro : AppCompatActivity() {
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply {
-                topMargin = 32
-                leftMargin = 32
-                rightMargin = 32
-                bottomMargin = 32
+                val margen = resources.getDimensionPixelSize(R.dimen.registro_margen)
+                setMargins(margen, margen, margen, margen)
             }
             cornerRadius = 20
             setOnClickListener {
@@ -1266,17 +1303,15 @@ class Registro : AppCompatActivity() {
         // Ocultar RecyclerView principal
         binding.recyclerOpciones.visibility = View.GONE
         // Eliminar contenedor anterior si existe
-        val existing = binding.contenedorInferior.findViewWithTag<View>("edad_container")
-        existing?.let { binding.contenedorInferior.removeView(it) }
         contenedorEdad.tag = "edad_container"
-        binding.contenedorInferior.addView(contenedorEdad, binding.contenedorInferior.childCount - 1)
+        binding.contenedorContenido.addView(contenedorEdad)
         mostrarContenedorInferior()
     }
     inner class EdadAdapter(
         private val edades: List<Int>,
         private val onItemClick: (Int) -> Unit
     ) : RecyclerView.Adapter<EdadAdapter.EdadViewHolder>() {
-        private var selectedPosition = 0
+        private var selectedPosition = (edadSeleccionada - 18).coerceAtLeast(0)
         inner class EdadViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
             private val txtEdad: TextView = itemView.findViewById(R.id.txtEdad)
             private val txtEdadUnidad: TextView = itemView.findViewById(R.id.txtEdadUnidad)
@@ -1401,23 +1436,5 @@ class Registro : AppCompatActivity() {
     }
 
 
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
-        val data = intent?.data
-        Log.d("TIKTOK", "==============================")
-        Log.d("TIKTOK", "Intent recibido: $data")
-        val code = data?.getQueryParameter("code")
-        val state = data?.getQueryParameter("state")
-        if (code != null) {
-            Log.d("TIKTOK", "✅ CODE RECIBIDO:")
-            Log.d("TIKTOK", code)
-        } else {
-            Log.e("TIKTOK", "❌ No se recibió code")
-        }
-        if (state != null) {
-            Log.d("TIKTOK", "STATE:")
-            Log.d("TIKTOK", state)
-        }
-        Log.d("TIKTOK", "==============================")
-    }
+
 }

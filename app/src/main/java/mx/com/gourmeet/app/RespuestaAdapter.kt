@@ -4,7 +4,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
+import mx.com.gourmeet.app.cargarAvatar
 import mx.com.gourmeet.app.OnComentarioClickListener
 import mx.com.gourmeet.app.R
 import mx.com.gourmeet.app.data.models.RespuestaComentario
@@ -70,21 +70,7 @@ class RespuestaAdapter(
         // Imagen
         //----------------------------------------
 
-        if (!respuesta.usuario.foto.isNullOrEmpty()) {
-
-            Glide.with(holder.itemView.context)
-                .load(respuesta.usuario.foto)
-                .placeholder(R.drawable.ic_user)
-                .error(R.drawable.ic_user)
-                .circleCrop()
-                .into(holder.binding.imgUsuarioRespuesta)
-
-        } else {
-
-            holder.binding.imgUsuarioRespuesta
-                .setImageResource(R.drawable.ic_user)
-
-        }
+        holder.binding.imgUsuarioRespuesta.cargarAvatar(respuesta.usuario.foto)
 
         //----------------------------------------
         // Mostrar acciones solo si es del usuario

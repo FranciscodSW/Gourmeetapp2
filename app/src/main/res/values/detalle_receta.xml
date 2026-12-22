@@ -1,0 +1,6 @@
+<resources>
+    <string name="completa_tu_comida">Completa tu comida</string>
+    <string name="error_relacionadas">No se pudieron cargar las recetas relacionadas. Toca para reintentar.</string>
+    <dimen name="detalle_alto_foto">300dp</dimen>
+    <dimen name="detalle_margen_superior">0dp</dimen>
+</resources>

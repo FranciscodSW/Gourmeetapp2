@@ -1,0 +1,4 @@
+<resources>
+    <!-- Las notificaciones internas se sincronizan independientemente de FCM. -->
+    <bool name="gm_push_habilitado">false</bool>
+</resources>

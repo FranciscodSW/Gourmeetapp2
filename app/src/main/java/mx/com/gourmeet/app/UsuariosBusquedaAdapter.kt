@@ -3,7 +3,7 @@ package mx.com.gourmeet.app
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
+
 import mx.com.gourmeet.app.data.models.UsuarioBusqueda
 import mx.com.gourmeet.app.databinding.ItemUsuarioBusquedaBinding
 
@@ -24,20 +24,7 @@ class UsuariosBusquedaAdapter(
             binding.txtCorreoUsuario.text =
                 usuario.CLI_CORREO
 
-            if (!usuario.FotoUsuario.isNullOrEmpty()) {
-
-                Glide.with(binding.imgFotoUsuario.context)
-                    .load(usuario.FotoUsuario)
-                    .placeholder(R.drawable.ic_user)
-                    .error(R.drawable.ic_user)
-                    .circleCrop()
-                    .into(binding.imgFotoUsuario)
-
-            } else {
-                binding.imgFotoUsuario.setImageResource(
-                    R.drawable.ic_user
-                )
-            }
+            binding.imgFotoUsuario.cargarAvatar(usuario.FotoUsuario)
 
             binding.btnInvitarUsuario.setOnClickListener {
                 onInvitar(usuario)

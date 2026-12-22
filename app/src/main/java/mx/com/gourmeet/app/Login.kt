@@ -9,7 +9,7 @@ import android.text.Spanned
 import android.text.TextPaint
 import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
-import android.util.Log
+
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AccelerateDecelerateInterpolator
@@ -249,7 +249,7 @@ class Login : AppCompatActivity() {
                         val nombre = obj?.getString("name") ?: ""
                         val correo = obj?.optString("email", null)
 
-                        Log.d("FACEBOOK", "ID: $facebookId")
+
 
                         // 🔥 AQUÍ LLAMAS TU API
                        // loginUsuarioFacebook(correo, facebookId)
@@ -398,15 +398,11 @@ class Login : AppCompatActivity() {
         animatorSet.start()
     }
     fun loginUsuario(usuario: String, password: String) {
+        if (!btnLogin.isEnabled) return
+        btnLogin.isEnabled = false
         lifecycleScope.launch {
             try {
-                val request = Login(
-                    usuario = usuario,
-                    password = password
-                )
-
-                val response =
-                    ApiClient.apiService.loginUsuario(request)
+                val response = iniciarSesionTradicional(applicationContext, usuario, password)
 
                 if (response.success) {
 
@@ -417,17 +413,7 @@ class Login : AppCompatActivity() {
                         "Bienvenido ${usuarioLogueado?.nombre}",
                         Toast.LENGTH_LONG
                     ).show()
-                    SesionUsuario.guardarSesion(
-                        context = this@Login,
-                        id = usuarioLogueado!!.id,
-                        nombre = usuarioLogueado.nombre,
-                        correo = usuarioLogueado.correo,
-                        foto = usuarioLogueado.foto,
-                        origen = usuarioLogueado.origen,
-                        nivel = usuarioLogueado.nivel ?: 1,
-                        puntos = usuarioLogueado.puntos ?: 0,
-                        edad = usuarioLogueado.edad ?: 0
-                    )
+
                     ocultarPaginaAnterior()
                 } else {
                     Toast.makeText(
@@ -436,13 +422,12 @@ class Login : AppCompatActivity() {
                         Toast.LENGTH_LONG
                     ).show()
                 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
-
-                Toast.makeText(
-                    this@Login,
-                    "Error de conexión",
-                    Toast.LENGTH_LONG
-                ).show()
+                Toast.makeText(this@Login, ApiClient.mensaje(e), Toast.LENGTH_LONG).show()
+            } finally {
+                btnLogin.isEnabled = true
 
             }
 
@@ -496,8 +481,8 @@ class Login : AppCompatActivity() {
                         puntos = usuario.puntos ?:0,
                         edad = usuario.edad ?: 0
                     )
-                    Log.d("LOGIN", "Nivel: ${usuario.nivel}")
-                    Log.d("LOGIN", "Puntos: ${usuario.puntos}")
+
+
                     //--------------------------------------------------
                     // MENSAJE
                     //--------------------------------------------------

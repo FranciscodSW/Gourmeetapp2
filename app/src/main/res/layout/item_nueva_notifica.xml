@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content"
-    android:layout_marginVertical="6dp" android:clickable="true" android:focusable="true"
-    app:cardBackgroundColor="@color/gm_surface" app:cardCornerRadius="18dp"
-    app:strokeColor="@color/gm_border" app:strokeWidth="1dp">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:id="@+id/tarjetaAviso"
+        android:layout_width="0dp" android:layout_height="wrap_content"
+        app:layout_constraintWidth_max="600dp" app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginVertical="6dp"
+        android:background="@drawable/bg_tarjeta_aviso"
+        android:foreground="?attr/selectableItemBackground"
+        android:orientation="vertical" android:padding="16dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
             <ImageView android:id="@+id/imgIconoHogar" android:layout_width="48dp" android:layout_height="48dp"
                 android:importantForAccessibility="no" />
@@ -12,27 +17,36 @@
                 android:layout_marginStart="12dp" android:orientation="vertical">
                 <TextView android:id="@+id/notifRemitente" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/caviardreams" android:textColor="@color/gm_text_primary" android:textStyle="bold" android:textSize="17sp" />
                 <TextView android:id="@+id/txtMensajeHogar" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/caviardreams" android:textColor="@color/gm_text_secondary" android:layout_marginTop="2dp" />
-                <TextView android:id="@+id/notifHogar" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/caviardreams" android:textColor="@color/gm_text_primary" android:textStyle="bold" />
+                <LinearLayout android:id="@+id/filaHogar" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginTop="4dp">
+                    <ImageView android:layout_width="18dp" android:layout_height="18dp"
+                        android:importantForAccessibility="no" android:src="@drawable/ic_casa_azul" app:tint="@color/gm_primary"/>
+                    <TextView android:id="@+id/notifHogar" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:fontFamily="@font/caviardreams" android:textColor="@color/gm_text_primary" android:textStyle="bold" />
+                </LinearLayout>
                 <TextView android:id="@+id/notifTiempo" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/caviardreams" android:textColor="@color/gm_text_secondary" android:layout_marginTop="6dp" android:textSize="13sp" />
             </LinearLayout>
-            <TextView android:id="@+id/notifNueva" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/caviardreams"
-                android:layout_marginStart="8dp" android:text="@string/notif_nueva"
-                android:textColor="@color/gm_selected_text" android:textStyle="bold" />
+            <View android:id="@+id/notifNueva" android:layout_width="9dp" android:layout_height="9dp"
+                android:layout_marginStart="8dp" android:layout_marginTop="4dp"
+                android:contentDescription="@string/notif_nueva" android:background="@drawable/punto_aviso"/>
         </LinearLayout>
 
         <TextView android:id="@+id/notifRespuesta" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/caviardreams" android:textColor="@color/gm_accent" android:layout_marginTop="8dp" android:textStyle="bold" />
 
-        <androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/contenedorBotonesHogar" android:layout_width="match_parent" android:layout_height="wrap_content">
-            <androidx.constraintlayout.helper.widget.Flow android:layout_width="match_parent" android:layout_height="wrap_content"
-                app:constraint_referenced_ids="btnGuardarMiembros,btnCancelarMiembros"
-                app:flow_wrapMode="chain" app:flow_horizontalGap="8dp"
-                app:flow_verticalGap="4dp" app:flow_horizontalStyle="packed"
-                app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnGuardarMiembros" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/caviardreams"
-                android:text="@string/notif_aceptar" android:textAllCaps="false" android:minHeight="48dp" app:backgroundTint="@color/azulgourmeet" android:textColor="@color/gm_on_primary" android:textSize="19sp" android:textStyle="bold" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnCancelarMiembros" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="@font/caviardreams"
-                android:text="@string/notif_eliminar" android:textAllCaps="false" android:minHeight="48dp" app:backgroundTint="@color/gm_surface" app:strokeWidth="1dp" app:strokeColor="@color/gm_error" app:icon="@drawable/ic_basura" app:iconTint="@color/gm_error" android:textColor="@color/gm_error" />
-        </androidx.constraintlayout.widget.ConstraintLayout>
+        <LinearLayout android:id="@+id/contenedorBotonesHogar" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="10dp" android:baselineAligned="false">
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnGuardarMiembros"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginEnd="4dp" android:minHeight="48dp" android:paddingHorizontal="4dp"
+                android:fontFamily="@font/caviardreams" android:textStyle="bold" android:textAllCaps="false"
+                android:text="@string/notif_aceptar" android:textColor="@color/gm_on_primary"
+                app:backgroundTint="@color/gm_primary" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnCancelarMiembros"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginStart="4dp" android:minHeight="48dp" android:paddingHorizontal="4dp"
+                android:fontFamily="@font/caviardreams" android:textStyle="bold" android:textAllCaps="false"
+                android:text="@string/notif_eliminar" android:textColor="@color/gm_text_primary"
+                app:backgroundTint="@color/gm_surface" app:strokeColor="@color/gm_border" app:strokeWidth="1dp" />
+        </LinearLayout>
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

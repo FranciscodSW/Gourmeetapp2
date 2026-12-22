@@ -48,10 +48,9 @@
     <!-- GridLayout para avatares -->
     <GridLayout
         android:id="@+id/gridavatares"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:columnCount="3"
-        android:rowCount="3"
+        android:layout_gravity="center_horizontal"
         android:alignmentMode="alignMargins"
         android:padding="8dp"/>
 </LinearLayout>

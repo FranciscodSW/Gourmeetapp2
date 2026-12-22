@@ -66,6 +66,7 @@ class MiembrosHogarAdapter(
             // ELIMINAR
             // ==========================================
 
+            binding.btnEliminarMiembro.visibility = if (estado == "PENDIENTE") View.GONE else View.VISIBLE
             binding.btnEliminarMiembro.setOnClickListener {
                 onEliminar(miembro)
             }

@@ -1,0 +1,5 @@
+<resources>
+    <dimen name="registro_margen">16dp</dimen>
+    <dimen name="registro_avatar">76dp</dimen>
+    <dimen name="registro_imagen_final">300dp</dimen>
+</resources>

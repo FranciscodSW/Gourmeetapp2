@@ -1,18 +1,16 @@
 package mx.com.gourmeet.app
 
-import android.text.format.DateUtils
+import java.util.Locale
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
+
 import mx.com.gourmeet.app.databinding.ItemNuevaNotificaBinding
 
 internal class NotificacionesAdapter(
     private val notificaciones: List<NotificacionVisual>,
-    private val onAceptar: (NotificacionVisual) -> Unit,
-    private val onEliminar: (NotificacionVisual) -> Unit,
-    private val onAbrir: (NotificacionVisual) -> Unit
+    private val accion: (NotificacionVisual, Boolean?) -> Unit
 ) : RecyclerView.Adapter<NotificacionesAdapter.NotificacionViewHolder>() {
 
     inner class NotificacionViewHolder(
@@ -22,25 +20,23 @@ internal class NotificacionesAdapter(
         fun bind(notificacion: NotificacionVisual) {
             val context = binding.root.context
             binding.notifRemitente.text = notificacion.remitente
-            binding.txtMensajeHogar.text = notificacion.mensaje
+            val mensaje = notificacion.mensaje.removePrefix(notificacion.remitente + " ").trim()
+            binding.txtMensajeHogar.text = mensaje.replaceFirstChar { it.uppercase() }
+            binding.txtMensajeHogar.visibility = if (mensaje.isBlank() || mensaje == notificacion.remitente) View.GONE else View.VISIBLE
             binding.notifHogar.text = notificacion.hogar
-            binding.notifHogar.visibility =
+            binding.filaHogar.visibility =
                 if (notificacion.hogar.isNullOrBlank()) View.GONE else View.VISIBLE
-            binding.notifTiempo.text = DateUtils.getRelativeTimeSpanString(
-                notificacion.fechaMillis,
-                System.currentTimeMillis(),
-                DateUtils.MINUTE_IN_MILLIS
-            )
+            val minutos = ((System.currentTimeMillis() - notificacion.fechaMillis) / 60000).coerceAtLeast(0)
+            val (cantidad, unidad) = when {
+                minutos >= 1440 -> minutos / 1440 to "día"
+                minutos >= 60 -> minutos / 60 to "hora"
+                else -> minutos to "minuto"
+            }
+            val fecha = java.text.SimpleDateFormat("d MMM yyyy, HH:mm", Locale("es", "MX"))
+            val tiempo = if (cantidad == 0L) "Ahora" else "Hace $cantidad $unidad" + if (cantidad == 1L) "" else "s"
+            binding.notifTiempo.text = "$tiempo · ${fecha.format(java.util.Date(notificacion.fechaMillis))}"
             binding.notifNueva.visibility = if (notificacion.leida) View.GONE else View.VISIBLE
-            binding.root.strokeColor = context.getColor(
-                if (notificacion.leida) R.color.gm_border else R.color.gm_accent
-            )
-            Glide.with(binding.imgIconoHogar)
-                .load(notificacion.fotoResId ?: R.drawable.ic_icono_usuario)
-                .placeholder(R.drawable.ic_icono_usuario)
-                .error(R.drawable.ic_icono_usuario)
-                .circleCrop()
-                .into(binding.imgIconoHogar)
+            binding.imgIconoHogar.cargarAvatar(notificacion.foto, R.drawable.ic_icono_usuario)
 
             val estado = when (notificacion.estadoInvitacion) {
                 "pendiente" -> R.string.notif_pendiente
@@ -50,11 +46,10 @@ internal class NotificacionesAdapter(
             }
             binding.notifRespuesta.text = estado?.let { context.getString(it) }.orEmpty()
             binding.notifRespuesta.visibility = if (estado == null) View.GONE else View.VISIBLE
-            binding.contenedorBotonesHogar.visibility =
-                if (notificacion.estadoInvitacion == "pendiente") View.VISIBLE else View.GONE
-            binding.root.setOnClickListener { onAbrir(notificacion) }
-            binding.btnGuardarMiembros.setOnClickListener { onAceptar(notificacion) }
-            binding.btnCancelarMiembros.setOnClickListener { onEliminar(notificacion) }
+            binding.contenedorBotonesHogar.visibility = if (notificacion.admiteRespuesta) View.VISIBLE else View.GONE
+            binding.tarjetaAviso.setOnClickListener { if (!notificacion.leida) accion(notificacion, null) }
+            binding.btnGuardarMiembros.setOnClickListener { accion(notificacion, true) }
+            binding.btnCancelarMiembros.setOnClickListener { accion(notificacion, false) }
         }
     }
 

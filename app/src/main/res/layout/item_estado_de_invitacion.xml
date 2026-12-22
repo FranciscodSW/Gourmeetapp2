@@ -15,7 +15,11 @@
         <TextView
             android:id="@+id/txtNombreMiembro"
             android:layout_width="110dp"
-            android:layout_height="42dp"
+            android:layout_height="33dp"
+            android:paddingStart="6dp"
+            android:paddingEnd="28dp"
+            android:maxLines="1"
+            android:ellipsize="end"
             android:background="@drawable/bg_usuario_hogar"
             android:elevation="2dp"
             android:fontFamily="@font/caviardreams"

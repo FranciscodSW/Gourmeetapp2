@@ -22,9 +22,11 @@ class AdapterResultados(
     private val proveedores = mutableListOf<Proveedor>()
     private val tarjetasProveedores = ProveedorAdapter(proveedores, onClick = onProveedor)
     private var inicio = false
+    private var cocina: SeccionResultados? = null
+    private var porcentajes = emptyMap<Int, Int>()
     private var buscando = false
     private val mostrarProveedores: Boolean
-        get() = inicio && !buscando && secciones.isNotEmpty() && proveedores.isNotEmpty()
+        get() = inicio && !buscando && proveedores.isNotEmpty()
 
     init {
         stateRestorationPolicy = StateRestorationPolicy.PREVENT_WHEN_EMPTY
@@ -67,7 +69,8 @@ class AdapterResultados(
             }
             titulo.text = seccion?.titulo ?: itemView.context.getString(R.string.proveedores_para_ti)
             if (seccion != null) {
-                rv.adapter = CoincidenciaAdapter(seccion.recetas.toMutableList(), onClick)
+                rv.adapter = CoincidenciaAdapter(seccion.recetas.toMutableList(), onClick,
+                    if (seccion === cocina) porcentajes else emptyMap())
             } else if (rv.adapter !== tarjetasProveedores) {
                 rv.adapter = tarjetasProveedores
             }
@@ -81,7 +84,9 @@ class AdapterResultados(
         }
 
         private fun actualizarExpansion(animar: Boolean) {
-            val contraida = estado.getBoolean(clave)
+            val disponible = (rv.adapter?.itemCount ?: 0) > 0
+            itemView.visibility = if (disponible) View.VISIBLE else View.GONE
+            val contraida = estado.getBoolean(clave) || !disponible
             val angulo = if (contraida) 0f else 180f
             rv.visibility = if (contraida) View.GONE else View.VISIBLE
             val accion = if (contraida) R.string.expandir_seccion else R.string.contraer_seccion
@@ -100,8 +105,8 @@ class AdapterResultados(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         // La segunda fila de Inicio tiene su propio adaptador, sin recetas ficticias.
         val fila = when {
-            !mostrarProveedores || position == 0 -> secciones[position]
-            position == 1 -> null
+            !mostrarProveedores || position == 0 && secciones.isNotEmpty() -> secciones[position]
+            position == 1 || secciones.isEmpty() -> null
             else -> secciones[position - 1]
         }
         holder.bind(fila)
@@ -112,7 +117,8 @@ class AdapterResultados(
     fun actualizar(lista: List<SeccionResultados>, esInicio: Boolean = false) {
         inicio = esInicio
         secciones.clear()
-        secciones.addAll(lista)
+        secciones.addAll(lista.filter { !it.recetas.isNullOrEmpty() })
+        insertarCocina()
         notifyDataSetChanged()
     }
 
@@ -138,14 +144,37 @@ class AdapterResultados(
         tarjetasProveedores.notifyItemRangeChanged(0, proveedores.size)
     }
 
+    private fun insertarCocina() {
+        val fila = cocina ?: return
+        if (inicio && !buscando && !fila.recetas.isNullOrEmpty()) {
+            secciones.add(minOf(2, secciones.size), fila)
+        }
+    }
+
+    fun actualizarCocina(fila: SeccionResultados?, cobertura: Map<Int, Int>) {
+        if (cocina == fila && porcentajes == cobertura) return
+        val posicion = secciones.indexOfFirst { it === cocina }
+        if (posicion >= 0) secciones.removeAt(posicion)
+        cocina = fila
+        porcentajes = cobertura
+        insertarCocina()
+        if (inicio && !buscando) notifyDataSetChanged()
+    }
+
     fun indicarBusqueda(activa: Boolean) {
+        if (buscando == activa) return
         val visible = mostrarProveedores
         buscando = activa
-        actualizarVisibilidad(visible)
+        if (inicio && cocina != null) {
+            secciones.removeAll { it === cocina }
+            insertarCocina()
+            notifyDataSetChanged()
+        } else actualizarVisibilidad(visible)
     }
 
     private fun actualizarVisibilidad(antes: Boolean) {
         if (antes == mostrarProveedores) return
-        if (mostrarProveedores) notifyItemInserted(1) else notifyItemRemoved(1)
+        val indice = minOf(1, secciones.size)
+        if (mostrarProveedores) notifyItemInserted(indice) else notifyItemRemoved(indice)
     }
 }

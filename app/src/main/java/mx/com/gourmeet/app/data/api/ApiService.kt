@@ -10,7 +10,10 @@ interface ApiService {
     @POST("usuario/RegistroUsuario.php")
     suspend fun registrarUsuario(
         @Body request: UsuarioRegistro
-    ): AuthResponse
+    ): RespuestaRegistro
+    @POST("usuario/logout.php")
+    suspend fun logout(@Body datos: Map<String, String> = emptyMap()): retrofit2.Response<RespuestaSalida>
+
     @POST("usuario/login_usuario.php")
     suspend fun loginUsuario(
         @Body request: Login
@@ -270,6 +273,13 @@ interface ApiService {
     suspend fun agregarMiembroHogar(
         @Body request: AgregarMiembroHogarRequest
     ): AgregarMiembroHogarResponse
+
+    @POST("notificaciones/dispositivo_fcm.php")
+    suspend fun dispositivoFcm(@Body datos: Map<String, String>): RespuestaFcm
+
+
+    @POST("notificaciones/notificaciones_usuarios.php")
+    suspend fun notificacionesUsuarios(@Body request: NotificacionesUsuariosRequest): NotificacionesUsuariosResponse
 
     @POST("notificaciones/marcar_notificacion_leida.php")
     suspend fun marcarNotificacionLeida(

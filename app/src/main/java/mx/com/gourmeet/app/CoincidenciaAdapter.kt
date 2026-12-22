@@ -12,7 +12,8 @@ import mx.com.gourmeet.app.data.models.RecetaconFiltro
 
 class CoincidenciaAdapter(
     private val lista: MutableList<RecetaconFiltro>,
-    private val onClick: ((RecetaconFiltro) -> Unit)? = null
+    private val onClick: ((RecetaconFiltro) -> Unit)? = null,
+    private val porcentajes: Map<Int, Int> = emptyMap()
 ) : RecyclerView.Adapter<CoincidenciaAdapter.ViewHolder>() {
 
     inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -37,7 +38,15 @@ class CoincidenciaAdapter(
         val rvIngredientes =
             itemView.findViewById<RecyclerView>(R.id.rvIngredientes)
 
+        private val cobertura = itemView.findViewById<TextView>(R.id.txtCoincidencia)
+
         fun bind(receta: RecetaconFiltro) {
+            val porcentaje = porcentajes[receta.REC_ID]
+            (cobertura.parent as View).visibility = if (porcentaje == null) View.GONE else View.VISIBLE
+            cobertura.text = porcentaje?.let { "$it%" }
+            cobertura.contentDescription = porcentaje?.let {
+                itemView.context.getString(R.string.cobertura_ingredientes, it)
+            }
 
             txtTitulo.text = receta.REC_NOMBRE
 

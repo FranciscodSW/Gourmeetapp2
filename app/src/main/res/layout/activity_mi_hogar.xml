@@ -184,7 +184,7 @@
                             android:layout_height="45dp"
                             android:layout_gravity="center"
                             android:src="@drawable/ic_calendario"
-                            app:tint="@color/gm_on_primary"
+                            app:tint="@color/gm_primary"
                             android:translationZ="10dp" />
 
                     </FrameLayout>
@@ -245,7 +245,7 @@
                             android:layout_height="45dp"
                             android:layout_gravity="center"
                             android:src="@drawable/ic_refri_azul"
-                            app:tint="@color/gm_on_primary"
+                            app:tint="@color/gm_primary"
                             android:translationZ="10dp" />
 
                     </FrameLayout>

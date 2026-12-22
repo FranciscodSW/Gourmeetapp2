@@ -13,5 +13,6 @@ data class MiembroHogar(
     val HOG_USU_NOMBRE: String?,
     val HOG_USU_CORREO: String?,
     val HOG_USU_ESTADO: String,
-    val HOG_USU_ROL: String
+    val HOG_USU_ROL: String,
+    val FotoUsuario: String? = null
 )

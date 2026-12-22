@@ -15,6 +15,11 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.ViewModelProvider
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+
 import com.bumptech.glide.Glide
 import mx.com.gourmeet.app.databinding.FragmentDetalleRecetaBinding
 import kotlinx.coroutines.launch
@@ -107,6 +112,14 @@ class DetalleRecetaFragment : Fragment() {
         savedInstanceState: Bundle?
     ) {
         super.onViewCreated(view, savedInstanceState)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.scrollView) { scroll, insets ->
+            val limites = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+
+            scroll.setPadding(maxOf(1.dp, limites.left), maxOf(30.dp, limites.top) + 1.dp,
+                maxOf(1.dp, limites.right), maxOf(1.dp, limites.bottom))
+            insets
+        }
+        pasoActual = savedInstanceState?.getInt("pasoActual") ?: 0
         cargarFotoUsuario()
         cargarMiComentario()
         cargarDetalle()
@@ -1037,9 +1050,32 @@ class DetalleRecetaFragment : Fragment() {
         binding.containerTodosLosPasos.visibility = View.VISIBLE
 
     }
+    private fun mostrarRelacionadas(nombre: String) {
+        val modelo = ViewModelProvider(this)[RecetasRelacionadas::class.java]
+        val titulo = getString(R.string.completa_tu_comida)
+        val adaptador = AdapterResultados(mutableListOf(), modelo.posicion, onProveedor = {}) { receta ->
+            if (isResumed && receta.REC_ID != recetaId) {
+                startActivity(Intent(requireContext(), DetalleRecetaActivity::class.java)
+                    .putExtra(ARG_RECETA, receta.REC_ID))
+            }
+        }
+        binding.relacionadas.layoutManager = LinearLayoutManager(requireContext())
+        binding.relacionadas.adapter = adaptador
+        binding.errorRelacionadas.setOnClickListener { modelo.cargar(recetaId, nombre, reintentar = true) }
+        modelo.resultado.observe(viewLifecycleOwner) { resultado ->
+            val lista = resultado?.recetas.orEmpty()
+            binding.cardComplementar.isVisible = resultado == null || resultado.error || lista.isNotEmpty()
+            binding.cargandoRelacionadas.isVisible = resultado == null
+            binding.errorRelacionadas.isVisible = resultado?.error == true
+            binding.relacionadas.isVisible = lista.isNotEmpty()
+            if (lista.isNotEmpty()) adaptador.actualizar(listOf(SeccionResultados(titulo, lista)))
+        }
+        modelo.cargar(recetaId, nombre)
+    }
+
     private fun cargarDetalle() {
 
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
 
             try {
 
@@ -1056,36 +1092,31 @@ class DetalleRecetaFragment : Fragment() {
                         .load(receta.FotoReceta)
                         .placeholder(R.drawable.ic_logo_circular)
                         .error(R.drawable.ic_logo_circular)
-                        .into(binding.imgHeaderReceta)
-                    binding.txtTitulo.text = receta.REC_NOMBRE
-                    binding.tvRecetaDescripcion.text =
+                        .into(binding.superior.contenido.imgHeaderReceta)
+                    mostrarRelacionadas(receta.REC_NOMBRE)
+                binding.txtTitulo.text = receta.REC_NOMBRE
+                    binding.superior.contenido.tvRecetaDescripcion.text =
                         receta.REC_DESCRIPCION
-                    binding.tvDatoGourmet.text =
+                    binding.superior.contenido.tvDatoGourmet.text =
                         receta.REC_DATOGOUMEET
-                    binding.txtTiempo.text =
+                    binding.superior.contenido.txtTiempo.text =
                         receta.REC_TIEMPO_PREPARACION
-                    binding.txtCosto.text = "-"
-                    binding.txtNivel.text =
+                    binding.superior.contenido.txtCosto.text = "-"
+                    binding.superior.contenido.txtNivel.text =
                         receta.Dificultad
-                    binding.txtTipo.text =
+                    binding.superior.contenido.txtTipo.text =
                         receta.Categoria
-                    binding.txtCalificacion.text =
+                    binding.superior.contenido.txtCalificacion.text =
                         String.format("%.1f", response.calificacion.promedio)
-                    binding.ratingReceta.rating =
+                    binding.superior.contenido.ratingReceta.rating =
                         response.calificacion.promedio.toFloat()
-                    binding.rvIngredientes.layoutManager =
+                    binding.superior.contenido.rvIngredientes.layoutManager =
                         LinearLayoutManager(
                             requireContext(),
                             LinearLayoutManager.HORIZONTAL,
                             false
                         )
-                    binding.rvIngredientes.layoutManager =
-                        LinearLayoutManager(
-                            requireContext(),
-                            LinearLayoutManager.HORIZONTAL,
-                            false
-                        )
-                    binding.rvIngredientes.adapter =
+                    binding.superior.contenido.rvIngredientes.adapter =
                         IngredienteRecetaAdapter(
                             response.ingredientes.map { ingrediente ->
                                 IngredienteReceta(
@@ -1098,7 +1129,7 @@ class DetalleRecetaFragment : Fragment() {
                         )
                     pasos = response.preparacion
 
-                    pasoActual = 0
+                pasoActual = pasoActual.coerceIn(0, pasos.lastIndex.coerceAtLeast(0))
                     crearIndicadores()
                     mostrarPaso()
                     val video = response.receta.REC_ENLACEYOUTUBE
@@ -1208,7 +1239,7 @@ class DetalleRecetaFragment : Fragment() {
                         )
                         ?.firstOrNull()
                         ?: return
-                    Log.d("VOZ", "Texto reconocido: $texto")
+
                     // Analizar el texto reconocido
                     val comando = administradorComandosVoz.analizarTexto(texto)
                     // Ejecutar el comando encontrado
@@ -1325,7 +1356,7 @@ class DetalleRecetaFragment : Fragment() {
         textToSpeech?.stop()
     }
     private fun iniciarEscucha() {
-        if (escuchando) return
+        if (escuchando || !escuchaContinua || !isResumed) return
         escuchando = true
         speechRecognizer?.startListening(recognizerIntent)
     }
@@ -1470,19 +1501,7 @@ class DetalleRecetaFragment : Fragment() {
     }
     private fun cargarFotoUsuario() {
 
-        val foto = SesionUsuario.obtenerFoto(requireContext())
-
-        if (!foto.isNullOrEmpty()) {
-
-            Glide.with(this)
-                .load(foto)
-                .placeholder(R.drawable.ic_user)
-                .error(R.drawable.ic_user)
-                .circleCrop()
-                .into(binding.imgUsuarioComentario)
-        } else {
-            binding.imgUsuarioComentario.setImageResource(R.drawable.ic_user)
-        }
+        binding.imgUsuarioComentario.cargarAvatar(SesionUsuario.obtenerFoto(requireContext()))
     }
     private fun enviarComentario() {
 
@@ -1937,7 +1956,24 @@ class DetalleRecetaFragment : Fragment() {
         binding.btnComentar.alpha =
             if (habilitar) 1f else 0.5f
     }
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt("pasoActual", pasoActual)
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onStop() {
+        if (lecturaActiva) binding.btnParlante.performClick()
+        if (escuchaContinua) binding.btnVoz.performClick()
+        super.onStop()
+    }
+
     override fun onDestroyView() {
+        animatorSet?.cancel()
+        speechRecognizer?.destroy()
+        speechRecognizer = null
+        textToSpeech?.shutdown()
+        textToSpeech = null
+        binding.relacionadas.adapter = null
         super.onDestroyView()
         _binding = null
     }
@@ -2049,10 +2085,7 @@ class DetalleRecetaFragment : Fragment() {
 
             try {
 
-                Log.d(
-                    "FAVORITO",
-                    "Verificando favorito - CLI_ID: $cliId REC_ID: $recetaId"
-                )
+
 
                 val response =
                     ApiClient.apiService.verificarFavorito(

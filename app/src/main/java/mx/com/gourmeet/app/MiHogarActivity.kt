@@ -284,8 +284,7 @@ class MiHogarActivity : AppCompatActivity() {
 
                     mostrarConHogar()
                     cargarMiembrosHogar(respuesta.hogar.HOG_ID)
-                    mostrarConHogar()
-                    cargarMiembrosHogar(respuesta.hogar.HOG_ID)
+
                 } else {
 
                     mostrarSinHogar()
@@ -293,15 +292,23 @@ class MiHogarActivity : AppCompatActivity() {
 
             } catch (e: Exception) {
 
-                e.printStackTrace()
+                if (e is kotlinx.coroutines.CancellationException) throw e
 
                 makeText(
                     this@MiHogarActivity,
-                    "Error al consultar el hogar",
+                ApiClient.mensaje(e),
                     Toast.LENGTH_SHORT
                 ).show()
 
-                mostrarSinHogar()
+                // Una consulta fallida no demuestra que el usuario carezca de hogar.
+                binding.sincuenta.visibility = View.GONE
+                binding.vista2.visibility = View.GONE
+                com.google.android.material.dialog.MaterialAlertDialogBuilder(this@MiHogarActivity)
+                    .setMessage(ApiClient.mensaje(e))
+                    .setNegativeButton(R.string.notif_volver) { _, _ -> finish() }
+                    .setPositiveButton(R.string.notif_reintentar) { _, _ -> cargarHogar() }
+                    .setOnCancelListener { finish() }
+                    .show()
             }
         }
     }
@@ -579,14 +586,14 @@ class MiHogarActivity : AppCompatActivity() {
 
             } catch (e: Exception) {
 
-                e.printStackTrace()
+                if (e is kotlinx.coroutines.CancellationException) throw e
 
                 dialogBinding.recyclerUsuariosBusqueda.visibility =
                     View.GONE
 
                 makeText(
                     this@MiHogarActivity,
-                    "Error al buscar usuarios",
+                    ApiClient.mensaje(e),
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -803,70 +810,22 @@ class MiHogarActivity : AppCompatActivity() {
             }
     }
 
-    private fun invitarUsuarioAlHogar(
-        usuario: UsuarioBusqueda
-    ) {
+    private val invitacionesConfirmadas = mutableMapOf<Pair<Int, Int>, MiembroHogar>()
+    private var enviandoInvitaciones = false
 
-        val cliIdPropietario = obtenerCliId()
-
-        val hogar = hogarActual
-
-        if (cliIdPropietario == null) {
-
-            makeText(
-                this,
-                "No se pudo identificar al usuario",
-                Toast.LENGTH_SHORT
-            ).show()
-
-            return
-        }
-
-        if (hogar == null) {
-
-            makeText(
-                this,
-                "No se encontró el hogar",
-                Toast.LENGTH_SHORT
-            ).show()
-
-            return
-        }
-
-        lifecycleScope.launch {
-
-            try {
-
-                val respuesta =
-                    ApiClient.apiService.invitarUsuarioHogar(
-                        hogar.HOG_ID,
-                        cliIdPropietario,
-                        usuario.CLI_ID
-                    )
-
-                Toast.makeText(
-                    this@MiHogarActivity,
-                    respuesta.mensaje,
-                    Toast.LENGTH_SHORT
-                ).show()
-
-                if (respuesta.success) {
-
-                    // Por ahora solamente confirmamos
-                    // que la invitación fue enviada.
-
-                }
-
-            } catch (e: Exception) {
-
-                e.printStackTrace()
-
-                makeText(
-                    this@MiHogarActivity,
-                    "Error al enviar la invitación",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
+    private suspend fun invitarSeleccion(hogar: Int, seleccion: List<UsuarioBusqueda>) {
+        val propietario = SesionUsuario.obtenerId(this)
+        check(propietario > 0)
+        for (usuario in seleccion.distinctBy { it.CLI_ID }) {
+            if (propietario != SesionUsuario.obtenerId(this)) return
+            val respuesta = ApiClient.apiService.agregarMiembroHogar(
+                AgregarMiembroHogarRequest(hogar, propietario, usuario.CLI_ID))
+            check(respuesta.success && respuesta.CLI_ID == usuario.CLI_ID && respuesta.HOG_ID == hogar &&
+                respuesta.HOG_USU_ESTADO == "PENDIENTE" && respuesta.NOT_ESTADO == "PENDIENTE" &&
+                (respuesta.NOT_ID ?: 0) > 0 && (respuesta.HOG_USU_ID ?: 0) > 0)
+            invitacionesConfirmadas[hogar to usuario.CLI_ID] = MiembroHogar(
+                requireNotNull(respuesta.HOG_USU_ID), hogar, usuario.CLI_ID, usuario.CLI_NOMBRE,
+                usuario.CLI_CORREO, "PENDIENTE", "MIEMBRO", usuario.FotoUsuario)
         }
     }
 
@@ -3214,10 +3173,7 @@ class MiHogarActivity : AppCompatActivity() {
 
             try {
 
-                Log.d(
-                    "INGREDIENTE",
-                    "Buscando clasificación: $busqueda"
-                )
+
 
                 val respuesta =
                     ApiClient.apiService
@@ -3324,10 +3280,7 @@ class MiHogarActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
 
-                Log.d(
-                    "ALACENA_ING",
-                    "Consultando ingredientes. ALC_ID=$alcId, CLI_ID=$clienteId"
-                )
+
 
                 val request = ListarIngredientesAlacenaRequest(
                     ALC_ID = alcId,
@@ -4668,6 +4621,7 @@ class MiHogarActivity : AppCompatActivity() {
             return
         }
 
+
         guardandoHogar = true
 
         lifecycleScope.launch {
@@ -4864,25 +4818,7 @@ class MiHogarActivity : AppCompatActivity() {
                 // ENVIAR INVITACIONES
                 // ==========================================
 
-                val invitacionesCorrectas =
-                    enviarInvitacionesHogar(
 
-                        hogId = hogId,
-
-                        miembros =
-                            miembrosPendientes.toList()
-                    )
-
-                if (!invitacionesCorrectas) {
-
-                    makeText(
-                        this@MiHogarActivity,
-                        "No se pudieron enviar todas las invitaciones.",
-                        Toast.LENGTH_SHORT
-                    ).show()
-
-                    return@launch
-                }
                 // ==========================================
                 // GUARDAR INGREDIENTES TEMPORALES
                 // ==========================================
@@ -4931,6 +4867,21 @@ class MiHogarActivity : AppCompatActivity() {
                 // ACTUALIZAR HOGAR ACTUAL
                 // ==========================================
 
+                val pendientes = miembrosPendientes.toList()
+                val extras = cantidadNinos + cantidadAdultos + cantidadAdultosMayores
+                val resultado = try {
+                    if (extras > 0) {
+                        check(ApiClient.apiService.agregarMiembrosSinCuenta(
+                            CrearMiembrosHogarRequest(hogId, cantidadNinos, cantidadAdultos, cantidadAdultosMayores)
+                        ).success)
+                    }
+                    invitarSeleccion(hogId, pendientes)
+                    if (pendientes.isEmpty()) "Hogar creado correctamente." else "Hogar creado. Invitaciones pendientes."
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    "Hogar creado. Revisa los integrantes. " + ApiClient.mensaje(e)
+                }
                 cargarHogar()
 
                 // ==========================================
@@ -4956,17 +4907,17 @@ class MiHogarActivity : AppCompatActivity() {
 
                 makeText(
                     this@MiHogarActivity,
-                    "Hogar creado correctamente.",
+                    resultado,
                     Toast.LENGTH_SHORT
                 ).show()
 
             } catch (e: Exception) {
 
-                e.printStackTrace()
+                if (e is kotlinx.coroutines.CancellationException) throw e
 
                 makeText(
                     this@MiHogarActivity,
-                    "Error al crear el hogar: ${e.message}",
+                    ApiClient.mensaje(e),
                     Toast.LENGTH_LONG
                 ).show()
 
@@ -4985,60 +4936,7 @@ class MiHogarActivity : AppCompatActivity() {
         }
     }
 
-    private suspend fun enviarInvitacionesHogar(
-        hogId: Int,
-        miembros: List<UsuarioBusqueda>
-    ): Boolean {
 
-        for (usuario in miembros) {
-
-            try {
-
-                val cliIdPropietario =
-                    SesionUsuario.obtenerId(this)
-
-                if (cliIdPropietario <= 0) {
-
-                    makeText(
-                        this,
-                        "No se encontró el usuario propietario.",
-                        Toast.LENGTH_SHORT
-                    ).show()
-
-                    return false
-                }
-
-                val response =
-                    ApiClient.apiService.invitarUsuarioHogar(
-                        hogId,
-                        cliIdPropietario,
-                        usuario.CLI_ID
-                    )
-
-                if (!response.success) {
-
-                    makeText(
-                        this,
-                        "No se pudo invitar a ${usuario.CLI_NOMBRE}: ${response.mensaje}",
-                        Toast.LENGTH_SHORT
-                    ).show()
-
-                    return false
-                }
-            } catch (e: Exception) {
-
-                makeText(
-                    this,
-                    "Error al invitar a ${usuario.CLI_NOMBRE}: ${e.message}",
-                    Toast.LENGTH_LONG
-                ).show()
-
-                return false
-            }
-        }
-
-        return true
-    }
     private fun configurarListaMiembrosHogar() {
 
         binding.miembrosdelhogar.layoutManager =
@@ -5099,6 +4997,9 @@ class MiHogarActivity : AppCompatActivity() {
                 miembrosHogar.addAll(
                     response.miembros
                 )
+                val aceptados = response.miembros.mapNotNull { it.CLI_ID }.toSet()
+                invitacionesConfirmadas.keys.removeAll { it.first == hogId && it.second in aceptados }
+                miembrosHogar.addAll(invitacionesConfirmadas.values.filter { it.HOG_ID == hogId })
 
                 // ==========================================
                 // ACTUALIZAR ADAPTER
@@ -5121,11 +5022,11 @@ class MiHogarActivity : AppCompatActivity() {
 
             } catch (e: Exception) {
 
-                e.printStackTrace()
+                if (e is kotlinx.coroutines.CancellationException) throw e
 
                 makeText(
                     this@MiHogarActivity,
-                    "Error al cargar los miembros: ${e.message}",
+                    ApiClient.mensaje(e),
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -5248,7 +5149,7 @@ class MiHogarActivity : AppCompatActivity() {
 
                 makeText(
                     this@MiHogarActivity,
-                    "Error al eliminar miembro: ${e.message}",
+                    ApiClient.mensaje(e),
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -5400,15 +5301,11 @@ class MiHogarActivity : AppCompatActivity() {
 
                 } catch (e: Exception) {
 
-                    Log.e(
-                        "MiHogar",
-                        "Error cargando miembros del hogar",
-                        e
-                    )
+                    if (e is kotlinx.coroutines.CancellationException) throw e
 
                     makeText(
                         this@MiHogarActivity,
-                        "No se pudieron cargar los integrantes.",
+                        ApiClient.mensaje(e),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -5617,10 +5514,31 @@ class MiHogarActivity : AppCompatActivity() {
             // AQUÍ SÍ SE GUARDAN / INVITAN
             // ======================================
 
-            guardarNuevosMiembros(
-                nuevosMiembros,
-                bottomSheet
-            )
+            if (enviandoInvitaciones || hogar == null) return@setOnClickListener
+            val seleccion = nuevosMiembros.toList()
+            enviandoInvitaciones = true
+            btnGuardar.isEnabled = false
+            btnCancelar.isEnabled = false
+            bottomSheet.setCancelable(false)
+            val texto = btnGuardar.text
+            btnGuardar.text = "Enviando…"
+            lifecycleScope.launch {
+                try {
+                    invitarSeleccion(hogar.HOG_ID, seleccion)
+                    makeText(this@MiHogarActivity, "Invitación enviada. Pendiente de respuesta.", Toast.LENGTH_LONG).show()
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    makeText(this@MiHogarActivity, ApiClient.mensaje(e), Toast.LENGTH_LONG).show()
+                } finally {
+                    enviandoInvitaciones = false
+                    btnGuardar.text = texto
+                    btnGuardar.isEnabled = true
+                    btnCancelar.isEnabled = true
+                    bottomSheet.dismiss()
+                    if (!isDestroyed) cargarMiembrosHogar(hogar.HOG_ID)
+                }
+            }
         }
 
         // ==========================================
@@ -5701,143 +5619,20 @@ class MiHogarActivity : AppCompatActivity() {
 
             } catch (e: Exception) {
 
-                e.printStackTrace()
+                if (e is kotlinx.coroutines.CancellationException) throw e
 
                 recycler.visibility =
                     View.GONE
 
                 makeText(
                     this@MiHogarActivity,
-                    "Error al buscar usuarios",
+                ApiClient.mensaje(e),
                     Toast.LENGTH_SHORT
                 ).show()
             }
         }
     }
-    private fun guardarNuevosMiembros(
-        nuevosMiembros: List<UsuarioBusqueda>,
-        bottomSheet: BottomSheetDialog
-    ) {
 
-        val hogar = hogarActual
-
-        if (hogar == null) {
-
-            makeText(
-                this,
-                "No se encontró el hogar.",
-                Toast.LENGTH_SHORT
-            ).show()
-
-            return
-        }
-
-        if (nuevosMiembros.isEmpty()) {
-
-            makeText(
-                this,
-                "No hay nuevos integrantes.",
-                Toast.LENGTH_SHORT
-            ).show()
-
-            return
-        }
-
-        lifecycleScope.launch {
-
-            try {
-
-                val cliIdPropietario =
-                    SesionUsuario.obtenerId(this@MiHogarActivity)
-
-                if (cliIdPropietario <= 0) {
-
-                    makeText(
-                        this@MiHogarActivity,
-                        "No se encontró el usuario propietario.",
-                        Toast.LENGTH_SHORT
-                    ).show()
-
-                    return@launch
-                }
-
-
-                // ==========================================
-                // AGREGAR CADA USUARIO
-                // ==========================================
-
-                var agregados = 0
-
-                for (usuario in nuevosMiembros) {
-
-                    val request =
-                        AgregarMiembroHogarRequest(
-
-                            HOG_ID =
-                                hogar.HOG_ID,
-
-                            CLI_ID_PROPIETARIO =
-                                cliIdPropietario,
-
-                            CLI_ID =
-                                usuario.CLI_ID
-                        )
-
-
-                    val response =
-                        ApiClient.apiService
-                            .agregarMiembroHogar(
-                                request
-                            )
-
-
-                    if (response.success) {
-
-                        agregados++
-
-                    } else {
-
-                        makeText(
-                            this@MiHogarActivity,
-                            "${usuario.CLI_NOMBRE}: ${response.message}",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
-
-
-                // ==========================================
-                // SI SE AGREGÓ AL MENOS UNO
-                // ==========================================
-
-                if (agregados > 0) {
-
-                    makeText(
-                        this@MiHogarActivity,
-                        "$agregados integrante(s) agregado(s) correctamente.",
-                        Toast.LENGTH_SHORT
-                    ).show()
-
-                    bottomSheet.dismiss()
-
-                    // Recargar lista
-                    cargarMiembrosHogar(
-                        hogar.HOG_ID
-                    )
-                }
-
-            } catch (e: Exception) {
-
-                e.printStackTrace()
-
-                makeText(
-                    this@MiHogarActivity,
-                    "Error al guardar integrantes: ${e.message}",
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-        }
-    }
     private fun agregarNuevoMiembro(
         usuario: UsuarioBusqueda,
         recycler: RecyclerView

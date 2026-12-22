@@ -226,7 +226,7 @@
                     android:visibility="gone"
 
                     app:cardCornerRadius="13dp"
-                    app:cardBackgroundColor="#6685AFFF"
+                    app:cardBackgroundColor="@color/gm_primary"
                     app:cardElevation="2dp">
 
                     <TextView

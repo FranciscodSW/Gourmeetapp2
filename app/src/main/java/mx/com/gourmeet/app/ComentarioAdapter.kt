@@ -6,7 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
+
 import com.example.gourmeet.adapters.RespuestaAdapter
 import mx.com.gourmeet.app.databinding.ItemComentarioBinding
 import mx.com.gourmeet.app.data.models.*
@@ -159,20 +159,7 @@ class ComentarioAdapter(
         // Foto
         //----------------------------------------------------
 
-        if (!comentario.usuario.foto.isNullOrEmpty()) {
-
-            Glide.with(holder.itemView.context)
-                .load(comentario.usuario.foto)
-                .placeholder(R.drawable.ic_user)
-                .error(R.drawable.ic_user)
-                .circleCrop()
-                .into(holder.binding.imgUsuario)
-
-        } else {
-
-            holder.binding.imgUsuario.setImageResource(R.drawable.ic_user)
-
-        }
+        holder.binding.imgUsuario.cargarAvatar(comentario.usuario.foto)
         Log.d(
             "COMENTARIO",
             "id=${comentario.id} esMio=${comentario.esMio} estatus=${comentario.estatus}"

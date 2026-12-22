@@ -19,6 +19,8 @@ bin/
 gen/
 out/
 release/
+# Fuentes de Android de la variante release (no los APK generados).
+!/app/src/release/
 
 # Gradle files
 .gradle/

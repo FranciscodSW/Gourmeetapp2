@@ -71,7 +71,7 @@
 
             <!-- LUPA -->
 
-            <ImageView
+            <androidx.appcompat.widget.AppCompatImageView
                 android:layout_width="35dp"
                 android:layout_height="35dp"
                 android:layout_gravity="start|center_vertical"
@@ -94,6 +94,8 @@
                 android:inputType="text"
                 android:textSize="12sp"
                 android:textColor="@color/gm_text_primary"
+                android:textColorHint="@color/gm_hint"
+                android:textCursorDrawable="@drawable/cursor_hogar"
                 android:textColorHighlight="@color/gm_selected_background" />
 
         </FrameLayout>

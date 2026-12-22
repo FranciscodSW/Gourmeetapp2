@@ -8,9 +8,7 @@
     android:fillViewport="true"
     android:padding="1dp"
     android:background="@color/gm_surface"
-    android:paddingBottom="200dp"
-    android:scrollbars="vertical"
-    android:layout_marginTop="30dp">
+    android:scrollbars="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -30,319 +28,9 @@
             android:textColor="@color/gm_on_primary"
             android:textSize="24sp" />
 
-        <androidx.cardview.widget.CardView
-            android:layout_width="match_parent"
-            android:layout_height="260dp"
-            android:layout_marginStart="1dp"
-            android:layout_marginEnd="1dp"
-            android:layout_marginTop="0dp"
-            app:cardCornerRadius="18dp"
-            app:cardElevation="0dp">
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
-                <!-- Imagen de fondo -->
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="120dp"
-                    android:layout_gravity="top"
-                    android:background="@drawable/degradado_negro_superior"/>
-                <ImageView
-                    android:id="@+id/imgHeaderReceta"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:scaleType="centerCrop"
-                    />
-                <!-- contenido -->
-
-                <androidx.constraintlayout.widget.ConstraintLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent">
-
-                    <!-- ========================= -->
-                    <!-- TÍTULO -->
-                    <!-- ========================= -->
-
-                    <!-- ========================= -->
-                    <!-- COINCIDENCIA -->
-                    <!-- ========================= -->
-
-
-                    <!-- ========================= -->
-                    <!-- DATOS: INFERIOR IZQUIERDA -->
-                    <!-- ========================= -->
-
-                    <LinearLayout
-                        android:id="@+id/layoutDatos"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:layout_marginBottom="12dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toStartOf="parent">
-
-                        <!-- TIEMPO -->
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="10dp"
-                            android:gravity="center"
-                            android:orientation="vertical">
-
-                            <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
-                                android:src="@drawable/ic_clock_bg" />
-
-                            <TextView
-                                android:id="@+id/txtTiempo"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="@font/caviardreams"
-                                android:text="50 min"
-                                android:textColor="@color/gm_text_primary"
-                                android:textSize="10sp"
-                                android:textStyle="bold" />
-
-                        </LinearLayout>
-
-                        <!-- NIVEL -->
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="10dp"
-                            android:gravity="center"
-                            android:orientation="vertical">
-
-                            <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
-                                android:src="@drawable/ic_gorrito_nuevo_azul" />
-
-                            <TextView
-                                android:id="@+id/txtNivel"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="@font/caviardreams"
-                                android:text="Fácil"
-                                android:textColor="@color/gm_text_primary"
-                                android:textSize="10sp"
-                                android:textStyle="bold" />
-
-                        </LinearLayout>
-
-                        <!-- PRECIO -->
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="10dp"
-                            android:gravity="center"
-                            android:orientation="vertical">
-
-                            <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
-                                android:src="@drawable/ic_dinero" />
-
-                            <TextView
-                                android:id="@+id/txtCosto"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="@font/caviardreams"
-                                android:text="$49"
-                                android:textColor="@color/gm_text_primary"
-                                android:textSize="10sp"
-                                android:textStyle="bold" />
-
-                        </LinearLayout>
-
-                        <!-- TIPO DE RECETA -->
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:orientation="vertical">
-
-                            <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
-                                android:src="@drawable/ic_comida" />
-
-                            <TextView
-                                android:id="@+id/txtTipo"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="@font/caviardreams"
-                                android:text="Plato fuerte"
-                                android:textColor="@color/gm_text_primary"
-                                android:textSize="10sp"
-                                android:textStyle="bold" />
-
-                        </LinearLayout>
-
-                    </LinearLayout>
-
-                    <!-- ========================= -->
-                    <!-- CALIFICACIÓN: INFERIOR DERECHA -->
-                    <!-- ========================= -->
-
-                    <LinearLayout
-                        android:id="@+id/layoutCalificacion"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="12dp"
-                        android:layout_marginBottom="12dp"
-                        android:gravity="center"
-                        android:orientation="vertical"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent">
-
-                        <TextView
-                            android:id="@+id/txtCalificacion"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/caviardreams"
-                            android:text="4.0"
-                            android:textColor="@color/gm_on_primary"
-                            android:textSize="22sp"
-                            android:textStyle="bold" />
-
-                        <RatingBar
-                            android:id="@+id/ratingReceta"
-                            style="?android:attr/ratingBarStyleSmall"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:isIndicator="true"
-                            android:numStars="5"
-                            android:progressBackgroundTint="@color/gm_border"
-                            android:progressTint="@color/gm_primary"
-                            android:rating="0"
-                            android:secondaryProgressTint="@color/gm_primary"
-                            android:stepSize="1" />
-
-                    </LinearLayout>
-
-                </androidx.constraintlayout.widget.ConstraintLayout>
-
-            </FrameLayout>
-        </androidx.cardview.widget.CardView>
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="170dp"
-            android:layout_marginTop="0dp"
-            android:orientation="horizontal">
-            <!-- PANEL DATO GOURMEET -->
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginEnd="4dp"
-                android:background="@drawable/bg_panel_receta"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Dato GourMeet"
-                    android:textColor="@color/gm_on_primary"
-                    android:textStyle="bold"
-                    android:textSize="11sp"
-                    android:fontFamily="@font/caviardreams"/>
-
-                <TextView
-                    android:id="@+id/tvDatoGourmet"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center"
-                    android:text="30 g de proteína"
-                    android:textColor="@color/gm_on_primary"
-                    android:textSize="10sp"
-                    android:fontFamily="@font/caviardreams"/>
-
-            </LinearLayout>
-
-            <!-- PANEL DESCRIPCIÓN -->
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginStart="4dp"
-                android:background="@drawable/bg_panel_receta_derecha"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:padding="16dp">
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Descripción"
-                    android:textColor="@color/gm_on_primary"
-                    android:textStyle="bold"
-                    android:textSize="11sp"
-                    android:fontFamily="@font/caviardreams"/>
-                <TextView
-                    android:id="@+id/tvRecetaDescripcion"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center"
-                    android:maxLines="7"
-                    android:ellipsize="end"
-                    android:text="Descripción de la receta..."
-                    android:textColor="@color/gm_on_primary"
-                    android:textSize="10sp"
-                    android:fontFamily="@font/caviardreams"/>
-            </LinearLayout>
-        </LinearLayout>
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:orientation="vertical">
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:text="Ingredientes"
-                android:textStyle="bold"
-                android:textSize="22sp"
-                android:fontFamily="@font/caviardreams"
-                android:textColor="@color/gm_text_primary"/>
-            <mx.com.gourmeet.app.views.BlueStrokeTextView
-                android:id="@+id/txtCoincidencia"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:layout_marginEnd="8dp"
-                android:text="Coincidencia: 35%"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:fontFamily="@font/caviardreams"
-                android:layout_gravity="center"
-                />
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvIngredientes"
-                android:layout_width="match_parent"
-                android:layout_height="110dp"
-                android:layout_marginTop="10dp"
-                android:layout_gravity="center"
-                android:clipToPadding="false"
-                android:paddingStart="6dp"
-                android:paddingEnd="18dp"
-                android:overScrollMode="never"
-                android:scrollbars="horizontal"/>
-        </LinearLayout>
+        <include
+            android:id="@+id/superior"
+            layout="@layout/detalle_receta_superior" />
         <androidx.cardview.widget.CardView
             android:id="@+id/cardPreparacion"
             android:layout_width="match_parent"
@@ -752,26 +440,34 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="@color/gm_surface"
             app:cardCornerRadius="16dp"
             app:cardElevation="5dp"
             app:cardUseCompatPadding="true">
-            <LinearLayout
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/relacionadas"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginBottom="16dp"
-                android:gravity="center_vertical">
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:text="Completa tu comida"
-                    android:fontFamily="@font/caviardreams"
-                    android:textSize="20sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/gm_text_primary"/>
-            </LinearLayout>
+                android:nestedScrollingEnabled="false" />
+            <ProgressBar
+                android:id="@+id/cargandoRelacionadas"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_gravity="center"
+                android:layout_margin="12dp"
+                android:indeterminateTint="@color/gm_primary" />
+            <TextView
+                android:id="@+id/errorRelacionadas"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:gravity="center"
+                android:padding="12dp"
+                android:fontFamily="@font/caviardreams"
+                android:text="@string/error_relacionadas"
+                android:textColor="@color/gm_accent"
+                android:visibility="gone" />
 
         </androidx.cardview.widget.CardView>
         <androidx.cardview.widget.CardView

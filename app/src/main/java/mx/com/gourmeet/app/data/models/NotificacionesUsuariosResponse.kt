@@ -15,5 +15,10 @@ data class NotificacionUsuario(
     val NOT_MENSAJE: String,
     val NOT_ESTADO: String,
     val NOT_LEIDA: Int,
-    val NOT_FECHA: String
+    val NOT_FECHA: String,
+    val HOG_ID: Int? = null,
+    val HOG_NOMBRE: String? = null,
+    val CLI_NOMBRE: String? = null,
+    val FotoUsuario: String? = null,
+    val PUEDE_RESPONDER: Boolean = false
 )

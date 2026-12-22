@@ -1,7 +1,7 @@
 package mx.com.gourmeet.app.utils
 
 import android.content.Context
-import android.util.Log
+
 
 object SesionUsuario {
 
@@ -116,7 +116,7 @@ object SesionUsuario {
             .edit()
             .putInt("puntos", puntos)
             .apply()
-        Log.d("SESION", "Puntos guardados: $puntos")
+
 
     }
 

@@ -35,3 +35,10 @@ data class UsuarioRegistro(
     @SerializedName("restricciones")
     val restricciones: List<Int>
 )
+
+data class RespuestaRegistro(
+    val success: Boolean? = null,
+    @SerializedName("usuario_id") val usuarioId: Long? = null,
+    val error: String? = null,
+    val message: String? = null
+)

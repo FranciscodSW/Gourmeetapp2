@@ -72,6 +72,7 @@ import kotlin.collections.emptyList
 import kotlin.toString
 import androidx.drawerlayout.widget.DrawerLayout
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.collect
 import kotlin.coroutines.cancellation.CancellationException
 
 class Menu_principal_free : AppCompatActivity() {
@@ -83,13 +84,27 @@ class Menu_principal_free : AppCompatActivity() {
     private var regresarDeCrearHogar = false
 
     private var menuAbierto = false
+    private var consultaAlacena: Job? = null
+    private var consultaCocina: Job? = null
+    private var usuarioCocina = 0
+    private var idAlacenaCocina: Int? = null
+    private var ingredientesCocina = emptySet<Int>()
+    private var categoriaCocina: Int? = null
+    private var cocinaConsultada = false
+    private var versionAlacena = 0
+    private val editarMiAlacena = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        consultarAlacenaInicio()
+    }
     private lateinit var binding: ActivityMenuPrincipalFreeBinding
     private lateinit var adapterNotificaciones: NotificacionesAdapter
-    private var notificacionesTemporales = emptyList<NotificacionVisual>()
     private val notificacionesVisibles = mutableListOf<NotificacionVisual>()
     private var filtroNotificaciones = ""
-    private var fechaBaseNotificaciones = System.currentTimeMillis()
-    private var estadoNotificacionesRestaurado: Bundle? = null
+    private val filtrosNotificaciones by lazy {
+        with(binding.includenotificaiones) {
+            mapOf("" to filtroTodas, "actividad" to filtroActividad, "sistema" to filtroSistema)
+        }
+    }
+    private var avisos = emptyList<NotificacionVisual>()
     private var cargandoNotificaciones = false
     private var errorNotificaciones = false
     private var modoActual = Modo.INGREDIENTES
@@ -205,6 +220,11 @@ class Menu_principal_free : AppCompatActivity() {
             ActivityMenuPrincipalFreeBinding.inflate(layoutInflater)
 
         setContentView(binding.root)
+        if (savedInstanceState != null &&
+            supportFragmentManager.findFragmentById(R.id.containerDetalleReceta) is DetalleRecetaFragment
+        ) {
+            binding.containerDetalleReceta.visibility = View.VISIBLE
+        }
         if (resources.configuration.smallestScreenWidthDp < 600) {
             configurarPerfilTelefono()
         }
@@ -218,6 +238,10 @@ class Menu_principal_free : AppCompatActivity() {
             object : OnBackPressedCallback(true) {
 
                 override fun handleOnBackPressed() {
+                    if (menuAbierto) {
+                        cerrarMenu()
+                        return
+                    }
                     if (binding.fondoPerfilTelefono.visibility == View.VISIBLE) {
                         if (binding.panelPreferenciasCuenta.visibility == View.VISIBLE) {
                             cerrarPreferenciasCuenta()
@@ -327,9 +351,11 @@ class Menu_principal_free : AppCompatActivity() {
                         return
                     }
 
-                    isEnabled = false
-
-                    onBackPressedDispatcher.onBackPressed()
+                if (seccionActual != Seccion.BUSCADOR) {
+                    navegarSeccion(Seccion.BUSCADOR)
+                    return
+                }
+                confirmarSalida()
                 }
             }
         )
@@ -408,8 +434,13 @@ class Menu_principal_free : AppCompatActivity() {
 
 
         binding.editBusqueda.addTextChangedListener {
-
             val texto = it.toString()
+            textoBusqueda = texto
+            if (texto.length < 2) {
+                autocompleteJob?.cancel()
+                binding.panelingredietes.visibility = View.GONE
+                binding.rvResultados.visibility = View.GONE
+            }
             if (::adapterResultados.isInitialized) {
                 adapterResultados.indicarBusqueda(texto.isNotBlank())
             }
@@ -563,7 +594,19 @@ class Menu_principal_free : AppCompatActivity() {
         // =========================================================
 
         val estadoInicio = savedStateRegistry.consumeRestoredStateForKey("secciones_inicio") ?: Bundle()
-        savedStateRegistry.registerSavedStateProvider("secciones_inicio") { Bundle(estadoInicio) }
+        categoriaSeleccionada = estadoInicio.getInt("categoria").takeIf { it in 1..5 }
+        if (estadoInicio.getBoolean("porReceta")) modoActual = Modo.RECETAS
+        if (estadoInicio.getInt("cliente") == SesionUsuario.obtenerId(this)) {
+            idAlacenaCocina = estadoInicio.getInt("alacena").takeIf { it > 0 }
+        }
+        savedStateRegistry.registerSavedStateProvider("secciones_inicio") {
+            Bundle(estadoInicio).apply {
+                putInt("categoria", categoriaSeleccionada ?: 0)
+                putBoolean("porReceta", modoActual == Modo.RECETAS)
+                putInt("cliente", usuarioCocina)
+                putInt("alacena", idAlacenaCocina ?: 0)
+            }
+        }
         adapterResultados =
             AdapterResultados(
                 mutableListOf(),
@@ -743,6 +786,7 @@ class Menu_principal_free : AppCompatActivity() {
             }
 
             actualizarModo()
+            cerrarMenu()
 
 
             // Recuperar la búsqueda en el modo nuevo
@@ -768,105 +812,25 @@ class Menu_principal_free : AppCompatActivity() {
         // FLECHA DEL MENÚ
         // =========================================================
 
-        binding.imgFlecha.setOnClickListener {
-
-            if (!menuAbierto) {
-
-                mostrarMenuAnimado()
-
-            } else {
-
-                ocultarMenuAnimado()
+        binding.imgFiltro.setOnClickListener {
+            if (menuAbierto) cerrarMenu() else mostrarMenuAnimado()
+        }
+        opcionesCategoria.forEachIndexed { indice, opcion ->
+            opcion.setOnClickListener {
+                val categoria = indice.takeIf { it != 0 }
+                val cambio = categoriaSeleccionada != categoria
+                categoriaSeleccionada = categoria
+                actualizarCategoria()
+                if (cambio) {
+                    consultaCocina?.cancel()
+                    cocinaConsultada = false
+                    adapterResultados.actualizarCocina(null, emptyMap())
+                    actualizarBusquedaCategoria()
+                }
             }
-
-
-            menuAbierto = !menuAbierto
         }
-
-
-        // =========================================================
-        // SNACK
-        // =========================================================
-
-        binding.opSnack.setOnClickListener {
-
-            categoriaSeleccionada = 1
-
-            cambiarEncabezado(
-                "Snack",
-                R.drawable.ic_logo_morado
-            )
-
-            actualizarBusquedaCategoria()
-        }
-
-
-        // =========================================================
-        // BEBIDA
-        // =========================================================
-
-        binding.opBebida.setOnClickListener {
-
-            categoriaSeleccionada = 2
-
-            cambiarEncabezado(
-                "Bebida",
-                R.drawable.ic_logo_naranja
-            )
-
-            actualizarBusquedaCategoria()
-        }
-
-
-        // =========================================================
-        // PLATO FUERTE
-        // =========================================================
-
-        binding.opPlatoFuerte.setOnClickListener {
-
-            categoriaSeleccionada = 3
-
-            cambiarEncabezado(
-                "Plato fuerte",
-                R.drawable.ic_logo_azul
-            )
-
-            actualizarBusquedaCategoria()
-        }
-
-
-        // =========================================================
-        // POSTRE
-        // =========================================================
-
-        binding.opPostre.setOnClickListener {
-
-            categoriaSeleccionada = 4
-
-            cambiarEncabezado(
-                "Postre",
-                R.drawable.ic_logo_rosa
-            )
-
-            actualizarBusquedaCategoria()
-        }
-
-
-        // =========================================================
-        // ENTRADA
-        // =========================================================
-
-        binding.opEntrada.setOnClickListener {
-
-            categoriaSeleccionada = 5
-
-            cambiarEncabezado(
-                "Entrada",
-                R.drawable.ic_logo_verde
-            )
-
-            actualizarBusquedaCategoria()
-        }
+        actualizarCategoria()
+        actualizarModo()
 
 
         // =========================================================
@@ -1131,6 +1095,7 @@ class Menu_principal_free : AppCompatActivity() {
         // =========================================================
 
         cargarRecetasInicio()
+        consultarAlacenaInicio()
         cargarProveedores()
     }
     companion object {
@@ -1184,46 +1149,76 @@ class Menu_principal_free : AppCompatActivity() {
         }
     }
 
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        if (menuAbierto && event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+            val area = android.graphics.Rect()
+            val dentro = listOf(binding.imgFiltro, binding.menuCategorias).any {
+                it.getGlobalVisibleRect(area) && area.contains(event.rawX.toInt(), event.rawY.toInt())
+            }
+            if (!dentro) cerrarMenu()
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
     private fun cerrarMenu() {
+        if (!menuAbierto) return
         menuAbierto = false
         ocultarMenuAnimado()
     }
     private fun actualizarModo() {
+        binding.editBusqueda.hint = if (modoActual == Modo.INGREDIENTES) "Buscar ingredientes…" else "Buscar recetas…"
         if (modoActual == Modo.INGREDIENTES) {
             binding.imgModo.setImageResource(R.drawable.ic_recetas)
             binding.txtModo.text = "Recetas"
         } else {
             binding.imgModo.setImageResource(R.drawable.ic_ingredientes)
-            binding.txtModo.text = "Ingrediente"
+            binding.txtModo.text = "Ingredientes"
         }
     }
     private fun mostrarMenuAnimado() {
-        binding.menuCategorias.visibility = View.VISIBLE
-        binding.menuCategorias.alpha = 0f
-        binding.menuCategorias.translationY = -50f
-        binding.menuCategorias.animate()
-            .alpha(1f)
-            .translationY(0f)
-            .setDuration(250)
-            .start()
-        binding.imgFlecha.animate()
-            .rotation(180f)
-            .setDuration(250)
-            .start()
+        menuAbierto = true
+        val teclado = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+        teclado.hideSoftInputFromWindow(binding.editBusqueda.windowToken, 0)
+        binding.editBusqueda.clearFocus()
+        binding.menuCategorias.apply {
+            animate().cancel()
+            visibility = View.VISIBLE
+            bringToFront()
+            alpha = 0f
+            translationY = 8 * resources.displayMetrics.density
+            animate().alpha(1f).translationY(0f).setDuration(160).start()
+        }
     }
+
     private fun ocultarMenuAnimado() {
-        binding.menuCategorias.animate()
-            .alpha(0f)
-            .translationY(-50f)
-            .setDuration(250)
-            .withEndAction {
-                binding.menuCategorias.visibility = View.GONE
-            }
-            .start()
-        binding.imgFlecha.animate()
-            .rotation(0f)
-            .setDuration(250)
-            .start()
+        binding.menuCategorias.animate().cancel()
+        binding.menuCategorias.visibility = View.GONE
+    }
+
+    // El orden de esta lista corresponde a los identificadores de categoría de la API.
+    private val opcionesCategoria by lazy {
+        with(binding) { listOf(opTodas, opSnack, opBebida, opPlatoFuerte, opPostre, opEntrada) }
+    }
+
+    private fun actualizarCategoria() = with(binding) {
+        val opciones = opcionesCategoria
+        val indice = categoriaSeleccionada ?: 0
+        opciones.forEachIndexed { posicion, opcion ->
+            opcion.isSelected = indice == posicion
+            opcion.setBackgroundResource(if (opcion.isSelected) R.drawable.bg_nav_seleccion else 0)
+        }
+        val activa = opciones[indice]
+        val nombre = (activa.getChildAt(1) as TextView).text.toString()
+        val logos = intArrayOf(R.drawable.ic_logo_circular, R.drawable.ic_logo_morado,
+            R.drawable.ic_logo_naranja, R.drawable.ic_logo_azul, R.drawable.ic_logo_rosa,
+            R.drawable.ic_logo_verde)
+        val titulo = if (indice != 0) nombre else if (modoActual == Modo.RECETAS) "Recetas" else "Ingredientes"
+        cambiarEncabezado(titulo, logos[indice])
+        imgFiltro.imageTintList = if (indice == 0) ContextCompat.getColorStateList(
+            this@Menu_principal_free, R.color.gm_on_primary) else null
+        val icono = (activa.getChildAt(0) as ImageView).drawable
+        imgFiltro.setImageDrawable(icono.constantState?.newDrawable(resources)?.mutate() ?: icono)
+        imgFiltro.contentDescription = getString(R.string.categoria_activa, nombre)
     }
 
     private fun mostrarSeccionAlacena() {
@@ -1251,6 +1246,7 @@ class Menu_principal_free : AppCompatActivity() {
         // Mostrar el buscador.
         binding.rvPrincipal.visibility = View.VISIBLE
         binding.panelBusqueda.visibility = View.VISIBLE
+        if (!cocinaConsultada && ingredientesCocina.isNotEmpty()) actualizarCocina()
 
         // Mantener los elementos del buscador al frente.
         binding.rvPrincipal.bringToFront()
@@ -1324,9 +1320,12 @@ class Menu_principal_free : AppCompatActivity() {
         }
     }
     private fun buscarRecetas(texto: String) {
-        lifecycleScope.launch {
+        val version = ++versionAutocomplete
+        autocompleteJob?.cancel()
+        autocompleteJob = lifecycleScope.launch {
             try {
                 val response = ApiClient.apiService.autocompleteRecetas(texto)
+                if (version != versionAutocomplete || modoActual != Modo.RECETAS) return@launch
                 if (response.success) {
                     binding.rvResultados.visibility = View.VISIBLE
                     binding.panelingredietes.visibility = View.VISIBLE
@@ -1368,11 +1367,14 @@ class Menu_principal_free : AppCompatActivity() {
     private fun cargarRecetasInicio() {
         val versionInicio = ++versionResultados
         adapterResultados.indicarBusqueda(!binding.editBusqueda.text.isNullOrBlank())
-        lifecycleScope.launch {
+        actualizarCocina()
+        resultadosJob?.cancel()
+        resultadosJob = lifecycleScope.launch {
             try {
                 val request = RecetasInicioRequest(categoriaId = categoriaSeleccionada ?: 0)
                 val response = ApiClient.apiService.getRecetasInicio(request)
-                if (response.success) {
+                check(response.success)
+                if (versionInicio == versionResultados) {
                     val secciones = listOf(
                         SeccionResultados("Más recientes", response.coincidencia),
                         SeccionResultados("Menos calorías", response.calorias),
@@ -1381,26 +1383,30 @@ class Menu_principal_free : AppCompatActivity() {
                         SeccionResultados("Sin lácteos", response.sin_lacteos),
                         SeccionResultados("Sin azúcar", response.sin_azucar),
                         SeccionResultados("Difíciles", response.dificultad))
-                    if (versionInicio == versionResultados) {
-                        adapterResultados.actualizar(secciones, esInicio = true)
-                    }
+                    adapterResultados.actualizar(secciones, esInicio = true)
                 }
-            } catch (e: Exception) {
-                e.printStackTrace()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                if (versionInicio == versionResultados) {
+                    adapterResultados.actualizar(emptyList(), esInicio = true)
+                    Toast.makeText(this@Menu_principal_free, "No se pudieron cargar las recetas.", Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }
     private fun cargarRecetasPorIngredientes() {
-        versionResultados++
+        val version = ++versionResultados
         adapterResultados.indicarBusqueda(true)
-        lifecycleScope.launch {
+        resultadosJob?.cancel()
+        resultadosJob = lifecycleScope.launch {
             try {
                 val request = FiltrosRecetasRequest(
                     ingredientes = ingredientesSeleccionados.map { it.id },
                     categoriaId = categoriaSeleccionada
                 )
                 val response = ApiClient.apiService.getFiltrosRecetas(request)
-                if (response.success) {
+                if (response.success && version == versionResultados) {
                     val secciones = listOf(
                         SeccionResultados("Coincidencia", response.coincidencia),
                         SeccionResultados("Calorías", response.calorias),
@@ -1418,9 +1424,10 @@ class Menu_principal_free : AppCompatActivity() {
         }
     }
     private fun cargarRecetasPorNombre(nombreReceta: String) {
-        versionResultados++
+        val version = ++versionResultados
         adapterResultados.indicarBusqueda(true)
-        lifecycleScope.launch {
+        resultadosJob?.cancel()
+        resultadosJob = lifecycleScope.launch {
             try {
                 val request =
                     FiltrosRecetasNombreRequest(
@@ -1429,7 +1436,7 @@ class Menu_principal_free : AppCompatActivity() {
                     )
                 val response =
                     ApiClient.apiService.getFiltrosRecetasNombre(request)
-                if (response.success) {
+                if (response.success && version == versionResultados) {
                     val secciones = listOf(
                         SeccionResultados(
                             "Coincidencia",
@@ -1634,7 +1641,7 @@ class Menu_principal_free : AppCompatActivity() {
         val nivelActual = SesionUsuario.obtenerNivel(this)
 
         val puntos = SesionUsuario.obtenerPuntos(this)
-        Log.d("SESION", "Puntos guardados: $puntos")
+
 
         val nivel = obtenerInformacionNivel(nivelActual)
 
@@ -1662,18 +1669,9 @@ class Menu_principal_free : AppCompatActivity() {
 
         val foto = SesionUsuario.obtenerFoto(this)
 
-        if (!foto.isNullOrEmpty()) {
-
-            Glide.with(this)
-                .load(foto)
-                .placeholder(R.drawable.ic_icono_usuario)
-                .error(R.drawable.ic_icono_usuario)
-                .circleCrop()
-                .into(imgFotoPerfil)
-
-        } else {
-            imgFotoPerfil.setImageResource(R.drawable.ic_icono_usuario)
-        }
+        imgFotoPerfil.cargarAvatar(foto, R.drawable.ic_icono_usuario)
+        binding.iconoNavPerfil.clearColorFilter()
+        binding.iconoNavPerfil.cargarAvatar(foto, R.drawable.ic_nav_perfil)
 
 
     }
@@ -1806,12 +1804,7 @@ class Menu_principal_free : AppCompatActivity() {
                         "Abriendo mi alacena"
                     )
 
-                    startActivity(
-                        Intent(
-                            this,
-                            MiAlacenaActivity::class.java
-                        )
-                    )
+                    editarMiAlacena.launch(Intent(this, MiAlacenaActivity::class.java))
                     true
                 }
 
@@ -2218,10 +2211,7 @@ class Menu_principal_free : AppCompatActivity() {
                     latitudUsuario = location.latitude
                     longitudUsuario = location.longitude
 
-                    Log.d(
-                        "UBICACION",
-                        "Ubicación obtenida: $latitudUsuario, $longitudUsuario"
-                    )
+
 
                     adapterSeccionesProveedores.actualizarUbicacion(
                         latitudUsuario!!,
@@ -2824,10 +2814,7 @@ class Menu_principal_free : AppCompatActivity() {
                 // LOG
                 // ==========================================
 
-                Log.d(
-                    "BUSQUEDA_PROVEEDOR",
-                    "Texto: $texto"
-                )
+
 
                 Log.d(
                     "BUSQUEDA_PROVEEDOR",
@@ -3595,10 +3582,7 @@ class Menu_principal_free : AppCompatActivity() {
                 )
 
 
-            Log.d(
-                "PREFERENCIAS",
-                "Actualizando nombre: $nuevoNombre"
-            )
+
 
 
             // ==================================================
@@ -3645,10 +3629,7 @@ class Menu_principal_free : AppCompatActivity() {
                         )
 
 
-                        Log.d(
-                            "PREFERENCIAS",
-                            "Nombre actualizado: $nombreActualizado"
-                        )
+
 
 
                         // ==============================================
@@ -3930,6 +3911,136 @@ class Menu_principal_free : AppCompatActivity() {
         )
     }
     //////////////////////////////////////////////////////////////alacenas Individual/////////////////
+    private fun limpiarCocina() {
+        consultaAlacena?.cancel()
+        consultaCocina?.cancel()
+        versionAlacena++
+        ingredientesCocina = emptySet()
+        idAlacenaCocina = null
+        cocinaConsultada = false
+        usuarioCocina = 0
+        adapterResultados.actualizarCocina(null, emptyMap())
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!saliendoAvisos) {
+            if (resources.getBoolean(R.bool.gm_push_habilitado) && AvisosFcm.abrirSistema(intent, ApiClient.apiService)) {
+                filtroNotificaciones = "sistema"
+                abrir_notificaciones_usuarios()
+            }
+            cargarAvisos()
+            pulsoAvisos?.cancel()
+            pulsoAvisos = lifecycleScope.launch {
+                launch {
+                    AvisosFcm.cambios.collect { (api, respuesta) ->
+                        if (api === ApiClient.apiService && !resolviendoAviso && !saliendoAvisos &&
+                            respuesta.notificaciones.all { it.CLI_ID == SesionUsuario.obtenerId(this@Menu_principal_free) }) {
+                            mostrarBandeja(respuesta)
+                        }
+                    }
+                }
+                while (true) {
+                    kotlinx.coroutines.delay(90000)
+                    cargarAvisos()
+                }
+            }
+        }
+        if (::adapterResultados.isInitialized && usuarioCocina != SesionUsuario.obtenerId(this)) {
+            limpiarCocina()
+            alacenaSeleccionada = null
+            consultarAlacenaInicio()
+        }
+    }
+
+    // Consulta de solo lectura. Abrir Inicio no actualiza los estados de conservación.
+    private fun consultarAlacenaInicio() {
+        val usuario = SesionUsuario.obtenerId(this)
+        if (usuario <= 0) {
+            limpiarCocina()
+            return
+        }
+        usuarioCocina = usuario
+        consultaAlacena?.cancel()
+        val version = ++versionAlacena
+        consultaAlacena = lifecycleScope.launch {
+            try {
+                val lista = ApiClient.apiService.listarAlacenas(ListarAlacenasRequest(ALC_CLI_ID = usuario))
+                if (version != versionAlacena || usuario != SesionUsuario.obtenerId(this@Menu_principal_free)) return@launch
+                if (lista.success) {
+                    listaAlacenas.clear()
+                    listaAlacenas.addAll(lista.alacenas.orEmpty())
+                }
+                val actual = if (lista.success) CocinaAlacena.seleccionar(
+                    lista.alacenas.orEmpty(), usuario, idAlacenaCocina
+                ) else null
+                if (actual == null) {
+                    recibirIngredientesCocina(null, emptyList())
+                    return@launch
+                }
+                val solicitud = CocinaAlacena.solicitud(actual.ALC_ID, usuario, actual.HOG_ID)
+                val datos = ApiClient.apiService.listarIngredientesAlacena(solicitud)
+                if (version != versionAlacena || usuario != SesionUsuario.obtenerId(this@Menu_principal_free)) return@launch
+                recibirIngredientesCocina(actual.ALC_ID, if (datos.success) datos.ingredientes.orEmpty() else emptyList())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                if (version == versionAlacena) recibirIngredientesCocina(idAlacenaCocina, emptyList())
+            }
+        }
+    }
+
+    private fun recibirIngredientesCocina(id: Int?, filas: List<IngredienteAlacena>) {
+        val ids = if (id == null) emptySet() else CocinaAlacena.disponibles(id, filas)
+        if (id != idAlacenaCocina || ids != ingredientesCocina) {
+            idAlacenaCocina = id
+            ingredientesCocina = ids
+            cocinaConsultada = false
+        }
+        actualizarCocina()
+    }
+
+    private fun actualizarCocina() {
+        val usuario = usuarioCocina
+        if (usuario <= 0 || usuario != SesionUsuario.obtenerId(this)) return
+        if (cocinaConsultada && categoriaCocina == categoriaSeleccionada) return
+        consultaCocina?.cancel()
+        adapterResultados.actualizarCocina(null, emptyMap())
+        val ids = ingredientesCocina
+        if (ids.isEmpty()) return
+        val categoria = categoriaSeleccionada
+        val alacena = idAlacenaCocina
+        categoriaCocina = categoria
+        cocinaConsultada = true
+        consultaCocina = lifecycleScope.launch {
+            try {
+                val respuesta = ApiClient.apiService.getFiltrosRecetas(
+                    FiltrosRecetasRequest(ids.toList(), categoria)
+                )
+                if (!respuesta.success) {
+                    cocinaConsultada = false
+                    return@launch
+                }
+                val cocina = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                    CocinaAlacena.ordenar(ids, respuesta.coincidencia.orEmpty())
+                }
+                if (usuario != SesionUsuario.obtenerId(this@Menu_principal_free) ||
+                    alacena != idAlacenaCocina || categoria != categoriaSeleccionada || ids != ingredientesCocina
+                ) return@launch
+                if (cocina.recetas.isNotEmpty()) {
+                    adapterResultados.actualizarCocina(
+                        SeccionResultados(getString(R.string.cocina_alacena), cocina.recetas),
+                        cocina.porcentajes
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                cocinaConsultada = false
+            }
+        }
+    }
+
     private fun cargarAlacenas() {
         val clienteId = SesionUsuario.obtenerId(this)
         if (clienteId <= 0) {
@@ -3942,31 +4053,31 @@ class Menu_principal_free : AppCompatActivity() {
             return
         }
 
-        lifecycleScope.launch {
+        consultaAlacena?.cancel()
+        val version = ++versionAlacena
+        consultaAlacena = lifecycleScope.launch {
             try {
 
                 val request = ListarAlacenasRequest(
                     ALC_CLI_ID = clienteId
                 )
 
-                Log.d(
-                    "ALACENA",
-                    "Consultando alacenas del cliente: $clienteId"
-                )
+
 
                 val respuesta = ApiClient.apiService.listarAlacenas(request)
+                if (version != versionAlacena || clienteId != SesionUsuario.obtenerId(this@Menu_principal_free)) return@launch
 
-                Log.d(
-                    "ALACENA",
-                    "Respuesta: $respuesta"
-                )
+
 
                 if (respuesta.success) {
 
                     listaAlacenas.clear()
                     listaAlacenas.addAll(respuesta.alacenas)
 
-                    if (listaAlacenas.isEmpty()) {
+                    val elegida = CocinaAlacena.seleccionar(listaAlacenas, clienteId, idAlacenaCocina)
+                    alacenaSeleccionada = elegida
+                    if (elegida == null) {
+                        recibirIngredientesCocina(null, emptyList())
 
                         Log.d(
                             "ALACENA",
@@ -3988,9 +4099,7 @@ class Menu_principal_free : AppCompatActivity() {
                         // SELECCIONAR LA PRIMERA ALACENA
                         // =================================
 
-                        val alacenaInicial = listaAlacenas.first()
-
-                        alacenaSeleccionada = alacenaInicial
+                        val alacenaInicial = elegida
 
                         Log.d(
                             "ALACENA",
@@ -4017,7 +4126,7 @@ class Menu_principal_free : AppCompatActivity() {
                     }
 
                 } else {
-
+                    recibirIngredientesCocina(idAlacenaCocina, emptyList())
                     Toast.makeText(
                         this@Menu_principal_free,
                         "No fue posible cargar las alacenas.",
@@ -4025,17 +4134,15 @@ class Menu_principal_free : AppCompatActivity() {
                     ).show()
                 }
 
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
+                if (version == versionAlacena) recibirIngredientesCocina(idAlacenaCocina, emptyList())
 
-                Log.e(
-                    "ALACENA",
-                    "Error al cargar las alacenas",
-                    e
-                )
 
                 Toast.makeText(
                     this@Menu_principal_free,
-                    "Error al cargar las alacenas.",
+                    ApiClient.mensaje(e),
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -4289,11 +4396,11 @@ class Menu_principal_free : AppCompatActivity() {
                     ALC_ICONO = icono
                 )
 
-                Log.d("ALACENA", "Creando alacena: $request")
+
 
                 val respuesta = ApiClient.apiService.crearAlacena(request)
 
-                Log.d("ALACENA", "Respuesta: $respuesta")
+
 
                 if (respuesta.success) {
 
@@ -4418,10 +4525,7 @@ class Menu_principal_free : AppCompatActivity() {
                 ?: "Seleccionar alacena"
 
 
-        Log.d(
-            "ALACENA",
-            "Alacena seleccionada: ${alacenaSeleccionada?.ALC_ID}"
-        )
+
 
 
         // ==========================================
@@ -4782,20 +4886,14 @@ class Menu_principal_free : AppCompatActivity() {
                         ALC_ICONO = icono
                     )
 
-                Log.d(
-                    "ALACENA",
-                    "Editando: $request"
-                )
+
 
                 val respuesta =
                     ApiClient.apiService.editarAlacena(
                         request
                     )
 
-                Log.d(
-                    "ALACENA",
-                    "Respuesta: $respuesta"
-                )
+
 
                 if (respuesta.success) {
 
@@ -4882,20 +4980,14 @@ class Menu_principal_free : AppCompatActivity() {
                         ALC_CLI_ID = clienteId
                     )
 
-                Log.d(
-                    "ALACENA",
-                    "Eliminando: $request"
-                )
+
 
                 val respuesta =
                     ApiClient.apiService.eliminarAlacena(
                         request
                     )
 
-                Log.d(
-                    "ALACENA",
-                    "Respuesta: $respuesta"
-                )
+
 
                 if (respuesta.success) {
 
@@ -7461,10 +7553,7 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
 
             try {
 
-                Log.d(
-                    "INGREDIENTE",
-                    "Buscando clasificación: $busqueda"
-                )
+
 
                 val respuesta =
                     ApiClient.apiService
@@ -7712,7 +7801,8 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
         hogId: Int? = null,
         alcCliId: Int? = null
     ) {
-        lifecycleScope.launch {
+        val version = versionAlacena
+        consultaAlacena = lifecycleScope.launch {
             try {
                 Log.d(
                     "ALACENA_ING",
@@ -7726,23 +7816,14 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
                 )
 
                 // Solicitud compatible con alacena personal y de hogar
-                val request = ListarIngredientesAlacenaRequest(
-                    ALC_ID = alcId,
-                    ALC_CLI_ID = if (hogId != null) {
-                        null
-                    } else {
-                        alcCliId ?: clienteId
-                    },
-                    HOG_ID = hogId
-                )
+                val request = CocinaAlacena.solicitud(alcId, alcCliId ?: clienteId, hogId)
 
-                Log.d(
-                    "ALACENA_ING",
-                    "JSON lógico de solicitud: $request"
-                )
+
 
                 val respuesta =
                     ApiClient.apiService.listarIngredientesAlacena(request)
+                if (version != versionAlacena || alacenaSeleccionada?.ALC_ID != alcId ||
+                    usuarioCocina != SesionUsuario.obtenerId(this@Menu_principal_free)) return@launch
 
                 Log.d(
                     "ALACENA_ING",
@@ -7752,6 +7833,7 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
                 if (respuesta.success) {
 
                     val todosLosIngredientes = respuesta.ingredientes
+                    recibirIngredientesCocina(alcId, todosLosIngredientes)
 
                     Log.d(
                         "ALACENA_ING",
@@ -7835,6 +7917,7 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
                     )
 
                 } else {
+                    recibirIngredientesCocina(alcId, emptyList())
 
                     Log.e(
                         "ALACENA_ING",
@@ -7842,7 +7925,10 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
                     )
                 }
 
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
+                if (version == versionAlacena) recibirIngredientesCocina(alcId, emptyList())
 
                 Log.e(
                     "ALACENA_ING",
@@ -8585,7 +8671,10 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
         hogId: Int? = null,
         alcCliId: Int? = null
     ) {
+        val version = ++versionAlacena
+        if (alcId != idAlacenaCocina) recibirIngredientesCocina(alcId, emptyList())
         actualizarEstadosAlacena(alcId) {
+            if (version != versionAlacena || alacenaSeleccionada?.ALC_ID != alcId) return@actualizarEstadosAlacena
             cargarIngredientesAlacena(
                 alcId = alcId,
                 clienteId = clienteId,
@@ -9120,9 +9209,44 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
         supportFragmentManager.popBackStack()
     }
     /////////////Apartado de notificaciones del usuario///////////////////////////////////////////
+    private var pulsoAvisos: Job? = null
+    private var saliendoAvisos = false
+    private val permisoAvisos = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { concedido -> if (concedido) AvisosFcm.sincronizarToken(this) }
+
+    override fun onPause() {
+        pulsoAvisos?.cancel()
+        super.onPause()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+    }
+
+    private fun ofrecerAvisos() {
+        if (!resources.getBoolean(R.bool.gm_push_habilitado)) return
+        if (SesionUsuario.obtenerId(this) <= 0 || isFinishing || isDestroyed) return
+        AvisosFcm.canal(this)
+        val permiso = android.Manifest.permission.POST_NOTIFICATIONS
+        val prefs = getSharedPreferences("preferencias_avisos", MODE_PRIVATE)
+        if (checkSelfPermission(permiso) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
+            prefs.getBoolean("consultado", false)) return
+        prefs.edit().putBoolean("consultado", true).apply()
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.activar_avisos)
+            .setMessage(R.string.permiso_avisos)
+            .setPositiveButton(R.string.activar_avisos) { _, _ -> permisoAvisos.launch(permiso) }
+            .setNegativeButton(R.string.no_ahora_avisos, null).show()
+    }
+
     private fun abrir_notificaciones_usuarios() {
         binding.panelnotificaciones.visibility = View.VISIBLE
         binding.panelnotificaciones.bringToFront()
+        actualizarPanelNotificaciones()
+        cargarAvisos()
+        ofrecerAvisos()
     }
 
     private fun cerrarNotificaciones_usuario() {
@@ -9133,7 +9257,8 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
         val panel = binding.includenotificaiones
 
         panel.btnRegresar.setOnClickListener { cerrarNotificaciones_usuario() }
-        panel.notifReintentar.setOnClickListener { cargarNotificacionesTemporales() }
+        panel.notifReintentar.setOnClickListener { cargarAvisos() }
+        panel.actualizarAvisos.setOnClickListener { cargarAvisos() }
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.panelnotificaciones) { view, insets ->
             val areasSeguras = insets.getInsets(
@@ -9143,139 +9268,182 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
             insets
         }
 
-        val filtros = mapOf(
-            "" to panel.filtroTodas,
-            "invitacion" to panel.filtroInvitaciones,
-            "actividad" to panel.filtroActividad,
-            "sistema" to panel.filtroSistema
-        )
-        filtros.forEach { (filtro, boton) ->
+        filtrosNotificaciones.forEach { (filtro, boton) ->
             boton.setOnClickListener {
                 filtroNotificaciones = filtro
                 actualizarPanelNotificaciones()
             }
         }
 
-        adapterNotificaciones = NotificacionesAdapter(
-            notificacionesVisibles,
-            onAceptar = { mostrarConfirmacionInvitacion(it, true) },
-            onEliminar = { mostrarConfirmacionInvitacion(it, false) },
-            onAbrir = { notificacion ->
-                if (!notificacion.leida) {
-                    notificacionesTemporales = notificacionesTemporales.map {
-                        if (it.id == notificacion.id) it.copy(leida = true) else it
-                    }
-                    actualizarPanelNotificaciones()
-                }
-            }
-        ).apply {
+        adapterNotificaciones = NotificacionesAdapter(notificacionesVisibles, ::seleccionarAviso).apply {
             stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
         }
         panel.notificacionesDeUsuario.layoutManager = LinearLayoutManager(this)
         panel.notificacionesDeUsuario.adapter = adapterNotificaciones
-
-        estadoNotificacionesRestaurado = savedStateRegistry.consumeRestoredStateForKey("notificaciones_demo")
-        filtroNotificaciones = estadoNotificacionesRestaurado?.getString("filtro").orEmpty()
-        fechaBaseNotificaciones = estadoNotificacionesRestaurado
-            ?.getLong("fecha", fechaBaseNotificaciones) ?: fechaBaseNotificaciones
-        if (estadoNotificacionesRestaurado?.getBoolean("abierto") == true) {
-            abrir_notificaciones_usuarios()
-        }
-        savedStateRegistry.registerSavedStateProvider("notificaciones_demo") {
+        val guardado = savedStateRegistry.consumeRestoredStateForKey("panel_notificaciones")
+        filtroNotificaciones = guardado?.getString("filtro")?.takeIf { it in filtrosNotificaciones }.orEmpty()
+        savedStateRegistry.registerSavedStateProvider("panel_notificaciones") {
             Bundle().apply {
                 putString("filtro", filtroNotificaciones)
                 putBoolean("abierto", binding.panelnotificaciones.visibility == View.VISIBLE)
-                putLong("fecha", fechaBaseNotificaciones)
-                if (notificacionesTemporales.isEmpty()) {
-                    putBundle("filas", estadoNotificacionesRestaurado?.getBundle("filas"))
-                } else {
-                    putBundle("filas", Bundle().apply {
-                        notificacionesTemporales.forEach { fila ->
-                            putBundle(fila.id.toString(), Bundle().apply {
-                                putBoolean("leida", fila.leida)
-                                putString("respuesta", fila.estadoInvitacion)
-                            })
-                        }
-                    })
-                }
             }
         }
-        cargarNotificacionesTemporales()
+        if (guardado?.getBoolean("abierto") == true) abrir_notificaciones_usuarios()
     }
 
-    private fun cargarNotificacionesTemporales() {
-        if (!resources.getBoolean(R.bool.notificaciones_demo_habilitadas) || cargandoNotificaciones) {
-            actualizarPanelNotificaciones()
+    private var consultaAvisos: Job? = null
+    private var resolviendoAviso = false
+    private var errorAvisos: String? = null
+
+    private var titularAvisos = 0
+
+
+    private fun mostrarBandeja(r: mx.com.gourmeet.app.data.models.NotificacionesUsuariosResponse) {
+        val ids = r.notificaciones.filter { it.NOT_LEIDA == 0 }.map { it.NOT_ID }.distinct()
+        binding.actualizarIndicadoresAvisos(ids)
+        val gestor = getSystemService(android.app.NotificationManager::class.java)
+        gestor.activeNotifications.filter { it.tag == "sistema" && it.id !in ids }.forEach {
+            gestor.cancel(it.tag, it.id)
+        }
+        val formato = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+        val zona = java.time.ZoneId.of("America/Mexico_City")
+        presentarNotificaciones(r.notificaciones.map { n ->
+            NotificacionVisual(n.NOT_ID, n.NOT_TIPO,
+                java.time.LocalDateTime.parse(n.NOT_FECHA, formato).atZone(zona).toInstant().toEpochMilli(),
+                n.NOT_LEIDA == 1, if (n.NOT_TIPO == "HOGAR_INVITACION") n.NOT_ESTADO?.lowercase() else null,
+                n.CLI_NOMBRE?.takeIf { it.isNotBlank() } ?: n.NOT_TITULO.orEmpty(),
+                n.HOG_NOMBRE, n.NOT_MENSAJE.orEmpty(), n.FotoUsuario, n.HOG_USU_ID, n.HOG_ID, n.PUEDE_RESPONDER)
+        })
+    }
+
+    private fun cargarAvisos() {
+        val cliente = SesionUsuario.obtenerId(this)
+        if (cliente != titularAvisos) {
+            titularAvisos = cliente
+            consultaAvisos?.cancel()
+            binding.actualizarIndicadoresAvisos(emptyList())
+            presentarNotificaciones(emptyList())
+        }
+        if (consultaAvisos?.isActive == true || resolviendoAviso || saliendoAvisos) return
+        errorAvisos = null
+        if (cliente <= 0) {
+            presentarNotificaciones(emptyList())
             return
         }
-        cargandoNotificaciones = true
-        errorNotificaciones = false
-        actualizarPanelNotificaciones()
-        lifecycleScope.launch {
+        val api = ApiClient.apiService
+        if (avisos.isEmpty() && binding.panelnotificaciones.isShown) {
+            presentarNotificaciones(emptyList(), cargando = true)
+        }
+        consultaAvisos = lifecycleScope.launch {
             try {
-                notificacionesTemporales = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    val recurso = resources.getIdentifier("notificaciones_demo", "raw", packageName)
-                    val contenido = resources.openRawResource(recurso).bufferedReader().use { it.readText() }
-                    val filas = org.json.JSONArray(contenido)
-                    val guardadas = estadoNotificacionesRestaurado?.getBundle("filas")
-                    List(filas.length()) { indice ->
-                        val fila = filas.getJSONObject(indice)
-                        val id = fila.getInt("id")
-                        val guardada = guardadas?.getBundle(id.toString())
-                        val foto = fila.optString("foto")
-                        NotificacionVisual(
-                            id = id,
-                            tipo = fila.getString("tipo"),
-                            fechaMillis = fechaBaseNotificaciones - fila.getLong("minutos") * 60_000L,
-                            leida = guardada?.getBoolean("leida") ?: fila.getBoolean("leida"),
-                            estadoInvitacion = guardada?.getString("respuesta")
-                                ?: fila.optString("estado").takeIf { it.isNotBlank() },
-                            remitente = fila.getString("remitente"),
-                            hogar = fila.optString("hogar").takeIf { it.isNotBlank() },
-                            mensaje = fila.getString("mensaje"),
-                            fotoResId = resources.getIdentifier(foto, "drawable", packageName)
-                                .takeIf { it != 0 }
-                        )
+                val r = AvisosFcm.consultar(api, cliente)
+                if (api !== ApiClient.apiService || saliendoAvisos ||
+                    cliente != SesionUsuario.obtenerId(this@Menu_principal_free)) return@launch
+                mostrarBandeja(r)
+                AvisosFcm.sincronizarToken(this@Menu_principal_free)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                errorAvisos = ApiClient.mensaje(e)
+                if (binding.panelnotificaciones.isShown) presentarNotificaciones(emptyList(), error = true)
+            }
+        }
+    }
+
+    private fun seleccionarAviso(fila: NotificacionVisual, aceptar: Boolean?) {
+        if (resolviendoAviso || fila !in avisos) return
+        if (aceptar == null) {
+            if (!fila.leida) operarAviso(fila, null)
+            return
+        }
+        if (!fila.admiteRespuesta) return
+        val vista = mx.com.gourmeet.app.databinding.DialogConfirmarInvitacionHogarBinding.inflate(layoutInflater)
+        vista.notifFotoDialogo.cargarAvatar(fila.foto, R.drawable.ic_icono_usuario)
+        vista.notifRemitenteDialogo.text = fila.remitente
+        vista.notifHogarDialogo.text = fila.hogar
+        val hogar = fila.hogar?.takeIf { it.isNotBlank() } ?: "indicado en la invitación"
+        vista.notifMensajeDialogo.text = if (aceptar) getString(R.string.notif_aceptar_pregunta, fila.remitente, hogar)
+            else getString(R.string.notif_rechazar_pregunta, hogar)
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(if (aceptar) R.string.notif_unirse else R.string.notif_eliminar_invitacion)
+            .setView(vista.root)
+            .setNegativeButton(R.string.notif_cancelar, null)
+            .setPositiveButton(if (aceptar) R.string.notif_aceptar else R.string.notif_eliminar) { _, _ ->
+                operarAviso(fila, aceptar)
+            }.show()
+    }
+
+    private fun operarAviso(fila: NotificacionVisual, aceptar: Boolean?) {
+        val cliente = SesionUsuario.obtenerId(this)
+        if (cliente <= 0 || resolviendoAviso || fila !in avisos || (aceptar != null && !fila.admiteRespuesta)) return
+        consultaAvisos?.cancel()
+        resolviendoAviso = true
+        presentarNotificaciones(emptyList(), cargando = true)
+        lifecycleScope.launch {
+            val api = ApiClient.apiService
+            try {
+                when (aceptar) {
+                    null -> api.marcarNotificacionLeida(MarcarNotificacionLeidaRequest(fila.id, cliente)).run {
+                        check(success && NOT_ID == fila.id && NOT_LEIDA == 1)
+                    }
+                    true -> api.aceptarInvitacionHogar(AceptarInvitacionHogarRequest(fila.id, cliente)).run {
+                        check(success && NOT_ID == fila.id && CLI_ID == cliente && HOG_USU_ID == fila.miembroId &&
+                            HOG_ID == fila.hogarId && NOT_ESTADO == "ACEPTADA" && HOG_USU_ESTADO == "ACEPTADO")
+                    }
+                    false -> api.rechazarInvitacionHogar(RechazarInvitacionHogarRequest(fila.id, cliente)).run {
+                        check(success && NOT_ID == fila.id && CLI_ID == cliente && HOG_USU_ID == fila.miembroId &&
+                            HOG_ID == fila.hogarId && NOT_ESTADO == "RECHAZADA" && HOG_USU_ESTADO == "RECHAZADO")
                     }
                 }
-                estadoNotificacionesRestaurado = null
-            } catch (cancelacion: kotlinx.coroutines.CancellationException) {
-                throw cancelacion
-            } catch (error: Exception) {
-                Log.w("NOTIFICACIONES", "No se pudo cargar la demostración local", error)
-                errorNotificaciones = true
+                if (cliente != SesionUsuario.obtenerId(this@Menu_principal_free)) return@launch
+                if (aceptar == true) {
+                    consultarAlacenaInicio()
+                    Toast.makeText(this@Menu_principal_free, R.string.notif_aceptada, Toast.LENGTH_SHORT).show()
+                } else if (aceptar == false) {
+                    Toast.makeText(this@Menu_principal_free, R.string.notif_rechazada, Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Toast.makeText(this@Menu_principal_free, ApiClient.mensaje(e), Toast.LENGTH_LONG).show()
             } finally {
-                cargandoNotificaciones = false
+                resolviendoAviso = false
+                if (!isDestroyed) cargarAvisos()
             }
-            actualizarPanelNotificaciones()
         }
+    }
+
+    private fun presentarNotificaciones(
+        filas: List<NotificacionVisual>,
+        cargando: Boolean = false,
+        error: Boolean = false
+    ) {
+        avisos = filas.distinctBy { it.id }.sortedByDescending { it.fechaMillis }
+        cargandoNotificaciones = cargando
+        errorNotificaciones = error
+        actualizarPanelNotificaciones()
     }
 
     private fun actualizarPanelNotificaciones() {
         val panel = binding.includenotificaiones
         notificacionesVisibles.clear()
-        notificacionesVisibles.addAll(
-            notificacionesTemporales
-                .filter { filtroNotificaciones.isEmpty() || it.tipo == filtroNotificaciones }
-                .sortedByDescending { it.fechaMillis }
-        )
+        avisos.filterTo(notificacionesVisibles) {
+            filtroNotificaciones.isEmpty() || it.categoria == filtroNotificaciones
+        }
         adapterNotificaciones.notifyDataSetChanged()
 
-        val filtros = mapOf(
-            "" to panel.filtroTodas,
-            "invitacion" to panel.filtroInvitaciones,
-            "actividad" to panel.filtroActividad,
-            "sistema" to panel.filtroSistema
-        )
-        filtros.forEach { (filtro, boton) ->
+        filtrosNotificaciones.forEach { (filtro, boton) ->
             val seleccionado = filtro == filtroNotificaciones
             boton.isSelected = seleccionado
             boton.backgroundTintList = android.content.res.ColorStateList.valueOf(
                 getColor(if (seleccionado) R.color.azulgourmeet else R.color.gm_surface)
             )
-            boton.setTextColor(getColor(if (seleccionado) R.color.black else R.color.gm_text_primary))
+            boton.setTextColor(getColor(if (seleccionado) R.color.gm_on_primary else R.color.gm_text_primary))
         }
 
+        val nuevas = avisos.count { !it.leida }
+        panel.tituloAvisos.text = getString(R.string.notif_titulo) + if (nuevas == 0) "" else " ($nuevas)"
+        panel.actualizarAvisos.isEnabled = !cargandoNotificaciones
         val mostrarLista = !cargandoNotificaciones && !errorNotificaciones && notificacionesVisibles.isNotEmpty()
         panel.notificacionesDeUsuario.visibility = if (mostrarLista) View.VISIBLE else View.GONE
         panel.notifEstadoPanel.visibility = if (mostrarLista) View.GONE else View.VISIBLE
@@ -9288,61 +9456,48 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
                 else -> R.string.notif_vacio
             }
         )
+        if (errorNotificaciones) panel.notifEstadoTexto.text = errorAvisos ?: getString(R.string.notif_error)
 
     }
 
-    private fun mostrarConfirmacionInvitacion(notificacion: NotificacionVisual, aceptar: Boolean) {
-        if (!resources.getBoolean(R.bool.notificaciones_demo_habilitadas)) return
-        val hogar = notificacion.hogar ?: return
-        val dialogo = mx.com.gourmeet.app.databinding.DialogConfirmarInvitacionHogarBinding
-            .inflate(layoutInflater)
-        Glide.with(dialogo.notifFotoDialogo)
-            .load(notificacion.fotoResId ?: R.drawable.ic_icono_usuario)
-            .placeholder(R.drawable.ic_icono_usuario)
-            .error(R.drawable.ic_icono_usuario)
-            .circleCrop()
-            .into(dialogo.notifFotoDialogo)
-        dialogo.notifRemitenteDialogo.text = notificacion.remitente
-        dialogo.notifHogarDialogo.text = hogar
-        dialogo.notifMensajeDialogo.text = if (aceptar) {
-            getString(R.string.notif_aceptar_pregunta, notificacion.remitente, hogar)
-        } else {
-            getString(R.string.notif_rechazar_pregunta, hogar)
-        }
-        val confirmacion = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle(if (aceptar) R.string.notif_unirse else R.string.notif_eliminar_invitacion)
-            .setView(dialogo.root)
+
+    private fun confirmarSalida() {
+        val azul = getColor(R.color.azulgourmeet)
+        val icono = requireNotNull(getDrawable(R.drawable.ic_cerrar_sesion_negativo)).mutate()
+        icono.setTint(azul)
+        val dialogo = com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setBackground(com.google.android.material.shape.MaterialShapeDrawable().apply {
+                fillColor = android.content.res.ColorStateList.valueOf(this@Menu_principal_free.getColor(R.color.gm_surface))
+                setCornerSize(24 * resources.displayMetrics.density)
+            })
+            .setIcon(icono)
+            .setTitle(R.string.salir_titulo)
+            .setMessage(R.string.salir_mensaje)
             .setNegativeButton(R.string.notif_cancelar, null)
-            .setPositiveButton(if (aceptar) R.string.notif_aceptar else R.string.notif_eliminar_invitacion) { _, _ ->
-                if (notificacionesTemporales.none {
-                        it.id == notificacion.id && it.estadoInvitacion == "pendiente"
-                    }) return@setPositiveButton
-                notificacionesTemporales = notificacionesTemporales.map {
-                    if (it.id == notificacion.id) {
-                        it.copy(leida = true, estadoInvitacion = if (aceptar) "aceptada" else "rechazada")
-                    } else it
+            .setPositiveButton(R.string.salir_accion) { _, _ -> finishAffinity() }
+            .show()
+        val dp = resources.displayMetrics.density
+        val fuente = androidx.core.content.res.ResourcesCompat.getFont(this, R.font.caviardreams)
+        dialogo.findViewById<android.widget.TextView>(android.R.id.message)?.typeface = fuente
+        dialogo.findViewById<android.widget.TextView>(androidx.appcompat.R.id.alertTitle)?.typeface = fuente
+        for (accion in listOf(AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_POSITIVE)) {
+            val salir = accion == AlertDialog.BUTTON_POSITIVE
+            dialogo.getButton(accion).apply {
+                typeface = fuente
+                isAllCaps = false
+                setTextColor(if (salir) getColor(R.color.gm_on_primary) else azul)
+                backgroundTintList = null
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = 22 * dp
+                    setColor(if (salir) azul else this@Menu_principal_free.getColor(R.color.gm_surface))
+                    setStroke(dp.toInt().coerceAtLeast(1), azul)
                 }
-                actualizarPanelNotificaciones()
-                if (aceptar) mostrarExitoInvitacion(notificacion)
-            }.show()
-        if (!aceptar) {
-            confirmacion.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(getColor(R.color.gm_error))
+                setPadding((18 * dp).toInt(), 0, (18 * dp).toInt(), 0)
+                (layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.marginStart = (8 * dp).toInt()
+            }
         }
     }
 
-    private fun mostrarExitoInvitacion(notificacion: NotificacionVisual) {
-        val hogar = notificacion.hogar ?: return
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.notif_exito)
-            .setMessage(getString(R.string.notif_exito_mensaje, hogar))
-            .setPositiveButton(R.string.notif_ver_hogar) { _, _ ->
-                com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                    .setTitle(hogar)
-                    .setMessage(R.string.notif_hogar_demo)
-                    .setPositiveButton(R.string.notif_cerrar, null)
-                    .show()
-            }.show()
-    }
     private fun confirmarCerrarSesion() {
 
         val dialog = AlertDialog.Builder(this)
@@ -9375,30 +9530,37 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
 
                 setOnClickListener {
 
-                    SesionUsuario.cerrarSesion(this@Menu_principal_free)
-
-                    Log.d("SESION", "Sesión cerrada correctamente")
-
-                    Toast.makeText(
-                        this@Menu_principal_free,
-                        "Has cerrado sesión",
-                        Toast.LENGTH_SHORT
-                    ).show()
-
-                    val intent = Intent(
-                        this@Menu_principal_free,
-                        Login::class.java
-                    ).apply {
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                                Intent.FLAG_ACTIVITY_CLEAR_TASK
+                isEnabled = false
+                dialog.setCancelable(false)
+                dialog.getButton(AlertDialog.BUTTON_NEGATIVE).isEnabled = false
+                saliendoAvisos = true
+                pulsoAvisos?.cancel()
+                binding.actualizarIndicadoresAvisos(emptyList())
+                AvisosFcm.bloquear(this@Menu_principal_free, ApiClient.apiService)
+                consultaAvisos?.cancel()
+                limpiarCocina()
+                avisos = emptyList()
+                notificacionesVisibles.clear()
+                listaAlacenas.clear()
+                alacenaSeleccionada = null
+                lifecycleScope.launch {
+                    val confirmado = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                        try {
+                            ApiClient.cerrarSesion()
+                        } finally {
+                            SesionUsuario.cerrarSesion(this@Menu_principal_free)
+                            Glide.get(applicationContext).clearMemory()
+                        }
                     }
-
-                    startActivity(intent)
-
-                    overridePendingTransition(
-                        android.R.anim.fade_in,
-                        android.R.anim.fade_out
-                    )
+                    if (isDestroyed) return@launch
+                    dialog.dismiss()
+                    Toast.makeText(this@Menu_principal_free,
+                        if (confirmado) "Has cerrado sesión" else "Sesión local cerrada. El servidor no confirmó el cierre.",
+                        Toast.LENGTH_LONG).show()
+                    startActivity(Intent(this@Menu_principal_free, Login::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    })
+                }
                 }
             }
         }
@@ -9505,6 +9667,7 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
     }
 
     private fun navegarSeccion(destino: Seccion) {
+        cerrarMenu()
         cerrarPerfilTelefono()
         if (binding.panelProveedores.visibility == View.VISIBLE) {
             binding.panelProveedores.animate().cancel()
@@ -9549,7 +9712,11 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
             val activo = boton === seleccionado
             boton.isSelected = activo
             val color = if (activo) R.color.gm_primary else R.color.gm_text_primary
-            icono.setColorFilter(ContextCompat.getColor(icono.context, color))
+            if (icono === iconoNavPerfil && !SesionUsuario.obtenerFoto(this@Menu_principal_free).isNullOrBlank()) {
+                icono.clearColorFilter()
+            } else {
+                icono.setColorFilter(ContextCompat.getColor(icono.context, color))
+            }
             val opacidad = if (activo) 1f else 0f
             fondo.animate().cancel()
             if (fondo.isLaidOut) {
@@ -9818,4 +9985,29 @@ ABASTECIMIENTO: ${request.AI_TIPO_ABASTECIMIENTO}
 
 
 
+}
+
+internal fun ActivityMenuPrincipalFreeBinding.actualizarIndicadoresAvisos(ids: List<Int>) {
+    val binding = this
+    with(root.context) {
+        binding.contadorPerfil.text = cantidadAvisos(ids)
+        binding.contadorPerfil.visibility = if (ids.isEmpty()) View.GONE else View.VISIBLE
+        binding.btnPerfil.contentDescription = if (ids.isEmpty()) getString(R.string.nav_perfil)
+            else getString(R.string.perfil_avisos, ids.size)
+        val opcion = binding.navigationView.menu.findItem(R.id.menu_notificaciones) ?: return
+        val titulo = getString(R.string.notif_titulo)
+        if (ids.isEmpty()) {
+            if (opcion.title is android.text.Spanned) opcion.title = titulo
+            opcion.contentDescription = titulo
+        } else if (opcion.title !is android.text.Spanned) {
+            val punto = requireNotNull(getDrawable(R.drawable.bg_contador_perfil)).mutate()
+            val lado = (9 * resources.displayMetrics.density).toInt()
+            punto.setBounds(0, 0, lado, lado)
+            opcion.title = android.text.SpannableString("$titulo \uFFFC").apply {
+                setSpan(android.text.style.ImageSpan(punto, android.text.style.DynamicDrawableSpan.ALIGN_CENTER),
+                    length - 1, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            opcion.contentDescription = getString(R.string.notif_sin_leer_menu)
+        }
+    }
 }

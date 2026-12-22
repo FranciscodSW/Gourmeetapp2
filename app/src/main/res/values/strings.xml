@@ -6,7 +6,7 @@
     <string name="next">Next</string>
     <string name="previous">Previous</string>
     <string name="google_maps_key">AIzaSyCTrTNHhUVszuiWL1XC4jQjcKV0bpoJci0</string>
-    <string name="base_url">http://192.168.1.80/develoandroid/</string>
+    <string name="base_url" translatable="false">https://www.gourmeet.com.mx/api/</string>
     <string name="facebook_app_id">1637085987299183</string>
     <string name="fb_login_protocol_scheme">efe92fc08e2f924dfb33bcdb89cd5215</string>
     <string name="facebook_client_token">82742d69d79faa4fa45ec744b242507a</string>
@@ -51,15 +51,21 @@
     </string>
 
     <string name="notif_titulo">Notificaciones</string>
+    <string name="notif_sin_leer_menu">Notificaciones, hay avisos sin leer</string>
     <string name="notif_volver">Regresar</string>
     <string name="notif_todas">Todas</string>
-    <string name="notif_invitaciones">Invitaciones</string>
+    <string name="salir_titulo">¿Salir de GourMeet?</string>
     <string name="notif_actividad">Actividad</string>
     <string name="notif_sistema">Sistema</string>
     <string name="notif_nueva">Nueva</string>
+    <string name="perfil_avisos">Perfil, %1$d notificaciones sin leer</string>
+    <string name="aviso_generico">Tienes una nueva notificación de Sistema.</string>
+    <string name="permiso_avisos">¿Quieres recibir avisos de invitaciones y respuestas de hogares aunque GourMeet esté cerrado?</string>
+    <string name="activar_avisos">Activar avisos</string>
+    <string name="no_ahora_avisos">Ahora no</string>
     <string name="notif_aceptar">Aceptar</string>
-    <string name="notif_eliminar">Eliminar</string>
-    <string name="notif_eliminar_invitacion">Eliminar invitación</string>
+    <string name="notif_eliminar">Rechazar</string>
+    <string name="notif_eliminar_invitacion">Rechazar invitación</string>
     <string name="notif_cancelar">Cancelar</string>
     <string name="notif_unirse">Unirse al hogar</string>
     <string name="notif_aceptar_pregunta">¿Deseas aceptar la invitación de %1$s para unirte al hogar %2$s?</string>
@@ -68,9 +74,11 @@
     <string name="notif_rechazada">Rechazada</string>
     <string name="notif_pendiente">Pendiente</string>
     <string name="notif_exito">¡Listo!</string>
-    <string name="notif_exito_mensaje">Ahora formas parte del hogar %1$s.</string>
+    <string name="notif_exito_mensaje">Ahora formas parte de %1$s.</string>
     <string name="notif_ver_hogar">Ver mi hogar</string>
-    <string name="notif_hogar_demo">Vista previa de demostración. No se ha modificado ningún hogar real.</string>
+    <string name="salir_mensaje">¿Estás seguro de que deseas salir de la aplicación?</string>
+    <string name="salir_accion">Salir</string>
+    <string name="notif_fallo_accion">No se pudo confirmar la operación. Revisa tus notificaciones antes de reintentar.</string>
     <string name="notif_cerrar">Cerrar</string>
     <string name="notif_vacio">No hay notificaciones en esta sección.</string>
     <string name="notif_error">No se pudieron cargar las notificaciones.</string>
@@ -85,4 +93,10 @@
     <string name="proveedores_para_ti">Proveedores para ti</string>
     <string name="expandir_seccion">Expandir %1$s</string>
     <string name="contraer_seccion">Contraer %1$s</string>
+    <string name="cocina_alacena">Cocina con tu alacena</string>
+    <string name="categoria_todas">Todas</string>
+    <string name="selector_categorias">Categorías y modo de búsqueda</string>
+    <string name="categoria_activa">Categoría seleccionada: %1$s</string>
+    <string name="actualizar_avisos">Actualizar notificaciones</string>
+    <string name="cobertura_ingredientes">%1$d%% de los ingredientes disponibles, sin comprobar cantidades</string>
 </resources>
